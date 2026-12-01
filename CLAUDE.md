@@ -328,7 +328,8 @@ This ensures fixes can be applied mechanically without ambiguity.
 | `config/card_roles.json` | Manual card role overrides |
 | `config/evaluation_config.json` | Board evaluation weights |
 | `scripts/run_pipeline.py` | End-to-end pipeline (sampling → enumeration → ranking) |
-| `scripts/setup_deck.py` | Card lookup and deck validation |
+| `scripts/import_deck.py` | Import a `.ydk` decklist as deck, roles and evaluation files |
+| `scripts/setup_deck.py` | Card lookup and deck validation (Crystal Beast Fiendsmith only) |
 | `scripts/validate_engine.py` | Engine validation tests |
 | `scripts/validate_verified_cards.py` | Pre-commit validation with integrity checksum |
 | `scripts/validate_library_integrity.py` | Pre-commit library validation |

@@ -6,15 +6,16 @@ Run everything from the repository root, e.g. `python scripts/run_pipeline.py --
 
 | Script | Purpose |
 |--------|---------|
-| `run_pipeline.py` | End-to-end run: sample hands, enumerate in parallel, rank results. `--deck` and `--roles` select the deck; `--hand` fixes a starting hand. |
-| `random_hand_enumeration.py` | Sample random 5-card hands and enumerate each (built for overnight runs). |
-| `export_traces.py` | Enumerate fixed or random hands and export full action traces for pattern mining. |
+| `run_pipeline.py` | End-to-end run: sample hands, enumerate in parallel, rank results. `--deck`, `--roles` and `--evaluation` select the deck; `--hand` fixes a starting hand. |
+| `random_hand_enumeration.py` | Sample random 5-card hands and enumerate each (built for overnight runs). Takes `--deck`, `--roles`, `--evaluation`. |
+| `export_traces.py` | Enumerate fixed or random hands and export full action traces for pattern mining. Takes `--deck`, `--evaluation`. |
 
 ## Deck setup
 
 | Script | Purpose |
 |--------|---------|
-| `setup_deck.py` | Look up a deck's cards in `cards.cdb` and write library/roles/validation JSON to `config/`. The deck list is hard-coded (Crystal Beast Fiendsmith). |
+| `import_deck.py` | Import any `.ydk` decklist: checks every card against `cards.cdb` and the card scripts, then writes `<name>_deck.json`, `<name>_roles.json` and `<name>_evaluation.json` to `config/`. Start here for a new deck. |
+| `setup_deck.py` | Older setup for the Crystal Beast Fiendsmith deck only (its deck list is hard-coded). |
 | `build_cards_db.py` | Build `cards.cdb` from a ProjectIgnis/BabelCDB checkout (merges official, release and prerelease files). See `docs/guides/UPDATING_ENGINE.md`. |
 | `validate_engine.py` | Quick checks that a library JSON (`main_deck`/`extra_deck` lists, e.g. `config/cb_fiendsmith_library.json`) loads and the engine imports before a full run. |
 

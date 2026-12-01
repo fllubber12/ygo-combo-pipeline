@@ -1,5 +1,8 @@
 # Crystal Beast Fiendsmith Deck Setup Guide
 
+> This guide is specific to the Crystal Beast Fiendsmith deck. For any other deck,
+> start from [Running a new deck](RUNNING_ENUMERATION.md#running-a-new-deck).
+
 ## Overview
 
 This guide walks through setting up your 60-card Crystal Beast Fiendsmith deck for combo analysis using the ygo-combo-pipeline.

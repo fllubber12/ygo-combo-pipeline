@@ -29,7 +29,10 @@ python scripts/run_pipeline.py --samples 100 --workers 4
 python -m pytest tests/
 ```
 
-See [Getting Started](docs/guides/GETTING_STARTED.md) for deck setup and
+To run your own deck, import a `.ydk` with `scripts/import_deck.py`; see
+[Running Enumeration](docs/guides/RUNNING_ENUMERATION.md#running-a-new-deck).
+See [Getting Started](docs/guides/GETTING_STARTED.md) for the original Crystal Beast
+Fiendsmith setup and
 [Updating the Engine](docs/guides/UPDATING_ENGINE.md) for building the engine,
 card scripts and card database.
 
@@ -65,8 +68,7 @@ Start at the [documentation index](docs/index.md).
 │   ├── combo_enumeration.py     # Main DFS traversal
 │   ├── sampling.py, ranking.py, checkpoint.py, cli.py
 ├── scripts/                 # Pipeline runners, deck setup, card verification (see scripts/README.md)
-├── config/                  # Locked library, verified card data, roles, evaluation weights
-├── decklists/               # .ydk decklists
+├── config/                  # Deck files, card roles, board-scoring configs, verified card data
 ├── docs/                    # Architecture, guides, reference, research, API sources
 └── tests/                   # unit/, integration/, property/, regression/
 ```
