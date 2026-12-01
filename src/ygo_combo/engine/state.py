@@ -374,10 +374,39 @@ class IntermediateState:
 # =============================================================================
 
 import json
+import os
 from pathlib import Path
 
-# Load evaluation config from file
+# Environment variable naming a deck-specific scoring config. Worker processes
+# inherit the environment, so setting it once applies to every process.
+EVALUATION_CONFIG_ENV = "YGO_EVALUATION_CONFIG"
+_DEFAULT_EVALUATION_CONFIG = Path(__file__).parents[3] / "config" / "evaluation_config.json"
+
+# Loaded config, cached per file
 _EVALUATION_CONFIG = None
+_EVALUATION_CONFIG_PATH = None
+
+
+def evaluation_config_path() -> Path:
+    """Path of the scoring config in effect (the environment variable wins)."""
+    override = os.environ.get(EVALUATION_CONFIG_ENV)
+    return Path(override) if override else _DEFAULT_EVALUATION_CONFIG
+
+
+def use_evaluation_config(path: Optional[Union[str, Path]]) -> None:
+    """Select the scoring config for this process and the workers it starts.
+
+    Args:
+        path: Scoring config for the deck being analysed, or None for the
+            repository default (config/evaluation_config.json).
+    """
+    global _EVALUATION_CONFIG, _EVALUATION_CONFIG_PATH
+    if path is None:
+        os.environ.pop(EVALUATION_CONFIG_ENV, None)
+    else:
+        os.environ[EVALUATION_CONFIG_ENV] = str(path)
+    _EVALUATION_CONFIG = None
+    _EVALUATION_CONFIG_PATH = None
 
 
 def _load_evaluation_config() -> dict:
@@ -386,19 +415,20 @@ def _load_evaluation_config() -> dict:
     Raises FileNotFoundError if config is missing - no fallback defaults
     to prevent stale/hallucinated card data from being used.
     """
-    global _EVALUATION_CONFIG
-    if _EVALUATION_CONFIG is not None:
+    global _EVALUATION_CONFIG, _EVALUATION_CONFIG_PATH
+    config_path = evaluation_config_path()
+    if _EVALUATION_CONFIG is not None and _EVALUATION_CONFIG_PATH == config_path:
         return _EVALUATION_CONFIG
 
-    config_path = Path(__file__).parents[3] / "config" / "evaluation_config.json"
     if not config_path.exists():
         raise FileNotFoundError(
-            f"evaluation_config.json not found at {config_path}. "
+            f"Scoring config not found at {config_path}. "
             f"This file is required - do not use hardcoded card IDs. "
             f"All card data must be verified against cards.cdb."
         )
     with open(config_path) as f:
         _EVALUATION_CONFIG = json.load(f)
+    _EVALUATION_CONFIG_PATH = config_path
     return _EVALUATION_CONFIG
 
 
@@ -414,10 +444,18 @@ def get_interaction_pieces() -> set:
     return set(config.get("interaction_pieces", []))
 
 
-def get_fiendsmith_gy_targets() -> set:
-    """Get the set of Fiendsmith GY target passcodes."""
+def get_gy_targets() -> set:
+    """Get the passcodes that score when they are in the Graveyard.
+
+    Reads "gy_targets"; "fiendsmith_gy_targets" is the older name for the same list.
+    """
     config = _load_evaluation_config()
-    return set(config.get("fiendsmith_gy_targets", []))
+    return set(config.get("gy_targets", [])) | set(config.get("fiendsmith_gy_targets", []))
+
+
+def get_fiendsmith_gy_targets() -> set:
+    """Older name for get_gy_targets()."""
+    return get_gy_targets()
 
 
 # Legacy exports for backward compatibility
@@ -429,7 +467,8 @@ def evaluate_board_quality(sig: BoardSignature) -> dict:
     """
     Evaluate board quality for combo scoring.
 
-    Configuration loaded from config/evaluation_config.json.
+    Configuration is loaded from the scoring config in effect
+    (see use_evaluation_config; default config/evaluation_config.json).
 
     Returns dict with:
     - tier: S/A/B/C/brick
@@ -445,7 +484,7 @@ def evaluate_board_quality(sig: BoardSignature) -> dict:
 
     boss_monsters = get_boss_monsters()
     interaction_pieces = get_interaction_pieces()
-    fiendsmith_gy = get_fiendsmith_gy_targets()
+    gy_targets = get_gy_targets()
 
     # Check for boss monsters
     bosses_on_field = sig.monsters & boss_monsters
@@ -471,12 +510,12 @@ def evaluate_board_quality(sig: BoardSignature) -> dict:
     monster_weight = weights.get("monster_on_field", 5)
     score += monster_weight * len(sig.monsters)
 
-    # Graveyard setup (Fiendsmith likes GY)
-    fiendsmith_in_gy = len([c for c in sig.graveyard if c in fiendsmith_gy])
-    if fiendsmith_in_gy:
-        gy_weight = weights.get("fiendsmith_in_gy", 10)
-        score += gy_weight * fiendsmith_in_gy
-        details.append(f"Fiendsmith pieces in GY: {fiendsmith_in_gy}")
+    # Graveyard setup: configured cards that are worth having in the GY
+    targets_in_gy = len([c for c in sig.graveyard if c in gy_targets])
+    if targets_in_gy:
+        gy_weight = weights.get("gy_target", weights.get("fiendsmith_in_gy", 10))
+        score += gy_weight * targets_in_gy
+        details.append(f"Key cards in GY: {targets_in_gy}")
 
     # Determine tier
     if score >= thresholds.get("S", 100):
