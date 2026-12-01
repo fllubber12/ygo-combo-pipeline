@@ -1,7 +1,8 @@
 # Toon Chimera: deck-building investigation
 
-Started 2026-12-01. Status: tooling built and tested, one-card scores not yet
-trustworthy, two-card scores not run, no builds compared.
+Started 2026-12-01. Status: tooling built and tested; one-card hands scored twice with
+different settings, neither of which is best on every hand; two-card run started
+2026-12-01 15:20 and not yet finished; no builds compared.
 
 ## The question
 
@@ -46,7 +47,7 @@ to 1; nothing else in the pool is on the list. The copies allowed per card are i
 | Opponent's single hand trap | same (`--hand-trap`) | Works at test scale; not yet used for any result |
 | Zach's two lines, as waypoints and as stored actions | `config/lines/toon_chimera_{rabbit,swordknight}.{txt,actions.json}` | Replayed exactly in `tests/integration/test_policy_search.py` |
 | Scoring: board after the End Phase, kept hand traps, conditions for interaction | `config/toon_chimera_evaluation.json`, `engine/state.py` | Weights are first guesses except the hand-trap weight (Zach: "closer to equal") |
-| Many hands at once | `scripts/evaluate_hands.py` | Works; defaults changed after the run below |
+| Many hands at once | `scripts/evaluate_hands.py` | Works; defaults changed after the first run below. `--resume` continues an interrupted run, and each hand records what every one of its searches reached |
 | Build comparison | `src/ygo_combo/build_analysis.py`, `scripts/compare_builds.py`, `config/toon_chimera_build_space.json` | Unit-tested; dry-run only, no real result |
 
 How to run each is in [Running Enumeration](../../guides/RUNNING_ENUMERATION.md).
@@ -80,10 +81,16 @@ How to run each is in [Running Enumeration](../../guides/RUNNING_ENUMERATION.md)
    (card texts). Those hands spend one of Toon World's three searches on Rabbit, where
    the Rabbit line spends all three on Comic Cat, Evil Box and Faceless Mage. Their
    ceiling may really be lower. Toon Bookmark can fetch Rabbit directly.
-6. **Carrying what one hand taught over to the next made the search worse.** See the
-   run below.
+6. **Carrying what one hand taught over to the next hurt Funny Dark Rabbit and helped
+   nine other hands.** The first run carried a policy between hands; the rerun did not.
+   For the same number of lines per hand, the rerun was better on Rabbit only and worse
+   on nine hands. See the two runs below.
+7. **The search's result for a hand varies with the seed by 5 to 25 points** on the one
+   hand measured (Mirror Swordknight with its own waypoints, four seeds). A search can
+   pass every waypoint of a line and still end lower than the line, because it keeps
+   playing after the last waypoint.
 
-## The one-card run of 2026-12-01 (not trustworthy)
+## The first one-card run of 2026-12-01 (policy carried between hands)
 
 Each engine card with two Ash Blossom and two Ghost Ogre, searched unaided and once per
 line at `--iterations 30,30`, two passes, each hand's best line added to a shared
@@ -108,8 +115,9 @@ score is without the bonus for hand traps kept (15 each in this run).
 | Dark-Eyes Illusionist Faceless Mage | 30 | 4 | Mind Scan |
 | Toon Terror, Fleeting Phantom Mask Master, Evil Box, Chimera Fusion, Big-Winged Berfomet | 0 | 4 | brick |
 
-**The Rabbit row is wrong, and the rows around it are suspect.** The stored Rabbit line
-ends on a board that scores far higher. Rescoring the same Rabbit hand afterwards at
+**The Rabbit row is too low.** The stored Rabbit line ends on a board that scores far
+higher. (The other rows were suspected too when this was written; the rerun below shows
+most of them were the better of the two runs.) Rescoring the same Rabbit hand afterwards at
 `--iterations 30,60` with the Rabbit waypoints:
 
 | Policy the search started from | Waypoints passed | Board (with hand traps at 25) |
@@ -118,23 +126,95 @@ ends on a board that scores far higher. Rescoring the same Rabbit hand afterward
 | The two taught lines only | 48 of 48 | 290 |
 | The shared policy after the 19-hand run | 19 of 48 | 220 |
 
-So the shared policy degraded the search, and `30,30` was too small. `evaluate_hands.py`
-now defaults to `30,60`, one pass and no carrying over. What the table does show is
-which cards do something on their own and which are bricks; the bricks agree with
-Zach's description of the deck.
+So the shared policy degraded the search for Rabbit. `evaluate_hands.py` was changed to
+default to `30,60`, one pass and no carrying over; the rerun below shows that this
+trade was good for Rabbit and bad for nine other hands. The table also shows which
+cards do something on their own and which are bricks; the bricks agree with Zach's
+description of the deck.
 
 Every score is a board the engine reached, so every score is a lower bound.
 
+## The one-card rerun of 2026-12-01 (new defaults)
+
+Same 19 hands, `--iterations 30,60`, one pass, every hand from an empty policy. Raw
+output: [one_card_rerun_2026-12-01.json](one_card_rerun_2026-12-01.json). It took 1,795
+seconds, 94 a hand. Scores here include 25 for each hand trap kept. The first run's
+scores are restated at 25 a hand trap so the two can be compared; nothing else in the
+scoring changed between them. Both runs played the same number of lines per hand
+(5,400).
+
+| Card | Rerun | First run | Best known | Hand traps kept | Best known board |
+|---|---|---|---|---|---|
+| Cornfield Coatl | 325 | 370 | 370 | 4 | Berfomet, Chimera, Comic Cat, Swordknight; Mind Scan, Toon Terror |
+| Mirror Swordknight | 310 | 360 | 360 | 4 | Berfomet, Chimera, Comic Cat, Swordknight; Mind Scan, Toon Terror |
+| Nightmare Apprentice | 295 | 350 | 350 | 3 | Berfomet, Chimera, Comic Cat, Evil Box, Swordknight; Toon Terror |
+| One for One | 220 | 300 | 300 | 1 | A Bao A Qu, Chimera, Swordknight, Comic Cat, Ash Blossom; Toon Terror |
+| Funny Dark Rabbit | 290 | 265 | 290 | 3 | A Bao A Qu, Chimera, Swordknight; Chimera Fusion (Set), Mind Scan, Toon Terror |
+| Toon Table of Contents | 205 | 280 | 280 | 3 | A Bao A Qu, Chimera, Swordknight; Toon Terror |
+| Toon Bookmark | 235 | 280 | 280 | 3 | A Bao A Qu, Chimera, Swordknight |
+| Comic Cat | 235 | 275 | 275 | 3 | A Bao A Qu, Guardian Chimera; Toon Terror |
+| Toon World the Perfect World | 205 | 230 | 230 | 4 | Chaos Angel, Comic Cat; Toon Terror |
+| Terraforming | 205 | 230 | 230 | 4 | Chaos Angel, Evil Box; Toon Terror |
+| Rainbow Bridge Bifrost | 215 | 215 | 215 | 4 | Comic Cat, Evil Box, Rabbit; Toon Terror |
+| Gazelle the King of Mythical Claws | 145 | 145 | 145 | 2 | Guardian Chimera; Mind Scan |
+| Mind Scan, Dark-Eyes Illusionist Faceless Mage | 130 | 130 | 130 | 4 | Mind Scan |
+| Toon Terror, Fleeting Phantom Mask Master, Evil Box, Chimera Fusion, Big-Winged Berfomet | 100 | 100 | 100 | 4 | brick |
+
+**The acceptance test.** Replayed, the stored Rabbit line scores 270 and the stored
+Swordknight line 310.
+
+- Funny Dark Rabbit passes. The rerun reached 290 with the Rabbit waypoints: the stored
+  board's A Bao A Qu, Chimera, Swordknight and Mind Scan, with a third hand trap kept
+  in hand where the stored line leaves one on the field.
+- Mirror Swordknight reaches the stored score, 310, on a different board, and through
+  the Rabbit waypoints: Berfomet, Chimera, Comic Cat, Rabbit and Toon Terror, two
+  pieces of interaction where the stored board has four. The search given Swordknight's
+  own waypoints passed all 24 and ended on 285; with three other seeds it ended on 305
+  each time (Chimera, Evil Box, Swordknight, Mind Scan, Toon Terror). It never ended on
+  the stored board exactly.
+- The first run had already found a Swordknight board that scores 360, above the
+  stored line.
+
+**What this changes.** The rerun fixed the Rabbit row and nothing else. Starting every
+hand from an empty policy is better on one hand and worse on nine, by 25 to 80 points.
+Neither setting can be called the right one from these 19 hands. Because every score is
+a board the engine reached, the two runs combine: a hand's best known score is the
+higher of the two, which is the "Best known" column. The same holds for any later run.
+
+## The two-card run (started 2026-12-01 15:20)
+
+175 pairs (every two different engine cards, and two copies of the four cards that can
+be drawn twice), each with two Ash Blossom and one Ghost Ogre, on the rerun's settings.
+At 94 seconds a hand it needs about four and a half hours. Output is
+`results/toon_chimera_two_card.json` (gitignored), rewritten after every pair; the same
+command with `--resume` continues it:
+
+```bash
+YGOPRO_SCRIPTS_PATH=~/ygopro-scripts nice -n 19 caffeinate -i .venv/bin/python -u scripts/evaluate_hands.py \
+    --deck config/toon_chimera_deck.json --evaluation config/toon_chimera_evaluation.json \
+    --two-card --extra-cards "Nightmare Apprentice" \
+    --guide config/lines/toon_chimera_rabbit.txt --guide config/lines/toon_chimera_swordknight.txt \
+    --output results/toon_chimera_two_card.json --resume >> results/toon_chimera_two_card.log 2>&1
+```
+
+Given the one-card comparison, expect its scores to fall short of what a run that
+carries a policy between hands would find on a good share of the pairs. It is still
+worth having: a second run on the first run's settings can be combined with it, pair
+by pair, by taking the higher score.
+
 ## Open problems, in order
 
-1. **Rerun the one-card hands** with the new defaults and check that Rabbit and
-   Swordknight reach their stored boards. This is the acceptance test for the scoring.
+1. **Decide how hands are searched.** The one-card hands have now been run both ways
+   and each way wins somewhere. Options: run the two-card hands both ways and keep the
+   higher score for each (twice the time); or add to each hand one search that starts
+   from the policy carried between hands (a third more time). Until then the "Best
+   known" column above is the one-card result to use.
 2. **Separate "the search fell short" from "the hand is weaker"** for the hands that
    find Toon World instead of Rabbit (finding 5). The search has no line to follow
-   there.
-3. **Run the two-card hands** (about 190 pairs; at `30,60` with three searches each,
-   roughly two minutes a pair, so six hours at low priority). Not started. Fiend
-   non-engine cards as Chimera Fusion material are not covered by pairs of engine cards.
+   there. The first run's better scores for Toon Table of Contents, Toon World and
+   Terraforming show the rerun did fall short on them.
+3. **Finish the two-card hands** (section above). Fiend non-engine cards as Chimera
+   Fusion material are not covered by pairs of engine cards.
 4. **Ash Blossom.** `worst_interruption` exists and is tested but no hand has been
    scored with it. The player is assumed to follow their best line without knowing about
    the Ash and to recover from wherever it lands.

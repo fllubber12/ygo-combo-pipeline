@@ -5,11 +5,14 @@ For each hand the search runs unaided and once per known line (--guide, a waypoi
 file from config/lines/), and the best board is kept. Every hand starts from the
 same policy (--policy, or none).
 
-Carrying what one hand taught over to the next (--teach) is off by default: on the
-Toon Chimera deck it made results worse. After 19 one-card hands had each been added
-to a shared policy, Funny Dark Rabbit alone stopped at 19 of its line's 48 waypoints;
-from a fresh policy the same search passed all 48
-(docs/research/toon_chimera/README.md).
+Carrying what one hand taught over to the next (--teach) is off by default. Neither
+setting is better on every hand. On the Toon Chimera one-card hands, after 19 hands had
+each been added to a shared policy, Funny Dark Rabbit alone stopped at 19 of its line's
+48 waypoints, where a fresh policy passed all 48; but that run (the earlier defaults,
+--teach 3 --passes 2 --iterations 30,30) ended on better boards than today's defaults
+for nine other hands, for the same number of lines played
+(docs/research/toon_chimera/README.md). Scores from
+runs with different settings can be combined by taking the higher one for each hand.
 
 Every score is a board the engine actually reached, so it is a lower bound on what
 the hand can do: a hand reported as weak may only not have been solved yet.
@@ -23,6 +26,9 @@ Usage:
 
     # Every pair of cards
     python scripts/evaluate_hands.py ... --two-card --output results/toon_chimera_two_card.json
+
+    # The same command with --resume picks up a run that was interrupted
+    python scripts/evaluate_hands.py ... --two-card --output results/toon_chimera_two_card.json --resume
 """
 
 import argparse
@@ -39,7 +45,9 @@ from ygo_combo.engine.duel_factory import load_deck_file, remove_hand_from_deck 
 from ygo_combo.engine.interface import (  # noqa: E402
     get_card_db, get_card_name, init_card_database, load_library, set_lib,
 )
-from ygo_combo.search.policy_search import LinePlayer, Policy, PolicySearch  # noqa: E402
+from ygo_combo.search.policy_search import (  # noqa: E402
+    LinePlayer, Policy, PolicySearch, waypoints_reached,
+)
 
 
 def resolve_card(text: str) -> int:
@@ -79,6 +87,10 @@ def main() -> int:
     parser.add_argument("--policy", help="Policy file every hand starts from (saved back only with --teach)")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--output", required=True, help="Result JSON, rewritten after every hand")
+    parser.add_argument("--resume", action="store_true",
+                        help="Keep the hands already in --output and score only the rest: for a long run "
+                             "that was interrupted. Without --teach the result is the same as an "
+                             "uninterrupted run, since every hand starts from the same policy and seed")
     args = parser.parse_args()
 
     if not init_card_database():
@@ -112,18 +124,31 @@ def main() -> int:
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
 
-    results = {}
+    results = json.loads(output.read_text()) if args.resume and output.exists() else {}
+    already_scored = set(results)
+    if already_scored:
+        print(f"resuming: {len(already_scored)} hands already in {output}", flush=True)
     started = time.time()
     for pass_number in range(1, args.passes + 1):
         for number, hand in enumerate(hands, 1):
             label = " + ".join(get_card_name(code) for code in hand if code not in filler) or "(filler only)"
+            if pass_number == 1 and label in already_scored:
+                continue
             # A deck holding fewer copies than the hand needs still gets the hand it was asked for
             deck = remove_hand_from_deck(main_deck, hand)
             best, best_guide = None, None
+            # What each search reached, so a tie or a guided search that fell short of its
+            # line can be told from the result file. On a tie the earlier search is kept.
+            searches = {}
             for guide, waypoints in guides.items():
                 search = PolicySearch(LinePlayer(lib, deck, extra_deck, hand), policy.copy(),
                                       seed=args.seed + pass_number, waypoints=waypoints)
                 line = search.best_line(iterations)
+                searches[guide] = {
+                    "board_score": line.board_score if line.valid else None,
+                    "waypoints_passed": waypoints_reached(waypoints, line.descriptions()),
+                    "waypoints": len(waypoints),
+                }
                 if line.valid and (best is None or line.board_score > best.board_score):
                     best, best_guide = line, guide
             if best is None:
@@ -133,6 +158,7 @@ def main() -> int:
                 results[label] = {
                     "hand": [get_card_name(code) for code in hand], "board_score": best.board_score,
                     "brick": best.is_brick, "found_by": best_guide, "pass": pass_number,
+                    "searches": searches,
                     "evaluation": best.evaluation, "end_board": best.end_board(), "plays": best.plays(),
                     "kept_card_weight": state.get_score_weight("non_engine_in_hand"),
                 }

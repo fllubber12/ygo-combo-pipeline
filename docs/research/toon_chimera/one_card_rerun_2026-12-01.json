@@ -1,0 +1,1526 @@
+{
+ "One for One": {
+  "hand": [
+   "One for One",
+   "Ash Blossom & Joyous Spring",
+   "Ash Blossom & Joyous Spring",
+   "Ghost Ogre & Snow Rabbit",
+   "Ghost Ogre & Snow Rabbit"
+  ],
+  "board_score": 220.0,
+  "brick": false,
+  "found_by": "toon_chimera_rabbit",
+  "pass": 1,
+  "evaluation": {
+   "tier": "S",
+   "score": 220,
+   "monsters_on_field": 2,
+   "has_boss": true,
+   "has_interaction": true,
+   "details": [
+    "Boss monsters: 1",
+    "Interaction pieces: 3",
+    "Key cards in GY: 2"
+   ],
+   "non_engine_in_hand": 2
+  },
+  "end_board": {
+   "monsters": [
+    "A Bao A Qu, the Lightless Shadow",
+    "Comic Cat"
+   ],
+   "spells": [
+    "Toon Terror",
+    "Toon World the Perfect World"
+   ],
+   "hand": [
+    "Ash Blossom & Joyous Spring",
+    "Ghost Ogre & Snow Rabbit"
+   ],
+   "graveyard": [
+    "Ash Blossom & Joyous Spring",
+    "Berfomet the Mythical King of Phantom Beasts",
+    "Dark-Eyes Illusionist Faceless Mage",
+    "Evil Box",
+    "Fleeting Phantom Mask Master",
+    "Funny Dark Rabbit",
+    "Funny Dark Rabbit",
+    "Ghost Ogre & Snow Rabbit",
+    "Mirror Swordknight",
+    "One for One",
+    "Proxy F Magician",
+    "Toon World the Perfect World"
+   ],
+   "banished": [
+    "Toon World the Perfect World"
+   ]
+  },
+  "plays": [
+   "Activate One for One (hand eff0)",
+   "Select Ash Blossom & Joyous Spring",
+   "Select Comic Cat",
+   "Activate Comic Cat (field eff0)",
+   "Select Comic Cat",
+   "Select Funny Dark Rabbit",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Select Toon World the Perfect World",
+   "Option 1 (desc=47748513529860)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Funny Dark Rabbit",
+   "Normal Summon Funny Dark Rabbit",
+   "Option 1 (desc=47748513529858)",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Choose: Yes",
+   "Select Funny Dark Rabbit",
+   "Select Toon World the Perfect World",
+   "Option 1 (desc=47748513529860)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Dark-Eyes Illusionist Faceless Mage",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Select Toon World the Perfect World",
+   "Option 1 (desc=47748513529860)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Evil Box",
+   "Activate Dark-Eyes Illusionist Faceless Mage (hand eff0)",
+   "Option 1 (desc=35981873905666)",
+   "Select Comic Cat",
+   "Choose: No",
+   "Normal Summon Comic Cat",
+   "Special Summon Proxy F Magician",
+   "Select Funny Dark Rabbit",
+   "Select Comic Cat",
+   "Activate Evil Box (hand eff0)",
+   "Choose: Yes",
+   "Select Toon Terror",
+   "Option 1 (desc=9348343398404)",
+   "Activate Proxy F Magician (field eff0)",
+   "Choose: No",
+   "Select Berfomet the Mythical King of Phantom Beasts",
+   "Select Funny Dark Rabbit",
+   "Select Evil Box",
+   "Choose: Yes",
+   "Select Fleeting Phantom Mask Master",
+   "Activate Fleeting Phantom Mask Master (GY eff1)",
+   "Select Toon World the Perfect World",
+   "Choose: Yes",
+   "Select Mirror Swordknight",
+   "Special Summon A Bao A Qu, the Lightless Shadow",
+   "Select Fleeting Phantom Mask Master",
+   "Select Berfomet the Mythical King of Phantom Beasts",
+   "Select Proxy F Magician",
+   "Activate A Bao A Qu, the Lightless Shadow (field eff0)",
+   "Select Ghost Ogre & Snow Rabbit",
+   "Option 1 (desc=4961634091011)",
+   "Select Comic Cat",
+   "Pass (End Phase)"
+  ],
+  "kept_card_weight": 25
+ },
+ "Toon World the Perfect World": {
+  "hand": [
+   "Toon World the Perfect World",
+   "Ash Blossom & Joyous Spring",
+   "Ash Blossom & Joyous Spring",
+   "Ghost Ogre & Snow Rabbit",
+   "Ghost Ogre & Snow Rabbit"
+  ],
+  "board_score": 205.0,
+  "brick": false,
+  "found_by": "toon_chimera_rabbit",
+  "pass": 1,
+  "evaluation": {
+   "tier": "S",
+   "score": 205,
+   "monsters_on_field": 3,
+   "has_boss": false,
+   "has_interaction": true,
+   "details": [
+    "Interaction pieces: 3"
+   ],
+   "non_engine_in_hand": 4
+  },
+  "end_board": {
+   "monsters": [
+    "Comic Cat",
+    "Evil Box",
+    "Funny Dark Rabbit"
+   ],
+   "spells": [
+    "Toon Terror",
+    "Toon World the Perfect World"
+   ],
+   "hand": [
+    "Ash Blossom & Joyous Spring",
+    "Ash Blossom & Joyous Spring",
+    "Ghost Ogre & Snow Rabbit",
+    "Ghost Ogre & Snow Rabbit"
+   ],
+   "graveyard": [
+    "Toon World the Perfect World",
+    "Toon World the Perfect World"
+   ],
+   "banished": []
+  },
+  "plays": [
+   "Activate Toon World the Perfect World (hand eff0)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Funny Dark Rabbit",
+   "Normal Summon Funny Dark Rabbit",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Choose: No",
+   "Select Toon World the Perfect World",
+   "Option 1 (desc=47748513529860)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Comic Cat",
+   "Normal Summon Comic Cat",
+   "Activate Comic Cat (field eff0)",
+   "Choose: No",
+   "Select Funny Dark Rabbit",
+   "Select Funny Dark Rabbit",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Choose: Yes",
+   "Select Comic Cat",
+   "Select Toon World the Perfect World",
+   "Option 1 (desc=47748513529860)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Evil Box",
+   "Activate Evil Box (hand eff0)",
+   "Choose: Yes",
+   "Select Funny Dark Rabbit",
+   "Choose: Yes",
+   "Select Toon Terror",
+   "Option 1 (desc=9348343398404)",
+   "Activate Evil Box (field eff1)",
+   "Select Funny Dark Rabbit",
+   "Choose: Yes",
+   "Select Evil Box",
+   "Activate Evil Box (field eff1)",
+   "Select Toon World the Perfect World",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Select Toon World the Perfect World",
+   "Option 0 (desc=573)",
+   "Activate Toon World the Perfect World (hand eff0)",
+   "Pass (End Phase)"
+  ],
+  "kept_card_weight": 25
+ },
+ "Evil Box": {
+  "hand": [
+   "Evil Box",
+   "Ash Blossom & Joyous Spring",
+   "Ash Blossom & Joyous Spring",
+   "Ghost Ogre & Snow Rabbit",
+   "Ghost Ogre & Snow Rabbit"
+  ],
+  "board_score": 100.0,
+  "brick": true,
+  "found_by": "unaided",
+  "pass": 1,
+  "evaluation": {
+   "tier": "brick",
+   "score": 100,
+   "monsters_on_field": 0,
+   "has_boss": false,
+   "has_interaction": false,
+   "details": [],
+   "non_engine_in_hand": 4
+  },
+  "end_board": {
+   "monsters": [],
+   "spells": [],
+   "hand": [
+    "Ash Blossom & Joyous Spring",
+    "Ash Blossom & Joyous Spring",
+    "Evil Box",
+    "Ghost Ogre & Snow Rabbit",
+    "Ghost Ogre & Snow Rabbit"
+   ],
+   "graveyard": [],
+   "banished": []
+  },
+  "plays": [
+   "Pass (End Phase)"
+  ],
+  "kept_card_weight": 25
+ },
+ "Gazelle the King of Mythical Claws": {
+  "hand": [
+   "Gazelle the King of Mythical Claws",
+   "Ash Blossom & Joyous Spring",
+   "Ash Blossom & Joyous Spring",
+   "Ghost Ogre & Snow Rabbit",
+   "Ghost Ogre & Snow Rabbit"
+  ],
+  "board_score": 145.0,
+  "brick": false,
+  "found_by": "unaided",
+  "pass": 1,
+  "evaluation": {
+   "tier": "A",
+   "score": 145,
+   "monsters_on_field": 1,
+   "has_boss": true,
+   "has_interaction": true,
+   "details": [
+    "Boss monsters: 1",
+    "Interaction pieces: 1",
+    "Key cards in GY: 1"
+   ],
+   "non_engine_in_hand": 2
+  },
+  "end_board": {
+   "monsters": [
+    "Guardian Chimera"
+   ],
+   "spells": [
+    "Mind Scan"
+   ],
+   "hand": [
+    "Ash Blossom & Joyous Spring",
+    "Ghost Ogre & Snow Rabbit"
+   ],
+   "graveyard": [
+    "Ash Blossom & Joyous Spring",
+    "Chimera Fusion",
+    "Dark-Eyes Illusionist Faceless Mage",
+    "Gazelle the King of Mythical Claws",
+    "Ghost Ogre & Snow Rabbit"
+   ],
+   "banished": []
+  },
+  "plays": [
+   "Normal Summon Gazelle the King of Mythical Claws",
+   "Choose: Yes",
+   "Select Chimera Fusion",
+   "Activate Chimera Fusion (hand eff2)",
+   "Select Guardian Chimera",
+   "Select Ghost Ogre & Snow Rabbit",
+   "Select Ash Blossom & Joyous Spring",
+   "Select Gazelle the King of Mythical Claws",
+   "Choose: Yes",
+   "Select Dark-Eyes Illusionist Faceless Mage",
+   "Activate Dark-Eyes Illusionist Faceless Mage (hand eff0)",
+   "Option 0 (desc=35981873905665)",
+   "Select Mind Scan",
+   "Pass (End Phase)"
+  ],
+  "kept_card_weight": 25
+ },
+ "Mirror Swordknight": {
+  "hand": [
+   "Mirror Swordknight",
+   "Ash Blossom & Joyous Spring",
+   "Ash Blossom & Joyous Spring",
+   "Ghost Ogre & Snow Rabbit",
+   "Ghost Ogre & Snow Rabbit"
+  ],
+  "board_score": 310.0,
+  "brick": false,
+  "found_by": "toon_chimera_rabbit",
+  "pass": 1,
+  "evaluation": {
+   "tier": "S",
+   "score": 310,
+   "monsters_on_field": 4,
+   "has_boss": true,
+   "has_interaction": true,
+   "details": [
+    "Boss monsters: 2",
+    "Interaction pieces: 2",
+    "Key cards in GY: 3"
+   ],
+   "non_engine_in_hand": 4
+  },
+  "end_board": {
+   "monsters": [
+    "Berfomet the Mythical King of Phantom Beasts",
+    "Chimera the King of Phantom Beasts",
+    "Comic Cat",
+    "Funny Dark Rabbit"
+   ],
+   "spells": [
+    "Toon Terror",
+    "Toon World the Perfect World"
+   ],
+   "hand": [
+    "Ash Blossom & Joyous Spring",
+    "Ash Blossom & Joyous Spring",
+    "Ghost Ogre & Snow Rabbit",
+    "Ghost Ogre & Snow Rabbit"
+   ],
+   "graveyard": [
+    "Big-Winged Berfomet",
+    "Chimera Fusion",
+    "Dark-Eyes Illusionist Faceless Mage",
+    "Evil Box",
+    "Funny Dark Rabbit",
+    "Gazelle the King of Mythical Claws",
+    "Mirror Swordknight",
+    "Toon Bookmark",
+    "Toon World the Perfect World",
+    "Toon World the Perfect World"
+   ],
+   "banished": []
+  },
+  "plays": [
+   "Normal Summon Mirror Swordknight",
+   "Activate Mirror Swordknight (field eff0)",
+   "Select Big-Winged Berfomet",
+   "Choose: Yes",
+   "Select Gazelle the King of Mythical Claws",
+   "Select Chimera Fusion",
+   "Activate Chimera Fusion (hand eff2)",
+   "Select Berfomet the Mythical King of Phantom Beasts",
+   "Select Gazelle the King of Mythical Claws",
+   "Select Big-Winged Berfomet",
+   "Trigger Gazelle the King of Mythical Claws",
+   "Trigger Big-Winged Berfomet",
+   "Select Mirror Swordknight",
+   "Trigger Berfomet the Mythical King of Phantom Beasts",
+   "Select Comic Cat",
+   "Select Dark-Eyes Illusionist Faceless Mage",
+   "Activate Chimera Fusion (GY eff1)",
+   "Option 0 (desc=66203407089666)",
+   "Activate Dark-Eyes Illusionist Faceless Mage (hand eff0)",
+   "Option 1 (desc=35981873905666)",
+   "Select Comic Cat",
+   "Choose: Yes",
+   "Activate Comic Cat (field eff0)",
+   "Select Mirror Swordknight",
+   "Select Funny Dark Rabbit",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Select Toon World the Perfect World",
+   "Option 1 (desc=47748513529860)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Funny Dark Rabbit",
+   "Normal Summon Funny Dark Rabbit",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Choose: Yes",
+   "Select Funny Dark Rabbit",
+   "Select Toon World the Perfect World",
+   "Option 1 (desc=47748513529860)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Evil Box",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Choose: Yes",
+   "Select Comic Cat",
+   "Select Toon World the Perfect World",
+   "Option 1 (desc=47748513529860)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Toon Bookmark",
+   "Activate Chimera Fusion (hand eff2)",
+   "Select Chimera the King of Phantom Beasts",
+   "Select Funny Dark Rabbit",
+   "Select Evil Box",
+   "Choose: No",
+   "Activate Toon Bookmark (hand eff0)",
+   "Select Toon Terror",
+   "Set Toon Terror",
+   "Pass (End Phase)"
+  ],
+  "kept_card_weight": 25
+ },
+ "Rainbow Bridge Bifrost": {
+  "hand": [
+   "Rainbow Bridge Bifrost",
+   "Ash Blossom & Joyous Spring",
+   "Ash Blossom & Joyous Spring",
+   "Ghost Ogre & Snow Rabbit",
+   "Ghost Ogre & Snow Rabbit"
+  ],
+  "board_score": 215.0,
+  "brick": false,
+  "found_by": "toon_chimera_rabbit",
+  "pass": 1,
+  "evaluation": {
+   "tier": "S",
+   "score": 215,
+   "monsters_on_field": 3,
+   "has_boss": false,
+   "has_interaction": true,
+   "details": [
+    "Interaction pieces: 3",
+    "Key cards in GY: 1"
+   ],
+   "non_engine_in_hand": 4
+  },
+  "end_board": {
+   "monsters": [
+    "Comic Cat",
+    "Evil Box",
+    "Funny Dark Rabbit"
+   ],
+   "spells": [
+    "Toon Terror",
+    "Toon World the Perfect World"
+   ],
+   "hand": [
+    "Ash Blossom & Joyous Spring",
+    "Ash Blossom & Joyous Spring",
+    "Ghost Ogre & Snow Rabbit",
+    "Ghost Ogre & Snow Rabbit"
+   ],
+   "graveyard": [
+    "Rainbow Bridge Bifrost",
+    "Toon Bookmark",
+    "Toon World the Perfect World",
+    "Toon World the Perfect World"
+   ],
+   "banished": [
+    "Blue-Eyes Toon Ultimate Dragon",
+    "Chaos Angel",
+    "Psychic End Punisher"
+   ]
+  },
+  "plays": [
+   "Activate Rainbow Bridge Bifrost (hand eff0)",
+   "Select Psychic End Punisher",
+   "Select Chaos Angel",
+   "Select Blue-Eyes Toon Ultimate Dragon",
+   "Select Toon World the Perfect World",
+   "Activate Toon World the Perfect World (hand eff0)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Funny Dark Rabbit",
+   "Normal Summon Funny Dark Rabbit",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Choose: No",
+   "Select Toon World the Perfect World",
+   "Option 1 (desc=47748513529860)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Comic Cat",
+   "Normal Summon Comic Cat",
+   "Activate Comic Cat (field eff0)",
+   "Choose: No",
+   "Select Funny Dark Rabbit",
+   "Select Funny Dark Rabbit",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Choose: Yes",
+   "Select Comic Cat",
+   "Select Toon World the Perfect World",
+   "Option 1 (desc=47748513529860)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Toon Bookmark",
+   "Activate Toon Bookmark (hand eff0)",
+   "Choose: Yes",
+   "Select Funny Dark Rabbit",
+   "Select Evil Box",
+   "Activate Evil Box (hand eff0)",
+   "Choose: Yes",
+   "Select Toon Terror",
+   "Option 1 (desc=9348343398404)",
+   "Activate Evil Box (field eff1)",
+   "Select Funny Dark Rabbit",
+   "Choose: Yes",
+   "Select Evil Box",
+   "Activate Evil Box (field eff1)",
+   "Select Toon World the Perfect World",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Select Toon World the Perfect World",
+   "Option 0 (desc=573)",
+   "Activate Toon World the Perfect World (hand eff0)",
+   "Pass (End Phase)"
+  ],
+  "kept_card_weight": 25
+ },
+ "Mind Scan": {
+  "hand": [
+   "Mind Scan",
+   "Ash Blossom & Joyous Spring",
+   "Ash Blossom & Joyous Spring",
+   "Ghost Ogre & Snow Rabbit",
+   "Ghost Ogre & Snow Rabbit"
+  ],
+  "board_score": 130.0,
+  "brick": false,
+  "found_by": "unaided",
+  "pass": 1,
+  "evaluation": {
+   "tier": "C",
+   "score": 130,
+   "monsters_on_field": 0,
+   "has_boss": false,
+   "has_interaction": true,
+   "details": [
+    "Interaction pieces: 1"
+   ],
+   "non_engine_in_hand": 4
+  },
+  "end_board": {
+   "monsters": [],
+   "spells": [
+    "Mind Scan"
+   ],
+   "hand": [
+    "Ash Blossom & Joyous Spring",
+    "Ash Blossom & Joyous Spring",
+    "Ghost Ogre & Snow Rabbit",
+    "Ghost Ogre & Snow Rabbit"
+   ],
+   "graveyard": [],
+   "banished": []
+  },
+  "plays": [
+   "Set Mind Scan",
+   "Pass (End Phase)"
+  ],
+  "kept_card_weight": 25
+ },
+ "Dark-Eyes Illusionist Faceless Mage": {
+  "hand": [
+   "Dark-Eyes Illusionist Faceless Mage",
+   "Ash Blossom & Joyous Spring",
+   "Ash Blossom & Joyous Spring",
+   "Ghost Ogre & Snow Rabbit",
+   "Ghost Ogre & Snow Rabbit"
+  ],
+  "board_score": 130.0,
+  "brick": false,
+  "found_by": "toon_chimera_rabbit",
+  "pass": 1,
+  "evaluation": {
+   "tier": "C",
+   "score": 130,
+   "monsters_on_field": 0,
+   "has_boss": false,
+   "has_interaction": true,
+   "details": [
+    "Interaction pieces: 1"
+   ],
+   "non_engine_in_hand": 4
+  },
+  "end_board": {
+   "monsters": [],
+   "spells": [
+    "Mind Scan"
+   ],
+   "hand": [
+    "Ash Blossom & Joyous Spring",
+    "Ash Blossom & Joyous Spring",
+    "Ghost Ogre & Snow Rabbit",
+    "Ghost Ogre & Snow Rabbit"
+   ],
+   "graveyard": [
+    "Dark-Eyes Illusionist Faceless Mage"
+   ],
+   "banished": []
+  },
+  "plays": [
+   "Activate Dark-Eyes Illusionist Faceless Mage (hand eff0)",
+   "Option 0 (desc=35981873905665)",
+   "Select Mind Scan",
+   "Pass (End Phase)"
+  ],
+  "kept_card_weight": 25
+ },
+ "Fleeting Phantom Mask Master": {
+  "hand": [
+   "Fleeting Phantom Mask Master",
+   "Ash Blossom & Joyous Spring",
+   "Ash Blossom & Joyous Spring",
+   "Ghost Ogre & Snow Rabbit",
+   "Ghost Ogre & Snow Rabbit"
+  ],
+  "board_score": 100.0,
+  "brick": true,
+  "found_by": "unaided",
+  "pass": 1,
+  "evaluation": {
+   "tier": "brick",
+   "score": 100,
+   "monsters_on_field": 0,
+   "has_boss": false,
+   "has_interaction": false,
+   "details": [],
+   "non_engine_in_hand": 4
+  },
+  "end_board": {
+   "monsters": [],
+   "spells": [],
+   "hand": [
+    "Ash Blossom & Joyous Spring",
+    "Ash Blossom & Joyous Spring",
+    "Fleeting Phantom Mask Master",
+    "Ghost Ogre & Snow Rabbit",
+    "Ghost Ogre & Snow Rabbit"
+   ],
+   "graveyard": [],
+   "banished": []
+  },
+  "plays": [
+   "Pass (End Phase)"
+  ],
+  "kept_card_weight": 25
+ },
+ "Funny Dark Rabbit": {
+  "hand": [
+   "Funny Dark Rabbit",
+   "Ash Blossom & Joyous Spring",
+   "Ash Blossom & Joyous Spring",
+   "Ghost Ogre & Snow Rabbit",
+   "Ghost Ogre & Snow Rabbit"
+  ],
+  "board_score": 290.0,
+  "brick": false,
+  "found_by": "toon_chimera_rabbit",
+  "pass": 1,
+  "evaluation": {
+   "tier": "S",
+   "score": 290,
+   "monsters_on_field": 3,
+   "has_boss": true,
+   "has_interaction": true,
+   "details": [
+    "Boss monsters: 2",
+    "Interaction pieces: 3",
+    "Key cards in GY: 1"
+   ],
+   "non_engine_in_hand": 3
+  },
+  "end_board": {
+   "monsters": [
+    "A Bao A Qu, the Lightless Shadow",
+    "Chimera the King of Phantom Beasts",
+    "Mirror Swordknight"
+   ],
+   "spells": [
+    "Chimera Fusion",
+    "Mind Scan",
+    "Toon Terror",
+    "Toon World the Perfect World"
+   ],
+   "hand": [
+    "Ash Blossom & Joyous Spring",
+    "Ash Blossom & Joyous Spring",
+    "Ghost Ogre & Snow Rabbit"
+   ],
+   "graveyard": [
+    "Berfomet the Mythical King of Phantom Beasts",
+    "Big-Winged Berfomet",
+    "Comic Cat",
+    "Dark-Eyes Illusionist Faceless Mage",
+    "Evil Box",
+    "Fleeting Phantom Mask Master",
+    "Funny Dark Rabbit",
+    "Funny Dark Rabbit",
+    "Gazelle the King of Mythical Claws",
+    "Ghost Ogre & Snow Rabbit",
+    "Proxy F Magician",
+    "Toon World the Perfect World"
+   ],
+   "banished": [
+    "Toon World the Perfect World"
+   ]
+  },
+  "plays": [
+   "Normal Summon Funny Dark Rabbit",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Select Toon World the Perfect World",
+   "Option 1 (desc=47748513529860)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Comic Cat",
+   "Normal Summon Comic Cat",
+   "Activate Comic Cat (field eff0)",
+   "Choose: No",
+   "Select Funny Dark Rabbit",
+   "Select Funny Dark Rabbit",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Choose: Yes",
+   "Select Funny Dark Rabbit",
+   "Select Toon World the Perfect World",
+   "Option 0 (desc=573)",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Choose: Yes",
+   "Select Comic Cat",
+   "Select Toon World the Perfect World",
+   "Option 0 (desc=573)",
+   "Activate Toon World the Perfect World (hand eff0)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Evil Box",
+   "Activate Evil Box (hand eff0)",
+   "Choose: Yes",
+   "Select Toon Terror",
+   "Option 1 (desc=9348343398404)",
+   "Activate Toon World the Perfect World (hand eff0)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Dark-Eyes Illusionist Faceless Mage",
+   "Activate Dark-Eyes Illusionist Faceless Mage (hand eff0)",
+   "Option 1 (desc=35981873905666)",
+   "Choose: Yes",
+   "Select Evil Box",
+   "Select Funny Dark Rabbit",
+   "Choose: Yes",
+   "Activate Evil Box (field eff1)",
+   "Select Dark-Eyes Illusionist Faceless Mage",
+   "Special Summon Proxy F Magician",
+   "Select Comic Cat",
+   "Select Funny Dark Rabbit",
+   "Activate Proxy F Magician (field eff0)",
+   "Select Berfomet the Mythical King of Phantom Beasts",
+   "Select Funny Dark Rabbit",
+   "Select Evil Box",
+   "Choose: Yes",
+   "Select Fleeting Phantom Mask Master",
+   "Activate Fleeting Phantom Mask Master (GY eff1)",
+   "Select Toon World the Perfect World",
+   "Choose: Yes",
+   "Select Mirror Swordknight",
+   "Special Summon A Bao A Qu, the Lightless Shadow",
+   "Select Proxy F Magician",
+   "Select Fleeting Phantom Mask Master",
+   "Select Berfomet the Mythical King of Phantom Beasts",
+   "Activate A Bao A Qu, the Lightless Shadow (field eff0)",
+   "Select Ghost Ogre & Snow Rabbit",
+   "Option 1 (desc=4961634091011)",
+   "Select Mirror Swordknight",
+   "Activate Mirror Swordknight (field eff0)",
+   "Select Big-Winged Berfomet",
+   "Choose: Yes",
+   "Select Gazelle the King of Mythical Claws",
+   "Select Chimera Fusion",
+   "Activate Chimera Fusion (hand eff2)",
+   "Select Chimera the King of Phantom Beasts",
+   "Select Gazelle the King of Mythical Claws",
+   "Select Big-Winged Berfomet",
+   "Trigger Big-Winged Berfomet",
+   "Select Mirror Swordknight",
+   "Trigger Chimera the King of Phantom Beasts",
+   "Trigger Gazelle the King of Mythical Claws",
+   "Select Dark-Eyes Illusionist Faceless Mage",
+   "Activate Dark-Eyes Illusionist Faceless Mage (hand eff0)",
+   "Option 0 (desc=35981873905665)",
+   "Select Mind Scan",
+   "Activate Chimera Fusion (GY eff1)",
+   "Option 0 (desc=66203407089666)",
+   "Set Chimera Fusion",
+   "Pass (End Phase)"
+  ],
+  "kept_card_weight": 25
+ },
+ "Toon Terror": {
+  "hand": [
+   "Toon Terror",
+   "Ash Blossom & Joyous Spring",
+   "Ash Blossom & Joyous Spring",
+   "Ghost Ogre & Snow Rabbit",
+   "Ghost Ogre & Snow Rabbit"
+  ],
+  "board_score": 100.0,
+  "brick": true,
+  "found_by": "unaided",
+  "pass": 1,
+  "evaluation": {
+   "tier": "brick",
+   "score": 100,
+   "monsters_on_field": 0,
+   "has_boss": false,
+   "has_interaction": false,
+   "details": [],
+   "non_engine_in_hand": 4
+  },
+  "end_board": {
+   "monsters": [],
+   "spells": [],
+   "hand": [
+    "Ash Blossom & Joyous Spring",
+    "Ash Blossom & Joyous Spring",
+    "Ghost Ogre & Snow Rabbit",
+    "Ghost Ogre & Snow Rabbit",
+    "Toon Terror"
+   ],
+   "graveyard": [],
+   "banished": []
+  },
+  "plays": [
+   "Pass (End Phase)"
+  ],
+  "kept_card_weight": 25
+ },
+ "Big-Winged Berfomet": {
+  "hand": [
+   "Big-Winged Berfomet",
+   "Ash Blossom & Joyous Spring",
+   "Ash Blossom & Joyous Spring",
+   "Ghost Ogre & Snow Rabbit",
+   "Ghost Ogre & Snow Rabbit"
+  ],
+  "board_score": 100.0,
+  "brick": true,
+  "found_by": "unaided",
+  "pass": 1,
+  "evaluation": {
+   "tier": "brick",
+   "score": 100,
+   "monsters_on_field": 0,
+   "has_boss": false,
+   "has_interaction": false,
+   "details": [],
+   "non_engine_in_hand": 4
+  },
+  "end_board": {
+   "monsters": [],
+   "spells": [],
+   "hand": [
+    "Ash Blossom & Joyous Spring",
+    "Ash Blossom & Joyous Spring",
+    "Big-Winged Berfomet",
+    "Ghost Ogre & Snow Rabbit",
+    "Ghost Ogre & Snow Rabbit"
+   ],
+   "graveyard": [],
+   "banished": []
+  },
+  "plays": [
+   "Pass (End Phase)"
+  ],
+  "kept_card_weight": 25
+ },
+ "Nightmare Apprentice": {
+  "hand": [
+   "Nightmare Apprentice",
+   "Ash Blossom & Joyous Spring",
+   "Ash Blossom & Joyous Spring",
+   "Ghost Ogre & Snow Rabbit",
+   "Ghost Ogre & Snow Rabbit"
+  ],
+  "board_score": 295.0,
+  "brick": false,
+  "found_by": "toon_chimera_swordknight",
+  "pass": 1,
+  "evaluation": {
+   "tier": "S",
+   "score": 295,
+   "monsters_on_field": 4,
+   "has_boss": true,
+   "has_interaction": true,
+   "details": [
+    "Boss monsters: 1",
+    "Interaction pieces: 4",
+    "Key cards in GY: 3"
+   ],
+   "non_engine_in_hand": 3
+  },
+  "end_board": {
+   "monsters": [
+    "Chimera the King of Phantom Beasts",
+    "Evil Box",
+    "Funny Dark Rabbit",
+    "Mirror Swordknight"
+   ],
+   "spells": [
+    "Mind Scan",
+    "Toon Terror",
+    "Toon World the Perfect World"
+   ],
+   "hand": [
+    "Ash Blossom & Joyous Spring",
+    "Ghost Ogre & Snow Rabbit",
+    "Ghost Ogre & Snow Rabbit"
+   ],
+   "graveyard": [
+    "Ash Blossom & Joyous Spring",
+    "Berfomet the Mythical King of Phantom Beasts",
+    "Big-Winged Berfomet",
+    "Chimera Fusion",
+    "Dark-Eyes Illusionist Faceless Mage",
+    "Gazelle the King of Mythical Claws",
+    "Toon Bookmark",
+    "Toon World the Perfect World"
+   ],
+   "banished": []
+  },
+  "plays": [
+   "Special Summon Nightmare Apprentice",
+   "Select Ash Blossom & Joyous Spring",
+   "Choose: Yes",
+   "Select Mirror Swordknight",
+   "Normal Summon Mirror Swordknight",
+   "Activate Mirror Swordknight (field eff0)",
+   "Select Big-Winged Berfomet",
+   "Choose: Yes",
+   "Select Gazelle the King of Mythical Claws",
+   "Select Chimera Fusion",
+   "Activate Chimera Fusion (hand eff2)",
+   "Select Berfomet the Mythical King of Phantom Beasts",
+   "Select Nightmare Apprentice",
+   "Select Big-Winged Berfomet",
+   "Trigger Berfomet the Mythical King of Phantom Beasts",
+   "Trigger Big-Winged Berfomet",
+   "Select Mirror Swordknight",
+   "Select Funny Dark Rabbit",
+   "Activate Chimera Fusion (GY eff1)",
+   "Option 0 (desc=66203407089666)",
+   "Activate Chimera Fusion (hand eff2)",
+   "Select Chimera the King of Phantom Beasts",
+   "Select Berfomet the Mythical King of Phantom Beasts",
+   "Select Gazelle the King of Mythical Claws",
+   "Trigger Chimera the King of Phantom Beasts",
+   "Trigger Gazelle the King of Mythical Claws",
+   "Select Dark-Eyes Illusionist Faceless Mage",
+   "Activate Dark-Eyes Illusionist Faceless Mage (hand eff0)",
+   "Option 1 (desc=35981873905666)",
+   "Select Funny Dark Rabbit",
+   "Choose: Yes",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Select Toon World the Perfect World",
+   "Option 1 (desc=47748513529860)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Evil Box",
+   "Activate Evil Box (hand eff0)",
+   "Choose: Yes",
+   "Select Funny Dark Rabbit",
+   "Choose: Yes",
+   "Select Toon Terror",
+   "Option 1 (desc=9348343398404)",
+   "Activate Evil Box (field eff1)",
+   "Select Dark-Eyes Illusionist Faceless Mage",
+   "Choose: Yes",
+   "Select Evil Box",
+   "Activate Evil Box (field eff1)",
+   "Select Nightmare Apprentice",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Select Toon World the Perfect World",
+   "Option 1 (desc=47748513529860)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Toon Bookmark",
+   "Activate Toon Bookmark (hand eff0)",
+   "Select Dark-Eyes Illusionist Faceless Mage",
+   "Activate Dark-Eyes Illusionist Faceless Mage (hand eff0)",
+   "Option 0 (desc=35981873905665)",
+   "Select Mind Scan",
+   "Pass (End Phase)"
+  ],
+  "kept_card_weight": 25
+ },
+ "Chimera Fusion": {
+  "hand": [
+   "Chimera Fusion",
+   "Ash Blossom & Joyous Spring",
+   "Ash Blossom & Joyous Spring",
+   "Ghost Ogre & Snow Rabbit",
+   "Ghost Ogre & Snow Rabbit"
+  ],
+  "board_score": 100.0,
+  "brick": true,
+  "found_by": "unaided",
+  "pass": 1,
+  "evaluation": {
+   "tier": "brick",
+   "score": 100,
+   "monsters_on_field": 0,
+   "has_boss": false,
+   "has_interaction": false,
+   "details": [],
+   "non_engine_in_hand": 4
+  },
+  "end_board": {
+   "monsters": [],
+   "spells": [],
+   "hand": [
+    "Ash Blossom & Joyous Spring",
+    "Ash Blossom & Joyous Spring",
+    "Chimera Fusion",
+    "Ghost Ogre & Snow Rabbit",
+    "Ghost Ogre & Snow Rabbit"
+   ],
+   "graveyard": [],
+   "banished": []
+  },
+  "plays": [
+   "Pass (End Phase)"
+  ],
+  "kept_card_weight": 25
+ },
+ "Comic Cat": {
+  "hand": [
+   "Comic Cat",
+   "Ash Blossom & Joyous Spring",
+   "Ash Blossom & Joyous Spring",
+   "Ghost Ogre & Snow Rabbit",
+   "Ghost Ogre & Snow Rabbit"
+  ],
+  "board_score": 235.0,
+  "brick": false,
+  "found_by": "toon_chimera_rabbit",
+  "pass": 1,
+  "evaluation": {
+   "tier": "S",
+   "score": 235,
+   "monsters_on_field": 2,
+   "has_boss": true,
+   "has_interaction": true,
+   "details": [
+    "Boss monsters: 1",
+    "Interaction pieces: 3",
+    "Key cards in GY: 1"
+   ],
+   "non_engine_in_hand": 3
+  },
+  "end_board": {
+   "monsters": [
+    "A Bao A Qu, the Lightless Shadow",
+    "Comic Cat"
+   ],
+   "spells": [
+    "Toon Terror",
+    "Toon World the Perfect World"
+   ],
+   "hand": [
+    "Ash Blossom & Joyous Spring",
+    "Ash Blossom & Joyous Spring",
+    "Ghost Ogre & Snow Rabbit"
+   ],
+   "graveyard": [
+    "Dark-Eyes Illusionist Faceless Mage",
+    "Evil Box",
+    "Funny Dark Rabbit",
+    "Funny Dark Rabbit",
+    "Ghost Ogre & Snow Rabbit",
+    "Toon Bookmark",
+    "Toon World the Perfect World",
+    "Toon World the Perfect World"
+   ],
+   "banished": []
+  },
+  "plays": [
+   "Normal Summon Comic Cat",
+   "Activate Comic Cat (field eff0)",
+   "Select Comic Cat",
+   "Select Funny Dark Rabbit",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Select Toon World the Perfect World",
+   "Option 1 (desc=47748513529860)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Toon Bookmark",
+   "Activate Toon Bookmark (hand eff0)",
+   "Choose: Yes",
+   "Select Funny Dark Rabbit",
+   "Select Dark-Eyes Illusionist Faceless Mage",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Select Toon World the Perfect World",
+   "Option 1 (desc=47748513529860)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Funny Dark Rabbit",
+   "Normal Summon Funny Dark Rabbit",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Select Toon World the Perfect World",
+   "Option 1 (desc=47748513529860)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Evil Box",
+   "Activate Dark-Eyes Illusionist Faceless Mage (hand eff0)",
+   "Option 1 (desc=35981873905666)",
+   "Select Comic Cat",
+   "Choose: Yes",
+   "Activate Evil Box (hand eff0)",
+   "Choose: No",
+   "Choose: Yes",
+   "Select Toon Terror",
+   "Option 1 (desc=9348343398404)",
+   "Special Summon A Bao A Qu, the Lightless Shadow",
+   "Select Comic Cat",
+   "Select Evil Box",
+   "Select Funny Dark Rabbit",
+   "Select Funny Dark Rabbit",
+   "Activate A Bao A Qu, the Lightless Shadow (field eff0)",
+   "Select Ghost Ogre & Snow Rabbit",
+   "Option 1 (desc=4961634091011)",
+   "Select Comic Cat",
+   "Pass (End Phase)"
+  ],
+  "kept_card_weight": 25
+ },
+ "Terraforming": {
+  "hand": [
+   "Terraforming",
+   "Ash Blossom & Joyous Spring",
+   "Ash Blossom & Joyous Spring",
+   "Ghost Ogre & Snow Rabbit",
+   "Ghost Ogre & Snow Rabbit"
+  ],
+  "board_score": 205.0,
+  "brick": false,
+  "found_by": "toon_chimera_rabbit",
+  "pass": 1,
+  "evaluation": {
+   "tier": "S",
+   "score": 205,
+   "monsters_on_field": 3,
+   "has_boss": false,
+   "has_interaction": true,
+   "details": [
+    "Interaction pieces: 3"
+   ],
+   "non_engine_in_hand": 4
+  },
+  "end_board": {
+   "monsters": [
+    "Comic Cat",
+    "Evil Box",
+    "Funny Dark Rabbit"
+   ],
+   "spells": [
+    "Toon Terror",
+    "Toon World the Perfect World"
+   ],
+   "hand": [
+    "Ash Blossom & Joyous Spring",
+    "Ash Blossom & Joyous Spring",
+    "Ghost Ogre & Snow Rabbit",
+    "Ghost Ogre & Snow Rabbit"
+   ],
+   "graveyard": [
+    "Funny Dark Rabbit",
+    "Terraforming",
+    "Toon World the Perfect World",
+    "Toon World the Perfect World"
+   ],
+   "banished": []
+  },
+  "plays": [
+   "Activate Terraforming (hand eff0)",
+   "Select Toon World the Perfect World",
+   "Activate Toon World the Perfect World (hand eff0)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Funny Dark Rabbit",
+   "Normal Summon Funny Dark Rabbit",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Choose: No",
+   "Select Toon World the Perfect World",
+   "Option 1 (desc=47748513529860)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Comic Cat",
+   "Normal Summon Comic Cat",
+   "Activate Comic Cat (field eff0)",
+   "Choose: No",
+   "Select Funny Dark Rabbit",
+   "Select Funny Dark Rabbit",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Choose: Yes",
+   "Select Funny Dark Rabbit",
+   "Select Toon World the Perfect World",
+   "Option 1 (desc=47748513529860)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Evil Box",
+   "Activate Evil Box (hand eff0)",
+   "Choose: Yes",
+   "Select Comic Cat",
+   "Choose: Yes",
+   "Select Toon Terror",
+   "Option 1 (desc=9348343398404)",
+   "Activate Evil Box (field eff1)",
+   "Select Toon World the Perfect World",
+   "Choose: Yes",
+   "Select Evil Box",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Select Toon World the Perfect World",
+   "Option 0 (desc=573)",
+   "Activate Toon World the Perfect World (hand eff0)",
+   "Pass (End Phase)"
+  ],
+  "kept_card_weight": 25
+ },
+ "Toon Table of Contents": {
+  "hand": [
+   "Toon Table of Contents",
+   "Ash Blossom & Joyous Spring",
+   "Ash Blossom & Joyous Spring",
+   "Ghost Ogre & Snow Rabbit",
+   "Ghost Ogre & Snow Rabbit"
+  ],
+  "board_score": 205.0,
+  "brick": false,
+  "found_by": "toon_chimera_rabbit",
+  "pass": 1,
+  "evaluation": {
+   "tier": "S",
+   "score": 205,
+   "monsters_on_field": 3,
+   "has_boss": false,
+   "has_interaction": true,
+   "details": [
+    "Interaction pieces: 3"
+   ],
+   "non_engine_in_hand": 4
+  },
+  "end_board": {
+   "monsters": [
+    "Comic Cat",
+    "Evil Box",
+    "Funny Dark Rabbit"
+   ],
+   "spells": [
+    "Toon Terror",
+    "Toon World the Perfect World"
+   ],
+   "hand": [
+    "Ash Blossom & Joyous Spring",
+    "Ash Blossom & Joyous Spring",
+    "Ghost Ogre & Snow Rabbit",
+    "Ghost Ogre & Snow Rabbit"
+   ],
+   "graveyard": [
+    "Funny Dark Rabbit",
+    "Toon Table of Contents",
+    "Toon World the Perfect World",
+    "Toon World the Perfect World"
+   ],
+   "banished": []
+  },
+  "plays": [
+   "Activate Toon Table of Contents (hand eff0)",
+   "Select Toon World the Perfect World",
+   "Activate Toon World the Perfect World (hand eff0)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Funny Dark Rabbit",
+   "Normal Summon Funny Dark Rabbit",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Choose: No",
+   "Select Toon World the Perfect World",
+   "Option 1 (desc=47748513529860)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Comic Cat",
+   "Normal Summon Comic Cat",
+   "Activate Comic Cat (field eff0)",
+   "Choose: No",
+   "Select Funny Dark Rabbit",
+   "Select Funny Dark Rabbit",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Choose: Yes",
+   "Select Comic Cat",
+   "Select Toon World the Perfect World",
+   "Option 1 (desc=47748513529860)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Evil Box",
+   "Activate Evil Box (hand eff0)",
+   "Choose: Yes",
+   "Select Funny Dark Rabbit",
+   "Choose: Yes",
+   "Select Toon Terror",
+   "Option 1 (desc=9348343398404)",
+   "Activate Evil Box (field eff1)",
+   "Select Toon World the Perfect World",
+   "Choose: Yes",
+   "Select Evil Box",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Select Toon World the Perfect World",
+   "Option 0 (desc=573)",
+   "Activate Toon World the Perfect World (hand eff0)",
+   "Pass (End Phase)"
+  ],
+  "kept_card_weight": 25
+ },
+ "Toon Bookmark": {
+  "hand": [
+   "Toon Bookmark",
+   "Ash Blossom & Joyous Spring",
+   "Ash Blossom & Joyous Spring",
+   "Ghost Ogre & Snow Rabbit",
+   "Ghost Ogre & Snow Rabbit"
+  ],
+  "board_score": 235.0,
+  "brick": false,
+  "found_by": "toon_chimera_rabbit",
+  "pass": 1,
+  "evaluation": {
+   "tier": "S",
+   "score": 235,
+   "monsters_on_field": 2,
+   "has_boss": true,
+   "has_interaction": true,
+   "details": [
+    "Boss monsters: 1",
+    "Interaction pieces: 3",
+    "Key cards in GY: 1"
+   ],
+   "non_engine_in_hand": 3
+  },
+  "end_board": {
+   "monsters": [
+    "A Bao A Qu, the Lightless Shadow",
+    "Comic Cat"
+   ],
+   "spells": [
+    "Toon Terror",
+    "Toon World the Perfect World"
+   ],
+   "hand": [
+    "Ash Blossom & Joyous Spring",
+    "Ghost Ogre & Snow Rabbit",
+    "Ghost Ogre & Snow Rabbit"
+   ],
+   "graveyard": [
+    "Ash Blossom & Joyous Spring",
+    "Dark-Eyes Illusionist Faceless Mage",
+    "Evil Box",
+    "Funny Dark Rabbit",
+    "Funny Dark Rabbit",
+    "Toon Bookmark",
+    "Toon World the Perfect World",
+    "Toon World the Perfect World"
+   ],
+   "banished": []
+  },
+  "plays": [
+   "Activate Toon Bookmark (hand eff0)",
+   "Select Funny Dark Rabbit",
+   "Normal Summon Funny Dark Rabbit",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Select Toon World the Perfect World",
+   "Option 1 (desc=47748513529860)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Comic Cat",
+   "Normal Summon Comic Cat",
+   "Activate Comic Cat (field eff0)",
+   "Choose: No",
+   "Select Funny Dark Rabbit",
+   "Select Funny Dark Rabbit",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Choose: Yes",
+   "Select Comic Cat",
+   "Select Toon World the Perfect World",
+   "Option 1 (desc=47748513529860)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Dark-Eyes Illusionist Faceless Mage",
+   "Activate Dark-Eyes Illusionist Faceless Mage (hand eff0)",
+   "Option 1 (desc=35981873905666)",
+   "Choose: Yes",
+   "Select Funny Dark Rabbit",
+   "Select Funny Dark Rabbit",
+   "Choose: Yes",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Select Toon World the Perfect World",
+   "Option 0 (desc=573)",
+   "Activate Toon World the Perfect World (hand eff0)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Evil Box",
+   "Activate Evil Box (hand eff0)",
+   "Choose: Yes",
+   "Select Toon Terror",
+   "Option 1 (desc=9348343398404)",
+   "Special Summon A Bao A Qu, the Lightless Shadow",
+   "Select Comic Cat",
+   "Select Funny Dark Rabbit",
+   "Select Funny Dark Rabbit",
+   "Select Evil Box",
+   "Activate A Bao A Qu, the Lightless Shadow (field eff0)",
+   "Select Ash Blossom & Joyous Spring",
+   "Option 1 (desc=4961634091011)",
+   "Select Comic Cat",
+   "Pass (End Phase)"
+  ],
+  "kept_card_weight": 25
+ },
+ "Cornfield Coatl": {
+  "hand": [
+   "Cornfield Coatl",
+   "Ash Blossom & Joyous Spring",
+   "Ash Blossom & Joyous Spring",
+   "Ghost Ogre & Snow Rabbit",
+   "Ghost Ogre & Snow Rabbit"
+  ],
+  "board_score": 325.0,
+  "brick": false,
+  "found_by": "unaided",
+  "pass": 1,
+  "evaluation": {
+   "tier": "S",
+   "score": 325,
+   "monsters_on_field": 5,
+   "has_boss": true,
+   "has_interaction": true,
+   "details": [
+    "Boss monsters: 1",
+    "Interaction pieces: 4",
+    "Key cards in GY: 3"
+   ],
+   "non_engine_in_hand": 4
+  },
+  "end_board": {
+   "monsters": [
+    "Berfomet the Mythical King of Phantom Beasts",
+    "Comic Cat",
+    "Evil Box",
+    "Funny Dark Rabbit",
+    "Mirror Swordknight"
+   ],
+   "spells": [
+    "Toon Terror",
+    "Toon World the Perfect World"
+   ],
+   "hand": [
+    "Ash Blossom & Joyous Spring",
+    "Ash Blossom & Joyous Spring",
+    "Ghost Ogre & Snow Rabbit",
+    "Ghost Ogre & Snow Rabbit"
+   ],
+   "graveyard": [
+    "Big-Winged Berfomet",
+    "Chimera Fusion",
+    "Cornfield Coatl",
+    "Dark-Eyes Illusionist Faceless Mage",
+    "Funny Dark Rabbit",
+    "Toon Bookmark",
+    "Toon World the Perfect World",
+    "Toon World the Perfect World"
+   ],
+   "banished": []
+  },
+  "plays": [
+   "Activate Cornfield Coatl (hand eff0)",
+   "Select Mirror Swordknight",
+   "Normal Summon Mirror Swordknight",
+   "Activate Mirror Swordknight (field eff0)",
+   "Select Big-Winged Berfomet",
+   "Choose: Yes",
+   "Select Gazelle the King of Mythical Claws",
+   "Select Chimera Fusion",
+   "Activate Chimera Fusion (hand eff2)",
+   "Select Berfomet the Mythical King of Phantom Beasts",
+   "Select Big-Winged Berfomet",
+   "Select Gazelle the King of Mythical Claws",
+   "Trigger Berfomet the Mythical King of Phantom Beasts",
+   "Trigger Gazelle the King of Mythical Claws",
+   "Trigger Big-Winged Berfomet",
+   "Select Mirror Swordknight",
+   "Select Dark-Eyes Illusionist Faceless Mage",
+   "Select Funny Dark Rabbit",
+   "Activate Dark-Eyes Illusionist Faceless Mage (hand eff0)",
+   "Option 1 (desc=35981873905666)",
+   "Select Funny Dark Rabbit",
+   "Choose: Yes",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Select Toon World the Perfect World",
+   "Option 1 (desc=47748513529860)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Evil Box",
+   "Activate Evil Box (hand eff0)",
+   "Choose: Yes",
+   "Select Funny Dark Rabbit",
+   "Choose: Yes",
+   "Select Toon Terror",
+   "Option 1 (desc=9348343398404)",
+   "Activate Funny Dark Rabbit (field eff0)",
+   "Choose: Yes",
+   "Select Evil Box",
+   "Select Toon World the Perfect World",
+   "Option 0 (desc=573)",
+   "Activate Toon World the Perfect World (hand eff0)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Toon Bookmark",
+   "Activate Toon Bookmark (hand eff0)",
+   "Select Toon World the Perfect World",
+   "Activate Toon World the Perfect World (hand eff0)",
+   "Activate Toon World the Perfect World (S/T eff0)",
+   "Select Comic Cat",
+   "Normal Summon Comic Cat",
+   "Activate Comic Cat (field eff0)",
+   "Choose: Yes",
+   "Select Comic Cat",
+   "Select Funny Dark Rabbit",
+   "Select Funny Dark Rabbit",
+   "Activate Evil Box (field eff1)",
+   "Select Gazelle the King of Mythical Claws",
+   "Pass (End Phase)"
+  ],
+  "kept_card_weight": 25
+ }
+}
