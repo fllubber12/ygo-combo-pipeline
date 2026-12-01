@@ -1,6 +1,13 @@
 # Toon Chimera: the one-card Funny Dark Rabbit line, as described by Zach (2026-12-01).
 # One play per line, in order. scripts/find_line.py --waypoints rewards the search for
 # passing each; the prompts in between are worked out by the search.
+#
+# Where the same text could be passed in the wrong place, the prompts around it are
+# spelled out. Comic Cat asks three things: whether Toon World banishes a Toon monster
+# for this resolution (no), which monster to Tribute (the first Rabbit, so that it is
+# in the GY for Faceless Mage later) and which monster to Special Summon (the second
+# Rabbit). Proxy F Magician is made from Comic Cat and a Rabbit, leaving a Beast and
+# a Fiend on the field for its Fusion Summon.
 Normal Summon Funny Dark Rabbit
 Activate Funny Dark Rabbit
 Select Toon World the Perfect World
@@ -8,6 +15,8 @@ Activate Toon World the Perfect World
 Select Comic Cat
 Normal Summon Comic Cat
 Activate Comic Cat
+Choose: No
+Select Funny Dark Rabbit
 Select Funny Dark Rabbit
 Activate Funny Dark Rabbit
 Select Toon World the Perfect World
@@ -22,10 +31,14 @@ Activate Toon World the Perfect World (hand
 Activate Toon World the Perfect World (S/T
 Select Dark-Eyes Illusionist Faceless Mage
 Activate Dark-Eyes Illusionist Faceless Mage
+Option 1
 Select Funny Dark Rabbit
+Choose: Yes
 Activate Evil Box
 Select Dark-Eyes Illusionist Faceless Mage
 Special Summon Proxy F Magician
+Select Comic Cat
+Select Funny Dark Rabbit
 Activate Proxy F Magician
 Select Berfomet the Mythical King of Phantom Beasts
 Select Fleeting Phantom Mask Master

@@ -127,3 +127,50 @@ class TestOpponentHandTrap:
         assert worst is not None and worst.interrupted is not None
         assert worst.board_score < best.board_score
         assert ASH_BLOSSOM in [card.code for card in worst.board.player1.graveyard]
+
+
+@pytest.fixture(scope="module")
+def line(deck):
+    """The stored Rabbit line, replayed exactly and then passed."""
+    from ygo_combo.search.policy_search import load_steps
+
+    steps = load_steps(CONFIG / "lines" / "toon_chimera_rabbit.actions.json")
+    return player_for(deck, HAND).play(Policy(), random.Random(0), forced=steps, then_pass=True)
+
+
+class TestRabbitLine:
+    """Zach's one-card Funny Dark Rabbit line (config/lines/toon_chimera_rabbit.txt).
+
+    The search found it from the waypoints; the actions it found are stored next to
+    them and replayed here exactly.
+    """
+
+    CHIMERA_KING, SWORDKNIGHT, A_BAO_A_QU = 1769875, 28954097, 4731783
+    MIND_SCAN, TOON_TERROR, CHIMERA_FUSION = 34298391, 53094821, 63136489
+
+    def test_the_stored_actions_replay_to_the_end(self, line):
+        assert line.valid
+        assert line.steps[-1].action.action_type == "PASS"
+
+    def test_it_passes_every_waypoint_of_the_line_as_described(self, line):
+        from ygo_combo.search.policy_search import waypoints_reached
+
+        text = (CONFIG / "lines" / "toon_chimera_rabbit.txt").read_text().splitlines()
+        waypoints = [row.strip() for row in text if row.strip() and not row.startswith("#")]
+
+        assert waypoints_reached(waypoints, line.descriptions()) == len(waypoints)
+
+    def test_end_board(self, line):
+        p0 = line.board.player0
+        codes = {zone: [card.code for card in getattr(p0, zone)]
+                 for zone in ("monsters", "spells", "hand", "banished")}
+
+        assert self.CHIMERA_KING in codes["monsters"] and self.SWORDKNIGHT in codes["monsters"]
+        assert {self.MIND_SCAN, self.TOON_TERROR, PERFECT_WORLD} <= set(codes["spells"])
+        assert self.CHIMERA_FUSION in codes["hand"]            # recovered from the GY
+        assert {ASH_BLOSSOM, DROLL} <= set(codes["hand"])      # hand traps not used up
+        assert self.A_BAO_A_QU in codes["banished"]            # until the End Phase
+
+    def test_the_board_is_not_a_brick(self, line):
+        assert not line.is_brick
+        assert line.evaluation["tier"] == "S"

@@ -123,6 +123,11 @@ class Line:
         skip = {"SELECT_PLACE", "SELECT_POSITION"}
         return [s.action.description for s in self.steps if s.action.action_type not in skip]
 
+    def save_steps(self, path: Path, count: Optional[int] = None) -> None:
+        """Write the line's first `count` actions (default: all) so it can be replayed."""
+        steps = self.steps if count is None else self.steps[:count]
+        Path(path).write_text(json.dumps([step.action.to_dict() for step in steps], indent=1))
+
     def end_board(self) -> Dict[str, List[str]]:
         if self.board is None:
             return {}
@@ -149,6 +154,15 @@ def waypoints_reached(waypoints: Sequence[str], descriptions: Sequence[str]) -> 
         if waypoints[reached] in description:
             reached += 1
     return reached
+
+
+def load_steps(path: Path) -> List[Step]:
+    """Read actions written by Line.save_steps, to pass to LinePlayer.play as forced."""
+    steps = []
+    for entry in json.loads(Path(path).read_text()):
+        entry = dict(entry, response_bytes=bytes.fromhex(entry["response_bytes"]))
+        steps.append(Step(action=Action(**entry), key=(), legal_keys=()))
+    return steps
 
 
 class Policy:
@@ -262,7 +276,7 @@ class LinePlayer(EnumerationEngine):
 
     def play(self, policy: Policy, rng: random.Random, forced: Sequence[Step] = (),
              interrupt_at: Optional[int] = None, max_steps: int = 400,
-             waypoints: Sequence[str] = ()) -> Line:
+             waypoints: Sequence[str] = (), then_pass: bool = False) -> Line:
         """Play one line to its end.
 
         Args:
@@ -275,6 +289,8 @@ class LinePlayer(EnumerationEngine):
             waypoints: Plays of a known line, in order. The option that is the
                 next waypoint is made much more likely (not certain: the same
                 text can also turn up where the known line does not mean it).
+            then_pass: End the turn as soon as the forced steps are done, instead
+                of letting the policy continue.
 
         Returns:
             The line, with its end board if it reached one.
@@ -345,6 +361,9 @@ class LinePlayer(EnumerationEngine):
                                        and a.description == wanted.description), None)
                         if chosen is None:
                             forced = forced[:len(steps)]    # the game has diverged
+                    if chosen is None and then_pass and len(steps) >= len(forced):
+                        chosen = next((i for i, a in enumerate(options)
+                                       if a.action_type == "PASS"), None)
                     if chosen is None:
                         bias = None
                         reached = waypoints_reached(waypoints, [s.action.description for s in steps])
@@ -481,4 +500,4 @@ class PolicySearch:
 
 
 __all__ = ["Interruption", "Line", "LinePlayer", "Policy", "PolicySearch", "Step",
-           "waypoints_reached"]
+           "load_steps", "waypoints_reached"]

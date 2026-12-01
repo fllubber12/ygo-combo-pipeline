@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from ygo_combo.engine import state  # noqa: E402
 from ygo_combo.engine.duel_factory import load_deck_file, remove_hand_from_deck  # noqa: E402
 from ygo_combo.engine.interface import get_card_db, init_card_database, load_library, set_lib  # noqa: E402
-from ygo_combo.search.policy_search import Line, LinePlayer, Policy, PolicySearch  # noqa: E402
+from ygo_combo.search.policy_search import IDLE_ACTIONS, Line, LinePlayer, Policy, PolicySearch  # noqa: E402
 
 
 def resolve_card(text: str) -> int:
@@ -72,6 +72,9 @@ def main() -> int:
     parser.add_argument("--waypoints",
                         help="Text file with one play of a known line per line, in order; the "
                              "search is rewarded for passing each (lines starting with # are ignored)")
+    parser.add_argument("--save-line",
+                        help="Write the best line's actions to this file for exact replay. With "
+                             "--waypoints, the line is cut where the play of the last waypoint ends.")
     parser.add_argument("--show-line", action="store_true", help="Print every play of the line")
     parser.add_argument("--output", help="Write the result as JSON")
     args = parser.parse_args()
@@ -107,6 +110,19 @@ def main() -> int:
     if args.show_line:
         for number, play in enumerate(best.plays(), 1):
             print(f"  {number:3d}. {play}")
+    if args.save_line:
+        count = None
+        if waypoints:
+            # Up to the next action from an open game state after the last waypoint
+            passed, count = 0, len(best.steps)
+            for index, step in enumerate(best.steps):
+                if passed == len(waypoints) and step.action.action_type in IDLE_ACTIONS:
+                    count = index
+                    break
+                if passed < len(waypoints) and waypoints[passed] in step.action.description:
+                    passed += 1
+        best.save_steps(Path(args.save_line), count)
+        print(f"Saved {len(best.steps) if count is None else count} actions to {args.save_line}")
 
     if hand_trap:
         names = [offer.name for offer in best.offers]

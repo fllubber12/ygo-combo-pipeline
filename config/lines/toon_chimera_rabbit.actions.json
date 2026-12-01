@@ -1,0 +1,1172 @@
+[
+ {
+  "action_type": "SUMMON",
+  "message_type": 11,
+  "response_value": 0,
+  "response_bytes": "00000000",
+  "description": "Normal Summon Funny Dark Rabbit",
+  "card_code": 45536531,
+  "card_name": "Funny Dark Rabbit",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_PLACE",
+  "message_type": 18,
+  "response_value": "zone_04_0",
+  "response_bytes": "000400",
+  "description": "Select zone (04, 0)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "ACTIVATE",
+  "message_type": 11,
+  "response_value": 5,
+  "response_bytes": "05000000",
+  "description": "Activate Funny Dark Rabbit (field eff0)",
+  "card_code": 45536531,
+  "card_name": "Funny Dark Rabbit",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_CARD",
+  "message_type": 15,
+  "response_value": [
+   0
+  ],
+  "response_bytes": "000000000100000000000000",
+  "description": "Select Toon World the Perfect World",
+  "card_code": 7293697,
+  "card_name": "Toon World the Perfect World",
+  "context_hash": 7992997449033115117
+ },
+ {
+  "action_type": "SELECT_OPTION",
+  "message_type": 14,
+  "response_value": 1,
+  "response_bytes": "01000000",
+  "description": "Option 1 (desc=47748513529860)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "ACTIVATE",
+  "message_type": 11,
+  "response_value": 5,
+  "response_bytes": "05000000",
+  "description": "Activate Toon World the Perfect World (S/T eff0)",
+  "card_code": 7293697,
+  "card_name": "Toon World the Perfect World",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_CARD",
+  "message_type": 15,
+  "response_value": [
+   3
+  ],
+  "response_bytes": "000000000100000003000000",
+  "description": "Select Comic Cat",
+  "card_code": 72921536,
+  "card_name": "Comic Cat",
+  "context_hash": -6941371095326204850
+ },
+ {
+  "action_type": "SUMMON",
+  "message_type": 11,
+  "response_value": 0,
+  "response_bytes": "00000000",
+  "description": "Normal Summon Comic Cat",
+  "card_code": 72921536,
+  "card_name": "Comic Cat",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_PLACE",
+  "message_type": 18,
+  "response_value": "zone_04_1",
+  "response_bytes": "000401",
+  "description": "Select zone (04, 1)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "ACTIVATE",
+  "message_type": 11,
+  "response_value": 5,
+  "response_bytes": "05000000",
+  "description": "Activate Comic Cat (field eff0)",
+  "card_code": 72921536,
+  "card_name": "Comic Cat",
+  "context_hash": null
+ },
+ {
+  "action_type": "YES_NO",
+  "message_type": 12,
+  "response_value": 0,
+  "response_bytes": "00000000",
+  "description": "Choose: No",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_CARD",
+  "message_type": 15,
+  "response_value": [
+   0
+  ],
+  "response_bytes": "000000000100000000000000",
+  "description": "Select Funny Dark Rabbit",
+  "card_code": 45536531,
+  "card_name": "Funny Dark Rabbit",
+  "context_hash": -4564188536309079564
+ },
+ {
+  "action_type": "SELECT_CARD",
+  "message_type": 15,
+  "response_value": [
+   1
+  ],
+  "response_bytes": "000000000100000001000000",
+  "description": "Select Funny Dark Rabbit",
+  "card_code": 45536531,
+  "card_name": "Funny Dark Rabbit",
+  "context_hash": -8084195953606986270
+ },
+ {
+  "action_type": "SELECT_PLACE",
+  "message_type": 18,
+  "response_value": "zone_04_0",
+  "response_bytes": "000400",
+  "description": "Select zone (04, 0)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_POSITION",
+  "message_type": 19,
+  "response_value": 1,
+  "response_bytes": "01000000",
+  "description": "Position: ATK (auto)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "ACTIVATE",
+  "message_type": 11,
+  "response_value": 5,
+  "response_bytes": "05000000",
+  "description": "Activate Funny Dark Rabbit (field eff0)",
+  "card_code": 45536531,
+  "card_name": "Funny Dark Rabbit",
+  "context_hash": null
+ },
+ {
+  "action_type": "YES_NO",
+  "message_type": 12,
+  "response_value": 1,
+  "response_bytes": "01000000",
+  "description": "Choose: Yes",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_CARD",
+  "message_type": 15,
+  "response_value": [
+   0
+  ],
+  "response_bytes": "000000000100000000000000",
+  "description": "Select Funny Dark Rabbit",
+  "card_code": 45536531,
+  "card_name": "Funny Dark Rabbit",
+  "context_hash": -4564188536309079564
+ },
+ {
+  "action_type": "SELECT_CARD",
+  "message_type": 15,
+  "response_value": [
+   0
+  ],
+  "response_bytes": "000000000100000000000000",
+  "description": "Select Toon World the Perfect World",
+  "card_code": 7293697,
+  "card_name": "Toon World the Perfect World",
+  "context_hash": -3050622032117670488
+ },
+ {
+  "action_type": "SELECT_OPTION",
+  "message_type": 14,
+  "response_value": 0,
+  "response_bytes": "00000000",
+  "description": "Option 0 (desc=573)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_PLACE",
+  "message_type": 18,
+  "response_value": "zone_04_0",
+  "response_bytes": "000400",
+  "description": "Select zone (04, 0)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "ACTIVATE",
+  "message_type": 11,
+  "response_value": 65541,
+  "response_bytes": "05000100",
+  "description": "Activate Funny Dark Rabbit (field eff0)",
+  "card_code": 45536531,
+  "card_name": "Funny Dark Rabbit",
+  "context_hash": null
+ },
+ {
+  "action_type": "YES_NO",
+  "message_type": 12,
+  "response_value": 0,
+  "response_bytes": "00000000",
+  "description": "Choose: No",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_CARD",
+  "message_type": 15,
+  "response_value": [
+   0
+  ],
+  "response_bytes": "000000000100000000000000",
+  "description": "Select Toon World the Perfect World",
+  "card_code": 7293697,
+  "card_name": "Toon World the Perfect World",
+  "context_hash": 7005663034952831041
+ },
+ {
+  "action_type": "SELECT_OPTION",
+  "message_type": 14,
+  "response_value": 0,
+  "response_bytes": "00000000",
+  "description": "Option 0 (desc=573)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "ACTIVATE",
+  "message_type": 11,
+  "response_value": 65541,
+  "response_bytes": "05000100",
+  "description": "Activate Toon World the Perfect World (hand eff0)",
+  "card_code": 7293697,
+  "card_name": "Toon World the Perfect World",
+  "context_hash": null
+ },
+ {
+  "action_type": "ACTIVATE",
+  "message_type": 11,
+  "response_value": 65541,
+  "response_bytes": "05000100",
+  "description": "Activate Toon World the Perfect World (S/T eff0)",
+  "card_code": 7293697,
+  "card_name": "Toon World the Perfect World",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_CARD",
+  "message_type": 15,
+  "response_value": [
+   5
+  ],
+  "response_bytes": "000000000100000005000000",
+  "description": "Select Evil Box",
+  "card_code": 8915275,
+  "card_name": "Evil Box",
+  "context_hash": -5262867461177900123
+ },
+ {
+  "action_type": "ACTIVATE",
+  "message_type": 11,
+  "response_value": 65541,
+  "response_bytes": "05000100",
+  "description": "Activate Evil Box (hand eff0)",
+  "card_code": 8915275,
+  "card_name": "Evil Box",
+  "context_hash": null
+ },
+ {
+  "action_type": "YES_NO",
+  "message_type": 12,
+  "response_value": 0,
+  "response_bytes": "00000000",
+  "description": "Choose: No",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_PLACE",
+  "message_type": 18,
+  "response_value": "zone_04_2",
+  "response_bytes": "000402",
+  "description": "Select zone (04, 2)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_POSITION",
+  "message_type": 19,
+  "response_value": 1,
+  "response_bytes": "01000000",
+  "description": "Position: ATK (auto)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "YES_NO",
+  "message_type": 13,
+  "response_value": 1,
+  "response_bytes": "01000000",
+  "description": "Choose: Yes",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_CARD",
+  "message_type": 15,
+  "response_value": [
+   0
+  ],
+  "response_bytes": "000000000100000000000000",
+  "description": "Select Toon Terror",
+  "card_code": 53094821,
+  "card_name": "Toon Terror",
+  "context_hash": -4463160058439206923
+ },
+ {
+  "action_type": "SELECT_OPTION",
+  "message_type": 14,
+  "response_value": 1,
+  "response_bytes": "01000000",
+  "description": "Option 1 (desc=9348343398404)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_PLACE",
+  "message_type": 18,
+  "response_value": "zone_08_0",
+  "response_bytes": "000800",
+  "description": "Select zone (08, 0)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "ACTIVATE",
+  "message_type": 11,
+  "response_value": 5,
+  "response_bytes": "05000000",
+  "description": "Activate Toon World the Perfect World (hand eff0)",
+  "card_code": 7293697,
+  "card_name": "Toon World the Perfect World",
+  "context_hash": null
+ },
+ {
+  "action_type": "ACTIVATE",
+  "message_type": 11,
+  "response_value": 65541,
+  "response_bytes": "05000100",
+  "description": "Activate Toon World the Perfect World (S/T eff0)",
+  "card_code": 7293697,
+  "card_name": "Toon World the Perfect World",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_CARD",
+  "message_type": 15,
+  "response_value": [
+   2
+  ],
+  "response_bytes": "000000000100000002000000",
+  "description": "Select Dark-Eyes Illusionist Faceless Mage",
+  "card_code": 34314989,
+  "card_name": "Dark-Eyes Illusionist Faceless Mage",
+  "context_hash": -681665761011467233
+ },
+ {
+  "action_type": "ACTIVATE",
+  "message_type": 11,
+  "response_value": 65541,
+  "response_bytes": "05000100",
+  "description": "Activate Dark-Eyes Illusionist Faceless Mage (hand eff0)",
+  "card_code": 34314989,
+  "card_name": "Dark-Eyes Illusionist Faceless Mage",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_OPTION",
+  "message_type": 14,
+  "response_value": 1,
+  "response_bytes": "01000000",
+  "description": "Option 1 (desc=35981873905666)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "YES_NO",
+  "message_type": 12,
+  "response_value": 0,
+  "response_bytes": "00000000",
+  "description": "Choose: No",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_CARD",
+  "message_type": 15,
+  "response_value": [
+   0
+  ],
+  "response_bytes": "000000000100000000000000",
+  "description": "Select Funny Dark Rabbit",
+  "card_code": 45536531,
+  "card_name": "Funny Dark Rabbit",
+  "context_hash": -6912240858505777755
+ },
+ {
+  "action_type": "YES_NO",
+  "message_type": 13,
+  "response_value": 1,
+  "response_bytes": "01000000",
+  "description": "Choose: Yes",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_PLACE",
+  "message_type": 18,
+  "response_value": "zone_04_3",
+  "response_bytes": "000403",
+  "description": "Select zone (04, 3)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_POSITION",
+  "message_type": 19,
+  "response_value": 1,
+  "response_bytes": "01000000",
+  "description": "Position: ATK (auto)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "ACTIVATE",
+  "message_type": 11,
+  "response_value": 5,
+  "response_bytes": "05000000",
+  "description": "Activate Evil Box (field eff1)",
+  "card_code": 8915275,
+  "card_name": "Evil Box",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_CARD",
+  "message_type": 15,
+  "response_value": [
+   0
+  ],
+  "response_bytes": "000000000100000000000000",
+  "description": "Select Dark-Eyes Illusionist Faceless Mage",
+  "card_code": 34314989,
+  "card_name": "Dark-Eyes Illusionist Faceless Mage",
+  "context_hash": -8523938825647172498
+ },
+ {
+  "action_type": "YES_NO",
+  "message_type": 12,
+  "response_value": 1,
+  "response_bytes": "01000000",
+  "description": "Choose: Yes",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_CARD",
+  "message_type": 15,
+  "response_value": [
+   1
+  ],
+  "response_bytes": "000000000100000001000000",
+  "description": "Select Evil Box",
+  "card_code": 8915275,
+  "card_name": "Evil Box",
+  "context_hash": 2647219046063038995
+ },
+ {
+  "action_type": "SELECT_PLACE",
+  "message_type": 18,
+  "response_value": "zone_04_2",
+  "response_bytes": "000402",
+  "description": "Select zone (04, 2)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SPSUMMON",
+  "message_type": 11,
+  "response_value": 1,
+  "response_bytes": "01000000",
+  "description": "Special Summon Proxy F Magician",
+  "card_code": 12450071,
+  "card_name": "Proxy F Magician",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_UNSELECT_SELECT",
+  "message_type": 26,
+  "response_value": 1,
+  "response_bytes": "0100000001000000",
+  "description": "Select Comic Cat",
+  "card_code": 72921536,
+  "card_name": "Comic Cat",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_UNSELECT_SELECT",
+  "message_type": 26,
+  "response_value": 0,
+  "response_bytes": "0100000000000000",
+  "description": "Select Funny Dark Rabbit",
+  "card_code": 45536531,
+  "card_name": "Funny Dark Rabbit",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_PLACE",
+  "message_type": 18,
+  "response_value": "zone_04_5",
+  "response_bytes": "000405",
+  "description": "Select zone (04, 5)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "ACTIVATE",
+  "message_type": 11,
+  "response_value": 65541,
+  "response_bytes": "05000100",
+  "description": "Activate Proxy F Magician (field eff0)",
+  "card_code": 12450071,
+  "card_name": "Proxy F Magician",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_CARD",
+  "message_type": 15,
+  "response_value": [
+   1
+  ],
+  "response_bytes": "000000000100000001000000",
+  "description": "Select Berfomet the Mythical King of Phantom Beasts",
+  "card_code": 69601012,
+  "card_name": "Berfomet the Mythical King of Phantom Beasts",
+  "context_hash": -6423145191484175705
+ },
+ {
+  "action_type": "SELECT_UNSELECT_SELECT",
+  "message_type": 26,
+  "response_value": 1,
+  "response_bytes": "0100000001000000",
+  "description": "Select Funny Dark Rabbit",
+  "card_code": 45536531,
+  "card_name": "Funny Dark Rabbit",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_UNSELECT_SELECT",
+  "message_type": 26,
+  "response_value": 0,
+  "response_bytes": "0100000000000000",
+  "description": "Select Evil Box",
+  "card_code": 8915275,
+  "card_name": "Evil Box",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_PLACE",
+  "message_type": 18,
+  "response_value": "zone_04_0",
+  "response_bytes": "000400",
+  "description": "Select zone (04, 0)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_POSITION",
+  "message_type": 19,
+  "response_value": 1,
+  "response_bytes": "01000000",
+  "description": "Position: ATK (auto)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "CHAIN",
+  "message_type": 16,
+  "response_value": 1,
+  "response_bytes": "01000000",
+  "description": "Trigger Proxy F Magician",
+  "card_code": 12450071,
+  "card_name": "Proxy F Magician",
+  "context_hash": null
+ },
+ {
+  "action_type": "CHAIN",
+  "message_type": 16,
+  "response_value": 0,
+  "response_bytes": "00000000",
+  "description": "Trigger Berfomet the Mythical King of Phantom Beasts",
+  "card_code": 69601012,
+  "card_name": "Berfomet the Mythical King of Phantom Beasts",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_CARD",
+  "message_type": 15,
+  "response_value": [
+   4
+  ],
+  "response_bytes": "000000000100000004000000",
+  "description": "Select Fleeting Phantom Mask Master",
+  "card_code": 44694191,
+  "card_name": "Fleeting Phantom Mask Master",
+  "context_hash": 4565402633465802613
+ },
+ {
+  "action_type": "SELECT_CARD",
+  "message_type": 15,
+  "response_value": [
+   3
+  ],
+  "response_bytes": "000000000100000003000000",
+  "description": "Select Mulcharmy Fuwalos",
+  "card_code": 42141493,
+  "card_name": "Mulcharmy Fuwalos",
+  "context_hash": -7199061291733389656
+ },
+ {
+  "action_type": "SELECT_PLACE",
+  "message_type": 18,
+  "response_value": "zone_04_2",
+  "response_bytes": "000402",
+  "description": "Select zone (04, 2)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_POSITION",
+  "message_type": 19,
+  "response_value": 1,
+  "response_bytes": "01000000",
+  "description": "Position: ATK (auto)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "ACTIVATE",
+  "message_type": 11,
+  "response_value": 5,
+  "response_bytes": "05000000",
+  "description": "Activate Fleeting Phantom Mask Master (GY eff1)",
+  "card_code": 44694191,
+  "card_name": "Fleeting Phantom Mask Master",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_CARD",
+  "message_type": 15,
+  "response_value": [
+   0
+  ],
+  "response_bytes": "000000000100000000000000",
+  "description": "Select Toon World the Perfect World",
+  "card_code": 7293697,
+  "card_name": "Toon World the Perfect World",
+  "context_hash": -3050622032117670488
+ },
+ {
+  "action_type": "SELECT_PLACE",
+  "message_type": 18,
+  "response_value": "zone_04_1",
+  "response_bytes": "000401",
+  "description": "Select zone (04, 1)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_POSITION",
+  "message_type": 19,
+  "response_value": 1,
+  "response_bytes": "01000000",
+  "description": "Position: ATK (auto)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "YES_NO",
+  "message_type": 12,
+  "response_value": 1,
+  "response_bytes": "01000000",
+  "description": "Choose: Yes",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_CARD",
+  "message_type": 15,
+  "response_value": [
+   0
+  ],
+  "response_bytes": "000000000100000000000000",
+  "description": "Select Mirror Swordknight",
+  "card_code": 28954097,
+  "card_name": "Mirror Swordknight",
+  "context_hash": -6026943055239821158
+ },
+ {
+  "action_type": "SPSUMMON",
+  "message_type": 11,
+  "response_value": 65537,
+  "response_bytes": "01000100",
+  "description": "Special Summon A Bao A Qu, the Lightless Shadow",
+  "card_code": 4731783,
+  "card_name": "A Bao A Qu, the Lightless Shadow",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_UNSELECT_SELECT",
+  "message_type": 26,
+  "response_value": 1,
+  "response_bytes": "0100000001000000",
+  "description": "Select Fleeting Phantom Mask Master",
+  "card_code": 44694191,
+  "card_name": "Fleeting Phantom Mask Master",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_UNSELECT_SELECT",
+  "message_type": 26,
+  "response_value": 0,
+  "response_bytes": "0100000000000000",
+  "description": "Select Berfomet the Mythical King of Phantom Beasts",
+  "card_code": 69601012,
+  "card_name": "Berfomet the Mythical King of Phantom Beasts",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_UNSELECT_SELECT",
+  "message_type": 26,
+  "response_value": 1,
+  "response_bytes": "0100000001000000",
+  "description": "Select Proxy F Magician",
+  "card_code": 12450071,
+  "card_name": "Proxy F Magician",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_UNSELECT_FINISH",
+  "message_type": 26,
+  "response_value": -1,
+  "response_bytes": "ffffffff",
+  "description": "Finish selection",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_PLACE",
+  "message_type": 18,
+  "response_value": "zone_04_5",
+  "response_bytes": "000405",
+  "description": "Select zone (04, 5)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "ACTIVATE",
+  "message_type": 11,
+  "response_value": 5,
+  "response_bytes": "05000000",
+  "description": "Activate A Bao A Qu, the Lightless Shadow (field eff0)",
+  "card_code": 4731783,
+  "card_name": "A Bao A Qu, the Lightless Shadow",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_CARD",
+  "message_type": 15,
+  "response_value": [
+   1
+  ],
+  "response_bytes": "000000000100000001000000",
+  "description": "Select Ghost Ogre & Snow Rabbit",
+  "card_code": 59438930,
+  "card_name": "Ghost Ogre & Snow Rabbit",
+  "context_hash": 13241880097315205
+ },
+ {
+  "action_type": "SELECT_OPTION",
+  "message_type": 14,
+  "response_value": 1,
+  "response_bytes": "01000000",
+  "description": "Option 1 (desc=4961634091011)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_CARD",
+  "message_type": 15,
+  "response_value": [
+   1
+  ],
+  "response_bytes": "000000000100000001000000",
+  "description": "Select Mirror Swordknight",
+  "card_code": 28954097,
+  "card_name": "Mirror Swordknight",
+  "context_hash": 2701021081926812093
+ },
+ {
+  "action_type": "SELECT_PLACE",
+  "message_type": 18,
+  "response_value": "zone_04_0",
+  "response_bytes": "000400",
+  "description": "Select zone (04, 0)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_POSITION",
+  "message_type": 19,
+  "response_value": 1,
+  "response_bytes": "01000000",
+  "description": "Position: ATK (auto)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "ACTIVATE",
+  "message_type": 11,
+  "response_value": 5,
+  "response_bytes": "05000000",
+  "description": "Activate Mirror Swordknight (field eff0)",
+  "card_code": 28954097,
+  "card_name": "Mirror Swordknight",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_CARD",
+  "message_type": 15,
+  "response_value": [
+   1
+  ],
+  "response_bytes": "000000000100000001000000",
+  "description": "Select Big-Winged Berfomet",
+  "card_code": 55461744,
+  "card_name": "Big-Winged Berfomet",
+  "context_hash": -8968946348312555494
+ },
+ {
+  "action_type": "SELECT_PLACE",
+  "message_type": 18,
+  "response_value": "zone_04_0",
+  "response_bytes": "000400",
+  "description": "Select zone (04, 0)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_POSITION",
+  "message_type": 19,
+  "response_value": 1,
+  "response_bytes": "01000000",
+  "description": "Position: ATK (auto)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "YES_NO",
+  "message_type": 12,
+  "response_value": 1,
+  "response_bytes": "01000000",
+  "description": "Choose: Yes",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_UNSELECT_SELECT",
+  "message_type": 26,
+  "response_value": 0,
+  "response_bytes": "0100000000000000",
+  "description": "Select Gazelle the King of Mythical Claws",
+  "card_code": 23076639,
+  "card_name": "Gazelle the King of Mythical Claws",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_UNSELECT_SELECT",
+  "message_type": 26,
+  "response_value": 0,
+  "response_bytes": "0100000000000000",
+  "description": "Select Chimera Fusion",
+  "card_code": 63136489,
+  "card_name": "Chimera Fusion",
+  "context_hash": null
+ },
+ {
+  "action_type": "ACTIVATE",
+  "message_type": 11,
+  "response_value": 5,
+  "response_bytes": "05000000",
+  "description": "Activate Chimera Fusion (hand eff2)",
+  "card_code": 63136489,
+  "card_name": "Chimera Fusion",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_PLACE",
+  "message_type": 18,
+  "response_value": "zone_08_1",
+  "response_bytes": "000801",
+  "description": "Select zone (08, 1)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_CARD",
+  "message_type": 15,
+  "response_value": [
+   0
+  ],
+  "response_bytes": "000000000100000000000000",
+  "description": "Select Chimera the King of Phantom Beasts",
+  "card_code": 1769875,
+  "card_name": "Chimera the King of Phantom Beasts",
+  "context_hash": -2244472461486193932
+ },
+ {
+  "action_type": "SELECT_UNSELECT_SELECT",
+  "message_type": 26,
+  "response_value": 0,
+  "response_bytes": "0100000000000000",
+  "description": "Select Gazelle the King of Mythical Claws",
+  "card_code": 23076639,
+  "card_name": "Gazelle the King of Mythical Claws",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_UNSELECT_SELECT",
+  "message_type": 26,
+  "response_value": 0,
+  "response_bytes": "0100000000000000",
+  "description": "Select Big-Winged Berfomet",
+  "card_code": 55461744,
+  "card_name": "Big-Winged Berfomet",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_PLACE",
+  "message_type": 18,
+  "response_value": "zone_04_0",
+  "response_bytes": "000400",
+  "description": "Select zone (04, 0)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_POSITION",
+  "message_type": 19,
+  "response_value": 1,
+  "response_bytes": "01000000",
+  "description": "Position: ATK (auto)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "CHAIN",
+  "message_type": 16,
+  "response_value": 1,
+  "response_bytes": "01000000",
+  "description": "Trigger Big-Winged Berfomet",
+  "card_code": 55461744,
+  "card_name": "Big-Winged Berfomet",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_CARD",
+  "message_type": 15,
+  "response_value": [
+   0
+  ],
+  "response_bytes": "000000000100000000000000",
+  "description": "Select Mirror Swordknight",
+  "card_code": 28954097,
+  "card_name": "Mirror Swordknight",
+  "context_hash": -5913666107166813321
+ },
+ {
+  "action_type": "CHAIN",
+  "message_type": 16,
+  "response_value": 0,
+  "response_bytes": "00000000",
+  "description": "Trigger Gazelle the King of Mythical Claws",
+  "card_code": 23076639,
+  "card_name": "Gazelle the King of Mythical Claws",
+  "context_hash": null
+ },
+ {
+  "action_type": "CHAIN",
+  "message_type": 16,
+  "response_value": 0,
+  "response_bytes": "00000000",
+  "description": "Trigger Chimera the King of Phantom Beasts",
+  "card_code": 1769875,
+  "card_name": "Chimera the King of Phantom Beasts",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_CARD",
+  "message_type": 15,
+  "response_value": [
+   0
+  ],
+  "response_bytes": "000000000100000000000000",
+  "description": "Select Dark-Eyes Illusionist Faceless Mage",
+  "card_code": 34314989,
+  "card_name": "Dark-Eyes Illusionist Faceless Mage",
+  "context_hash": -6313246311128747586
+ },
+ {
+  "action_type": "SELECT_PLACE",
+  "message_type": 18,
+  "response_value": "zone_04_1",
+  "response_bytes": "000401",
+  "description": "Select zone (04, 1)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_POSITION",
+  "message_type": 19,
+  "response_value": 1,
+  "response_bytes": "01000000",
+  "description": "Position: ATK (auto)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "ACTIVATE",
+  "message_type": 11,
+  "response_value": 65541,
+  "response_bytes": "05000100",
+  "description": "Activate Dark-Eyes Illusionist Faceless Mage (hand eff0)",
+  "card_code": 34314989,
+  "card_name": "Dark-Eyes Illusionist Faceless Mage",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_OPTION",
+  "message_type": 14,
+  "response_value": 0,
+  "response_bytes": "00000000",
+  "description": "Option 0 (desc=35981873905665)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_CARD",
+  "message_type": 15,
+  "response_value": [
+   0
+  ],
+  "response_bytes": "000000000100000000000000",
+  "description": "Select Mind Scan",
+  "card_code": 34298391,
+  "card_name": "Mind Scan",
+  "context_hash": -7102406950285993114
+ },
+ {
+  "action_type": "SELECT_PLACE",
+  "message_type": 18,
+  "response_value": "zone_08_1",
+  "response_bytes": "000801",
+  "description": "Select zone (08, 1)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ },
+ {
+  "action_type": "ACTIVATE",
+  "message_type": 11,
+  "response_value": 5,
+  "response_bytes": "05000000",
+  "description": "Activate Chimera Fusion (GY eff1)",
+  "card_code": 63136489,
+  "card_name": "Chimera Fusion",
+  "context_hash": null
+ },
+ {
+  "action_type": "SELECT_OPTION",
+  "message_type": 14,
+  "response_value": 0,
+  "response_bytes": "00000000",
+  "description": "Option 0 (desc=66203407089666)",
+  "card_code": null,
+  "card_name": null,
+  "context_hash": null
+ }
+]
