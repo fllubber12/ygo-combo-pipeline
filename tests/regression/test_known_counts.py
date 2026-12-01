@@ -65,9 +65,12 @@ KNOWN_HANDS = {
     },
     "brick_hand": {
         "hand": [ASH, ASH, ASH, DROLL, DROLL],
-        "expected_terminals": 1,  # Just PASS
+        # Pass, or Normal Summon either hand trap and pass. (This was 1 while
+        # terminal boards were captured from the default hand instead of the
+        # hand being enumerated, which made all three look identical.)
+        "expected_terminals": 3,
         "expected_paths_range": (1, 10),
-        "description": "No starters - should only PASS",
+        "description": "No starters - pass, or Normal Summon a hand trap",
     },
     "engraver_terrortop": {
         "hand": [ENGRAVER, TERRORTOP, ASH, ASH, ASH],
@@ -138,7 +141,7 @@ class TestKnownCounts:
     """Tests that verify exact terminal counts for known hands."""
 
     def test_brick_hand_exact_count(self, enumeration_engine):
-        """Brick hand should produce exactly 1 terminal (PASS only)."""
+        """Brick hand should produce exactly 3 terminals (pass, or summon a hand trap)."""
         config = KNOWN_HANDS["brick_hand"]
         terminals = enumeration_engine.enumerate_from_hand(config["hand"])
 

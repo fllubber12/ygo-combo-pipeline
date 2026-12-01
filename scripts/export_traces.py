@@ -33,6 +33,9 @@ from typing import List, Tuple, Optional, Dict, Any
 # Add src to path for imports
 sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
 
+from ygo_combo.engine.duel_factory import load_deck_file
+from ygo_combo.engine.state import use_evaluation_config
+
 # Setup logging
 logging.basicConfig(
     level=logging.INFO,
@@ -110,21 +113,10 @@ def resolve_hand_spec(hand_spec: str, db_path: Path) -> Tuple[List[int], List[st
     return codes, names
 
 
-def load_deck_pool(library_path: Path) -> List[Tuple[int, str]]:
-    """Load main deck cards from locked_library.json."""
-    with open(library_path) as f:
-        library = json.load(f)
-
-    deck_pool = []
-    for passcode, card_data in library["cards"].items():
-        if card_data.get("is_extra_deck", False):
-            continue
-        count = card_data.get("count", 1)
-        name = card_data.get("name", f"Unknown ({passcode})")
-        for _ in range(count):
-            deck_pool.append((int(passcode), name))
-
-    return deck_pool
+def load_deck_pool(main_deck: List[int], db_path: Path) -> List[Tuple[int, str]]:
+    """Pair each main deck card (one entry per copy) with its name from cards.cdb."""
+    names = {code: get_card_name(code, db_path) for code in set(main_deck)}
+    return [(code, names[code]) for code in main_deck]
 
 
 def export_traces_for_hand(
@@ -132,8 +124,10 @@ def export_traces_for_hand(
     hand_names: List[str],
     max_depth: int,
     max_paths: int,
+    main_deck: List[int],
+    extra_deck: List[int],
 ) -> Dict[str, Any]:
-    """Run enumeration and export full action traces."""
+    """Run enumeration on the given deck and export full action traces."""
     from ygo_combo.combo_enumeration import enumerate_from_hand
 
     logger.info(f"Enumerating hand with trace export:")
@@ -145,6 +139,8 @@ def export_traces_for_hand(
     # Run enumeration with trace export
     result = enumerate_from_hand(
         hand=tuple(hand_codes),
+        deck=main_deck,
+        extra_deck=extra_deck,
         max_depth=max_depth,
         max_paths=max_paths,
         include_traces=True,
@@ -192,6 +188,19 @@ def main():
         help="Sample N random hands from the deck",
     )
 
+    # Deck
+    parser.add_argument(
+        "--deck", "-d",
+        type=Path,
+        help="Path to deck JSON file (default: config/locked_library.json)",
+    )
+
+    parser.add_argument(
+        "--evaluation",
+        type=Path,
+        help="Path to the deck's board-scoring JSON (default: config/evaluation_config.json)",
+    )
+
     # Enumeration parameters
     parser.add_argument(
         "--max-depth",
@@ -225,8 +234,21 @@ def main():
     # Setup paths
     project_root = Path(__file__).parents[1]
     db_path = project_root / "cards.cdb"
-    library_path = project_root / "config" / "locked_library.json"
+    deck_path = args.deck or project_root / "config" / "locked_library.json"
     results_dir = project_root / "results"
+
+    if args.evaluation:
+        if not args.evaluation.exists():
+            logger.error(f"Evaluation file not found: {args.evaluation}")
+            return 1
+        use_evaluation_config(args.evaluation.resolve())
+
+    try:
+        main_deck, extra_deck = load_deck_file(deck_path)
+    except (FileNotFoundError, ValueError) as e:
+        logger.error(f"Could not load deck: {e}")
+        return 1
+    logger.info(f"Loaded deck: {len(main_deck)} main, {len(extra_deck)} extra ({deck_path})")
 
     # Ensure output directory exists
     results_dir.mkdir(exist_ok=True)
@@ -242,6 +264,7 @@ def main():
             "timestamp": datetime.now().isoformat(),
             "max_depth": args.max_depth,
             "max_paths": args.max_paths,
+            "deck": str(deck_path),
         },
         "hands": [],
     }
@@ -259,7 +282,7 @@ def main():
             return 1
 
         result = export_traces_for_hand(
-            hand_codes, hand_names, args.max_depth, args.max_paths
+            hand_codes, hand_names, args.max_depth, args.max_paths, main_deck, extra_deck
         )
         all_results["hands"].append(result)
         all_results["metadata"]["mode"] = "fixed_hand"
@@ -270,7 +293,7 @@ def main():
             random.seed(args.seed)
             all_results["metadata"]["seed"] = args.seed
 
-        deck_pool = load_deck_pool(library_path)
+        deck_pool = load_deck_pool(main_deck, db_path)
         logger.info(f"Loaded deck pool: {len(deck_pool)} cards")
 
         all_results["metadata"]["mode"] = "random_sampling"
@@ -297,7 +320,7 @@ def main():
             logger.info(f"{'='*60}")
 
             result = export_traces_for_hand(
-                hand_codes, hand_names, args.max_depth, args.max_paths
+                hand_codes, hand_names, args.max_depth, args.max_paths, main_deck, extra_deck
             )
             all_results["hands"].append(result)
 

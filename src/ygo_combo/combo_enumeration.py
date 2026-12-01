@@ -24,7 +24,7 @@ import io
 import logging
 import signal
 from pathlib import Path
-from typing import List, Dict, Any, Tuple
+from typing import List, Dict, Any, Optional, Tuple
 
 # Import shared types to avoid circular imports
 # These are re-exported for backwards compatibility
@@ -80,7 +80,9 @@ from .engine.bindings import (
 )
 from .engine.state import BoardSignature, evaluate_board_quality
 from .engine.board_capture import capture_board_state
-from .engine.duel_factory import load_locked_library, get_deck_lists, create_duel
+from .engine.duel_factory import (
+    load_locked_library, get_deck_lists, create_duel, remove_hand_from_deck,
+)
 from .search.transposition import TranspositionTable
 from .enumeration import (
     read_u8, read_u32,
@@ -157,10 +159,12 @@ class EnumerationEngine(MessageHandlerMixin):
     """
 
     def __init__(self, lib, main_deck, extra_deck, verbose=False, dedupe_boards=True, dedupe_intermediate=True,
-                 prioritize_cards=None):
+                 prioritize_cards=None, pad_main_deck=True):
         self.lib = lib
         self.main_deck = main_deck
         self.extra_deck = extra_deck
+        # False when main_deck is a real decklist rather than a card library
+        self.pad_main_deck = pad_main_deck
         self.verbose = verbose
         self.dedupe_boards = dedupe_boards  # Skip duplicate terminal board states
         self.dedupe_intermediate = dedupe_intermediate  # Skip duplicate intermediate states
@@ -338,7 +342,8 @@ class EnumerationEngine(MessageHandlerMixin):
 
         # Create fresh duel (with optional starting hand)
         duel = create_duel(self.lib, self.main_deck, self.extra_deck,
-                           starting_hand=self._starting_hand)
+                           starting_hand=self._starting_hand,
+                           pad_main_deck=self.pad_main_deck)
 
         try:
             # Start duel
@@ -552,7 +557,10 @@ class EnumerationEngine(MessageHandlerMixin):
         # Capture board state by replaying actions
         board_state = {}
         if action_history:
-            duel = create_duel(self.lib, self.main_deck, self.extra_deck)
+            # Replay on the same hand and deck the actions were recorded against
+            duel = create_duel(self.lib, self.main_deck, self.extra_deck,
+                               starting_hand=self._starting_hand,
+                               pad_main_deck=self.pad_main_deck)
             try:
                 self.lib.OCG_StartDuel(duel)
                 # Replay all actions
@@ -613,6 +621,7 @@ def enumerate_from_hand(
     max_depth: int = 25,
     max_paths: int = 0,
     include_traces: bool = False,
+    extra_deck: Optional[List[int]] = None,
 ) -> Dict[str, Any]:
     """Enumerate all combos from a specific starting hand.
 
@@ -621,10 +630,14 @@ def enumerate_from_hand(
 
     Args:
         hand: Tuple of card passcodes for starting hand.
-        deck: Full deck list (optional, uses locked library if None).
+        deck: Main deck passcodes, one entry per copy. The starting hand is
+            removed from it and no filler cards are added. If None, the locked
+            library is used instead (one copy of each card, padded to 40).
         max_depth: Maximum search depth.
         max_paths: Maximum paths to explore (0 = unlimited).
         include_traces: If True, include full action traces for pattern mining.
+        extra_deck: Extra deck passcodes to use with an explicit deck
+            (default: no extra deck). Ignored when deck is None.
 
     Returns:
         Dict with:
@@ -653,22 +666,29 @@ def enumerate_from_hand(
         # Initialize card database if not already done
         init_card_database()
 
-        # Load library and get deck lists
-        library = load_locked_library()
-        main_deck, extra_deck = get_deck_lists(library)
+        if deck is None:
+            # Locked library: one copy of each card, padded with filler
+            library = load_locked_library()
+            main_deck, extra_deck_cards = get_deck_lists(library)
+            pad_main_deck = True
+        else:
+            # Explicit decklist: real copies, minus the cards dealt to the hand
+            main_deck = remove_hand_from_deck(deck, hand)
+            extra_deck_cards = list(extra_deck) if extra_deck else []
+            pad_main_deck = False
 
         # Load the shared library
         lib = load_library()
         set_lib(lib)
 
-        # Create engine with library deck
         engine = EnumerationEngine(
             lib=lib,
             main_deck=main_deck,
-            extra_deck=extra_deck,
+            extra_deck=extra_deck_cards,
             verbose=False,
             dedupe_boards=True,
             dedupe_intermediate=True,
+            pad_main_deck=pad_main_deck,
         )
 
         # Run enumeration from specific hand

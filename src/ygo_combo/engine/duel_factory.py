@@ -7,7 +7,7 @@ Functions for loading deck libraries and creating fresh duels with proper setup.
 import json
 import logging
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple, Any
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 # Support both relative imports (package) and absolute imports (sys.path)
 try:
@@ -149,8 +149,67 @@ def get_deck_lists(library: Dict[str, Any]) -> Tuple[List[int], List[int]]:
     return main_deck, extra_deck
 
 
+def load_deck_file(deck_path: Path) -> Tuple[List[int], List[int]]:
+    """Load a deck file as (main_deck, extra_deck) passcode lists, one entry per copy.
+
+    Two formats are accepted:
+        {"main_deck": [...], "extra_deck": [...]}
+        {"cards": {"<passcode>": {"count": 3, "is_extra_deck": false}, ...}}
+
+    Args:
+        deck_path: Path to the deck JSON file.
+
+    Returns:
+        Tuple of (main_deck, extra_deck).
+
+    Raises:
+        FileNotFoundError: If the file does not exist.
+        ValueError: If the file is in neither format.
+    """
+    with open(deck_path) as f:
+        data = json.load(f)
+
+    main_deck: List[int] = []
+    extra_deck: List[int] = []
+    if "main_deck" in data:
+        main_deck = [int(c) for c in data["main_deck"]]
+        extra_deck = [int(c) for c in data.get("extra_deck", [])]
+    elif "cards" in data:
+        for code_str, card_data in data["cards"].items():
+            copies = [int(code_str)] * card_data.get("count", 1)
+            if card_data.get("is_extra_deck", False):
+                extra_deck.extend(copies)
+            else:
+                main_deck.extend(copies)
+    else:
+        raise ValueError(f"Unknown deck format in {deck_path}")
+
+    return main_deck, extra_deck
+
+
+def remove_hand_from_deck(deck: List[int], hand: Iterable[int]) -> List[int]:
+    """Return the deck with one copy removed for each card in the starting hand.
+
+    The starting hand is dealt from the deck, so those copies are no longer in it.
+    Hand cards that are not in the deck are ignored.
+
+    Args:
+        deck: Main deck passcodes, one entry per copy.
+        hand: Starting hand passcodes.
+
+    Returns:
+        A new list; the inputs are not modified.
+    """
+    remaining = list(deck)
+    for code in hand:
+        if code in remaining:
+            remaining.remove(code)
+    return remaining
+
+
 def create_duel(lib, main_deck_cards: List[int], extra_deck_cards: List[int],
-                starting_hand: Optional[List[int]] = None):
+                starting_hand: Optional[List[int]] = None,
+                pad_main_deck: bool = True):
     """Create a fresh duel with the starting state.
 
     Args:
@@ -159,6 +218,8 @@ def create_duel(lib, main_deck_cards: List[int], extra_deck_cards: List[int],
         extra_deck_cards: List of extra deck passcodes
         starting_hand: Optional list of 5 passcodes for starting hand.
                        If None, uses default [ENGRAVER, HOLACTIE, HOLACTIE, HOLACTIE, HOLACTIE]
+        pad_main_deck: If True, fill the main deck up to 40 cards with HOLACTIE.
+                       Pass False when main_deck_cards is a real decklist.
 
     Returns:
         Duel handle for use with OCG_* functions
@@ -233,9 +294,9 @@ def create_duel(lib, main_deck_cards: List[int], extra_deck_cards: List[int],
         lib.OCG_DuelNewCard(duel, card_info)
 
     # === MAIN DECK ===
-    # Include all main deck cards, pad to 40 with Holactie
+    # Include all main deck cards; optionally pad to 40 with Holactie
     deck = list(main_deck_cards)
-    while len(deck) < 40:
+    while pad_main_deck and len(deck) < 40:
         deck.append(HOLACTIE)
 
     for i, code in enumerate(deck):
@@ -281,5 +342,7 @@ __all__ = [
     'HOLACTIE',
     'load_locked_library',
     'get_deck_lists',
+    'load_deck_file',
+    'remove_hand_from_deck',
     'create_duel',
 ]

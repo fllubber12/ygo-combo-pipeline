@@ -44,6 +44,8 @@ from ygo_combo.search.parallel import (
     ParallelResult,
     parallel_enumerate,
 )
+from ygo_combo.engine.duel_factory import load_deck_file
+from ygo_combo.engine.state import use_evaluation_config
 from ygo_combo.ranking import ComboRanker, ComboScore, rank_terminals
 from ygo_combo.types import TerminalState
 
@@ -138,30 +140,7 @@ def load_deck(deck_path: Optional[Path] = None) -> Tuple[List[int], List[int]]:
             )
         deck_path = default_path
 
-    with open(deck_path) as f:
-        data = json.load(f)
-
-    # Handle different deck formats
-    if "main_deck" in data:
-        # Standard format: {"main_deck": [...], "extra_deck": [...]}
-        main_deck = [int(c) for c in data["main_deck"]]
-        extra_deck = [int(c) for c in data.get("extra_deck", [])]
-    elif "cards" in data:
-        # Locked library format: {"cards": {"passcode": {...}, ...}}
-        cards = data["cards"]
-        main_deck = []
-        extra_deck = []
-        for code_str, card_data in cards.items():
-            code = int(code_str)
-            count = card_data.get("count", 1)
-            is_extra = card_data.get("is_extra_deck", False)
-            for _ in range(count):
-                if is_extra:
-                    extra_deck.append(code)
-                else:
-                    main_deck.append(code)
-    else:
-        raise ValueError(f"Unknown deck format in {deck_path}")
+    main_deck, extra_deck = load_deck_file(deck_path)
 
     logger.info(f"Loaded deck: {len(main_deck)} main, {len(extra_deck)} extra")
     return main_deck, extra_deck
@@ -311,7 +290,8 @@ def resolve_hand_spec(hand_spec: str, db_path: Path) -> Tuple[List[int], List[st
 def run_fixed_hand(
     hand_codes: List[int],
     hand_names: List[str],
-    deck: List[int],
+    main_deck: List[int],
+    extra_deck: List[int],
     config: PipelineConfig,
 ) -> PipelineResult:
     """Run enumeration for a specific fixed hand.
@@ -319,7 +299,8 @@ def run_fixed_hand(
     Args:
         hand_codes: List of card passcodes for the hand.
         hand_names: List of card names (for display).
-        deck: Full deck list.
+        main_deck: Main deck passcodes, one entry per copy.
+        extra_deck: Extra deck passcodes.
         config: Pipeline configuration.
 
     Returns:
@@ -345,7 +326,8 @@ def run_fixed_hand(
 
     # Create parallel config for single hand
     parallel_config = ParallelConfig(
-        deck=deck,
+        deck=main_deck,
+        extra_deck=extra_deck,
         hand_size=len(hand_codes),
         num_workers=config.num_workers,
         max_depth=config.max_depth,
@@ -420,7 +402,7 @@ def run_sampling(
     """Run stratified sampling on the hand space.
 
     Args:
-        deck: List of card passcodes.
+        deck: Main deck passcodes, one entry per copy (hands are dealt from it).
         classifier: Card role classifier.
         config: Pipeline configuration.
 
@@ -476,14 +458,16 @@ def run_sampling(
 
 def run_enumeration(
     hands: List[Tuple[int, ...]],
-    deck: List[int],
+    main_deck: List[int],
+    extra_deck: List[int],
     config: PipelineConfig,
 ) -> ParallelResult:
     """Run parallel enumeration across sampled hands.
 
     Args:
         hands: List of starting hands to enumerate.
-        deck: Full deck list (for worker initialization).
+        main_deck: Main deck passcodes, one entry per copy.
+        extra_deck: Extra deck passcodes.
         config: Pipeline configuration.
 
     Returns:
@@ -497,10 +481,10 @@ def run_enumeration(
         config.checkpoint_dir.mkdir(parents=True, exist_ok=True)
         checkpoint_path = config.checkpoint_dir / "pipeline_checkpoint"
 
-    # Create a custom deck list for enumeration
-    # (hands are already selected, so we enumerate each one)
+    # Enumerate exactly the sampled hands
     parallel_config = ParallelConfig(
-        deck=deck,
+        deck=main_deck,
+        extra_deck=extra_deck,
         hand_size=5,
         num_workers=config.num_workers,
         max_depth=config.max_depth,
@@ -508,6 +492,7 @@ def run_enumeration(
         checkpoint_path=checkpoint_path,
         checkpoint_interval=config.checkpoint_interval,
         resume=config.resume,
+        fixed_hands=[tuple(hand) for hand in hands],
     )
 
     logger.info(f"Enumerating {len(hands)} hands with {parallel_config.num_workers} workers")
@@ -515,11 +500,6 @@ def run_enumeration(
 
     if checkpoint_path:
         logger.info(f"Checkpoints: {checkpoint_path}")
-
-    # Note: parallel_enumerate processes all C(n,k) hands from deck.
-    # For sampled hands, we need a different approach.
-    # For now, we'll run the full parallel enumerate but this could be optimized
-    # to only process the sampled hands.
 
     result = parallel_enumerate(parallel_config)
 
@@ -602,18 +582,16 @@ def run_pipeline(config: PipelineConfig) -> PipelineResult:
 
     # Load deck and classifier
     main_deck, extra_deck = load_deck(config.deck_path)
-    full_deck = main_deck + extra_deck
     classifier = load_classifier(config.roles_path)
 
-    # Stage 1: Sampling
-    sampling_result = run_sampling(full_deck, classifier, config)
+    # Stage 1: Sampling (starting hands come from the main deck only)
+    sampling_result = run_sampling(main_deck, classifier, config)
 
-    # Stage 2: Enumeration
-    # Note: Currently enumerates all hands. Future optimization could
-    # enumerate only the sampled hands.
+    # Stage 2: Enumeration of the sampled hands
     enum_result = run_enumeration(
         hands=sampling_result.hands,
-        deck=full_deck,
+        main_deck=main_deck,
+        extra_deck=extra_deck,
         config=config,
     )
 
@@ -631,7 +609,7 @@ def run_pipeline(config: PipelineConfig) -> PipelineResult:
     total_time = time.perf_counter() - start_time
 
     # Build result
-    sampler = StratifiedSampler(deck=full_deck, classifier=classifier, hand_size=5)
+    sampler = StratifiedSampler(deck=main_deck, classifier=classifier, hand_size=5)
     playable_count = sum(
         1 for h in sampling_result.hands
         if sampler._classify_hand(h).is_playable()
@@ -731,6 +709,12 @@ def main():
 
     # Fixed hand option (skips sampling)
     parser.add_argument(
+        "--evaluation",
+        type=Path,
+        default=None,
+        help="Path to the deck's board-scoring JSON (default: config/evaluation_config.json)",
+    )
+    parser.add_argument(
         "--hand",
         type=str,
         help="Comma-separated card codes or names for a fixed starting hand "
@@ -802,6 +786,12 @@ def main():
 
     args = parser.parse_args()
 
+    if args.evaluation:
+        if not args.evaluation.exists():
+            parser.error(f"evaluation file not found: {args.evaluation}")
+        # Also exported to the environment, so worker processes use it too
+        use_evaluation_config(args.evaluation.resolve())
+
     config = PipelineConfig(
         deck_path=args.deck,
         roles_path=args.roles,
@@ -840,9 +830,8 @@ def main():
 
             # Load deck for enumeration
             main_deck, extra_deck = load_deck(config.deck_path)
-            full_deck = main_deck + extra_deck
 
-            result = run_fixed_hand(hand_codes, hand_names, full_deck, config)
+            result = run_fixed_hand(hand_codes, hand_names, main_deck, extra_deck, config)
         else:
             result = run_pipeline(config)
         return 0

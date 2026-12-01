@@ -15,12 +15,18 @@ import logging
 import os
 import random
 import signal
+import sqlite3
 import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
 
 # Setup logging
+# Add src to path for imports
+sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
+
+from ygo_combo.engine.duel_factory import load_deck_file
+
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s [%(levelname)s] %(message)s',
@@ -42,21 +48,24 @@ signal.signal(signal.SIGINT, signal_handler)
 signal.signal(signal.SIGTERM, signal_handler)
 
 
-def load_deck(library_path: Path) -> list[tuple[int, str]]:
-    """Load deck from locked_library.json and expand to full card pool."""
-    with open(library_path) as f:
-        library = json.load(f)
+def card_name(code: int, db_path: Path) -> str:
+    """Look up a card's name in cards.cdb."""
+    try:
+        conn = sqlite3.connect(db_path)
+        try:
+            row = conn.execute("SELECT name FROM texts WHERE id = ?", (code,)).fetchone()
+        finally:
+            conn.close()
+    except sqlite3.Error:
+        row = None
+    return row[0] if row else f"Unknown ({code})"
 
-    deck_pool = []
-    for passcode, card_data in library["cards"].items():
-        if card_data.get("is_extra_deck", False):
-            continue  # Skip extra deck cards
-        count = card_data.get("count", 1)
-        name = card_data.get("name", f"Unknown ({passcode})")
-        for _ in range(count):
-            deck_pool.append((int(passcode), name))
 
-    return deck_pool
+def load_deck(deck_path: Path, db_path: Path) -> list[tuple[int, str]]:
+    """Load the main deck (one entry per copy) with card names from cards.cdb."""
+    main_deck, _ = load_deck_file(deck_path)
+    names = {code: card_name(code, db_path) for code in set(main_deck)}
+    return [(code, names[code]) for code in main_deck]
 
 
 def sample_hand(deck_pool: list[tuple[int, str]], hand_size: int = 5) -> list[tuple[int, str]]:
@@ -81,6 +90,9 @@ def run_enumeration(
     workers: int,
     output_dir: Path,
     scripts_dir: Path,
+    deck_path: Path,
+    roles_path: Path | None = None,
+    evaluation_path: Path | None = None,
 ) -> dict:
     """Run enumeration for a single hand and return results."""
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -97,12 +109,17 @@ def run_enumeration(
         sys.executable,
         str(scripts_dir / "run_pipeline.py"),
         "--hand", hand_str,
+        "--deck", str(deck_path),
         "--max-depth", str(max_depth),
         "--max-paths", str(max_paths),
         "--workers", str(workers),
         "--output", str(output_file),
         "--verbose",
     ]
+    if roles_path:
+        cmd += ["--roles", str(roles_path)]
+    if evaluation_path:
+        cmd += ["--evaluation", str(evaluation_path)]
 
     start_time = datetime.now()
     try:
@@ -176,6 +193,10 @@ def main():
     parser.add_argument("--max-paths", type=int, default=5000, help="Max paths per hand")
     parser.add_argument("--workers", type=int, default=8, help="Worker processes")
     parser.add_argument("--seed", type=int, help="Random seed for reproducibility")
+    parser.add_argument("--deck", type=Path,
+                        help="Path to deck JSON file (default: config/locked_library.json)")
+    parser.add_argument("--roles", type=Path, help="Path to card roles JSON")
+    parser.add_argument("--evaluation", type=Path, help="Path to the deck's board-scoring JSON")
     args = parser.parse_args()
 
     if args.seed:
@@ -183,15 +204,16 @@ def main():
 
     # Paths
     project_root = Path(__file__).parent.parent
-    library_path = project_root / "config" / "locked_library.json"
+    deck_path = args.deck or project_root / "config" / "locked_library.json"
+    db_path = project_root / "cards.cdb"
     output_dir = project_root / "results"
     scripts_dir = project_root / "scripts"
 
     output_dir.mkdir(exist_ok=True)
 
     # Load deck
-    logger.info("Loading deck from locked_library.json...")
-    deck_pool = load_deck(library_path)
+    logger.info(f"Loading deck from {deck_path}...")
+    deck_pool = load_deck(deck_path, db_path)
     logger.info(f"Deck pool: {len(deck_pool)} cards (main deck with duplicates)")
 
     # Track enumerated hands to avoid duplicates
@@ -233,6 +255,9 @@ def main():
             workers=args.workers,
             output_dir=output_dir,
             scripts_dir=scripts_dir,
+            deck_path=deck_path,
+            roles_path=args.roles,
+            evaluation_path=args.evaluation,
         )
         results.append(result)
         hands_completed += 1

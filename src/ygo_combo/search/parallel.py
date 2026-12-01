@@ -57,7 +57,8 @@ class ParallelConfig:
     """Configuration for parallel combo enumeration.
 
     Attributes:
-        deck: List of card passcodes in the deck (main + extra).
+        deck: Main deck passcodes, one entry per copy. Starting hands are dealt from it.
+        extra_deck: Extra deck passcodes (never dealt to the hand).
         hand_size: Number of cards to draw (default 5).
         num_workers: Number of parallel processes (default: CPU count).
         max_depth: Maximum search depth per hand.
@@ -73,6 +74,7 @@ class ParallelConfig:
     """
     deck: List[int]
     hand_size: int = 5
+    extra_deck: Optional[List[int]] = None
     num_workers: Optional[int] = None
     max_depth: int = 25
     max_paths_per_hand: int = 0
@@ -190,6 +192,8 @@ def _config_hash(config: ParallelConfig) -> str:
     """Generate a hash of config for checkpoint validation."""
     import hashlib
     key = f"{sorted(config.deck)}_{config.hand_size}_{config.max_depth}_{config.max_paths_per_hand}"
+    if config.extra_deck is not None:
+        key += f"_{sorted(config.extra_deck)}"
     return hashlib.md5(key.encode()).hexdigest()[:16]
 
 
@@ -284,6 +288,7 @@ def load_parallel_checkpoint(path: Path) -> ParallelCheckpoint:
 
 # Global worker state (initialized per-process)
 _worker_deck: List[int] = []
+_worker_extra_deck: Optional[List[int]] = None
 _worker_max_depth: int = 25
 _worker_max_paths: int = 0
 _worker_engine_initialized: bool = False
@@ -292,16 +297,18 @@ _worker_ffi = None
 _worker_card_db_initialized: bool = False
 
 
-def _worker_init(deck: List[int], max_depth: int, max_paths: int):
+def _worker_init(deck: List[int], max_depth: int, max_paths: int,
+                 extra_deck: Optional[List[int]] = None):
     """Initialize worker process with shared configuration.
 
     Called once per worker at pool creation time.
     Stores configuration in global variables accessible to worker function.
     """
-    global _worker_deck, _worker_max_depth, _worker_max_paths
+    global _worker_deck, _worker_extra_deck, _worker_max_depth, _worker_max_paths
     global _worker_engine_initialized
 
     _worker_deck = deck
+    _worker_extra_deck = extra_deck
     _worker_max_depth = max_depth
     _worker_max_paths = max_paths
     _worker_engine_initialized = False
@@ -358,6 +365,7 @@ def _enumerate_hand(hand: Tuple[int, ...]) -> ComboResult:
         result = enumerate_from_hand(
             hand=hand,
             deck=_worker_deck,
+            extra_deck=_worker_extra_deck,
             max_depth=_worker_max_depth,
             max_paths=_worker_max_paths,
         )
@@ -521,7 +529,7 @@ def parallel_enumerate(config: ParallelConfig) -> ParallelResult:
     with Pool(
         processes=config.num_workers,
         initializer=_worker_init,
-        initargs=(config.deck, config.max_depth, config.max_paths_per_hand),
+        initargs=(config.deck, config.max_depth, config.max_paths_per_hand, config.extra_deck),
     ) as pool:
 
         # Submit all batches
@@ -669,20 +677,23 @@ def enumerate_deck_parallel(
     num_workers: Optional[int] = None,
     max_depth: int = 25,
     hand_size: int = 5,
+    extra_deck: Optional[List[int]] = None,
 ) -> ParallelResult:
     """Convenience function for parallel enumeration with sensible defaults.
 
     Args:
-        deck: List of card passcodes.
+        deck: Main deck passcodes, one entry per copy.
         num_workers: Number of workers (default: CPU count).
         max_depth: Maximum search depth.
         hand_size: Cards per starting hand.
+        extra_deck: Extra deck passcodes.
 
     Returns:
         ParallelResult with all discoveries.
     """
     config = ParallelConfig(
         deck=deck,
+        extra_deck=extra_deck,
         hand_size=hand_size,
         num_workers=num_workers,
         max_depth=max_depth,
@@ -731,7 +742,7 @@ def estimate_runtime(
 def main():
     """Command-line interface for parallel enumeration."""
     import argparse
-    import json
+    from ..engine.duel_factory import load_deck_file
     from ..engine.paths import LOCKED_LIBRARY_PATH
 
     parser = argparse.ArgumentParser(
@@ -787,11 +798,8 @@ def main():
     args = parser.parse_args()
 
     # Load deck
-    with open(args.deck_file) as f:
-        deck_data = json.load(f)
-
-    deck = [int(code) for code in deck_data.get("cards", {}).keys()]
-    logger.info(f"Loaded deck with {len(deck)} cards")
+    deck, extra_deck = load_deck_file(args.deck_file)
+    logger.info(f"Loaded deck with {len(deck)} main and {len(extra_deck)} extra deck cards")
 
     if args.estimate:
         # Just estimate
@@ -810,6 +818,7 @@ def main():
     # Build config with checkpoint support
     config = ParallelConfig(
         deck=deck,
+        extra_deck=extra_deck,
         hand_size=args.hand_size,
         num_workers=args.workers,
         max_depth=args.max_depth,
