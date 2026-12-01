@@ -8,6 +8,7 @@ Run everything from the repository root, e.g. `python scripts/run_pipeline.py --
 |--------|---------|
 | `run_pipeline.py` | End-to-end run: sample hands, enumerate in parallel, rank results. `--deck`, `--roles` and `--evaluation` select the deck; `--hand` fixes a starting hand. |
 | `find_line.py` | Best line for one starting hand with the learning search, which reaches long combo lines that `run_pipeline.py` cannot. `--hand-trap` gives the opponent a card to use at the worst point; `--waypoints` follows a known line from `config/lines/`. |
+| `evaluate_hands.py` | Score many hands with the learning search (`--one-card`, `--two-card` or a file of hands), unaided and steered by each known line, keeping the best board and learning from every hand. Scores are lower bounds. |
 | `random_hand_enumeration.py` | Sample random 5-card hands and enumerate each (built for overnight runs). Takes `--deck`, `--roles`, `--evaluation`. |
 | `export_traces.py` | Enumerate fixed or random hands and export full action traces for pattern mining. Takes `--deck`, `--evaluation`. |
 

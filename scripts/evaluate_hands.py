@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Score many starting hands of one deck with the learning search, learning as it goes.
+
+For each hand the search runs unaided and once per known line (--guide, a waypoint
+file from config/lines/), and the best board is kept. What the best line of each
+hand teaches is added to a shared policy, so later hands, and a second pass over
+the same hands, start from everything found so far.
+
+Every score is a board the engine actually reached, so it is a lower bound on what
+the hand can do: a hand reported as weak may only not have been solved yet.
+
+Usage:
+    # Every card of the deck on its own, with four cards that do nothing
+    python scripts/evaluate_hands.py --deck config/toon_chimera_deck.json \\
+        --evaluation config/toon_chimera_evaluation.json --one-card \\
+        --guide config/lines/toon_chimera_rabbit.txt --guide config/lines/toon_chimera_swordknight.txt \\
+        --output results/toon_chimera_one_card.json
+
+    # Every pair of cards
+    python scripts/evaluate_hands.py ... --two-card --output results/toon_chimera_two_card.json
+"""
+
+import argparse
+import itertools
+import json
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from ygo_combo.engine import state  # noqa: E402
+from ygo_combo.engine.duel_factory import load_deck_file, remove_hand_from_deck  # noqa: E402
+from ygo_combo.engine.interface import (  # noqa: E402
+    get_card_db, get_card_name, init_card_database, load_library, set_lib,
+)
+from ygo_combo.search.policy_search import LinePlayer, Policy, PolicySearch  # noqa: E402
+
+
+def resolve_card(text: str) -> int:
+    """A passcode from a passcode or an exact card name in cards.cdb."""
+    text = text.strip()
+    if text.isdigit():
+        return int(text)
+    row = get_card_db().execute("SELECT id FROM texts WHERE name = ? ORDER BY id", (text,)).fetchone()
+    if row is None:
+        raise SystemExit(f"No card named {text!r} in cards.cdb")
+    return int(row["id"])
+
+
+def read_waypoints(path: str) -> list:
+    rows = Path(path).read_text().splitlines()
+    return [row.strip() for row in rows if row.strip() and not row.startswith("#")]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--deck", required=True, help="Deck JSON file")
+    parser.add_argument("--evaluation", required=True, help="The deck's board-scoring JSON")
+    parser.add_argument("--one-card", action="store_true", help="Each engine card with filler cards")
+    parser.add_argument("--two-card", action="store_true", help="Each pair of engine cards with filler cards")
+    parser.add_argument("--hands", help="Text file with one hand per line (five comma-separated cards)")
+    parser.add_argument("--extra-cards", default="",
+                        help="Comma-separated cards outside the decklist to include in --one-card/--two-card")
+    parser.add_argument("--filler", default="Ash Blossom & Joyous Spring,Ash Blossom & Joyous Spring,"
+                        "Ghost Ogre & Snow Rabbit,Ghost Ogre & Snow Rabbit",
+                        help="Cards that fill a hand up to five (default: two Ash Blossom, two Ghost Ogre)")
+    parser.add_argument("--guide", action="append", default=[], help="Waypoint file of a known line (repeatable)")
+    parser.add_argument("--iterations", default="30,30", help="Lines per level for each search (default: 30,30)")
+    parser.add_argument("--passes", type=int, default=2, help="Times to go over the hands (default: 2)")
+    parser.add_argument("--teach", type=int, default=3,
+                        help="How strongly a hand's best line is added to the shared policy (default: 3)")
+    parser.add_argument("--policy", help="Policy file to start from and save back to")
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--output", required=True, help="Result JSON, rewritten after every hand")
+    args = parser.parse_args()
+
+    if not init_card_database():
+        raise SystemExit("Could not open cards.cdb")
+    lib = load_library()
+    set_lib(lib)
+    state.use_evaluation_config(args.evaluation)
+    main_deck, extra_deck = load_deck_file(args.deck)
+    non_engine = state.get_non_engine_cards()
+    filler = [resolve_card(name) for name in args.filler.split(",")]
+    extra_cards = [resolve_card(name) for name in args.extra_cards.split(",") if name.strip()]
+
+    engine = sorted({code for code in main_deck if code not in non_engine} | set(extra_cards))
+    hands = []
+    if args.one_card:
+        hands += [[code] + filler[:4] for code in engine]
+    if args.two_card:
+        hands += [[a, b] + filler[:3] for a, b in itertools.combinations_with_replacement(engine, 2)
+                  if a != b or (main_deck + extra_cards).count(a) >= 2 or a in extra_cards]
+    if args.hands:
+        hands += [[resolve_card(name) for name in row.split(",")]
+                  for row in Path(args.hands).read_text().splitlines() if row.strip()]
+    if not hands:
+        raise SystemExit("No hands: use --one-card, --two-card or --hands")
+
+    guides = {"unaided": []}
+    guides.update({Path(path).stem: read_waypoints(path) for path in args.guide})
+    iterations = [int(n) for n in args.iterations.split(",")]
+    policy_path = Path(args.policy) if args.policy else None
+    policy = Policy.load(policy_path) if policy_path and policy_path.exists() else Policy()
+    output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+
+    results = {}
+    started = time.time()
+    for pass_number in range(1, args.passes + 1):
+        for number, hand in enumerate(hands, 1):
+            label = " + ".join(get_card_name(code) for code in hand if code not in filler) or "(filler only)"
+            # A deck holding fewer copies than the hand needs still gets the hand it was asked for
+            deck = remove_hand_from_deck(main_deck, hand)
+            best, best_guide = None, None
+            for guide, waypoints in guides.items():
+                search = PolicySearch(LinePlayer(lib, deck, extra_deck, hand), policy.copy(),
+                                      seed=args.seed + pass_number, waypoints=waypoints)
+                line = search.best_line(iterations)
+                if line.valid and (best is None or line.board_score > best.board_score):
+                    best, best_guide = line, guide
+            if best is None:
+                continue
+            previous = results.get(label)
+            if previous is None or best.board_score > previous["board_score"]:
+                results[label] = {
+                    "hand": [get_card_name(code) for code in hand], "board_score": best.board_score,
+                    "brick": best.is_brick, "found_by": best_guide, "pass": pass_number,
+                    "evaluation": best.evaluation, "end_board": best.end_board(), "plays": best.plays(),
+                }
+            if not best.is_brick:
+                for _ in range(args.teach):
+                    policy = policy.adapted(best, 1.0)
+            print(f"pass {pass_number} {number:3d}/{len(hands)} {label:55s} {results[label]['board_score']:5.0f} "
+                  f"{'BRICK' if results[label]['brick'] else '     '} via {results[label]['found_by']:22s} "
+                  f"[{time.time() - started:5.0f}s]", flush=True)
+            output.write_text(json.dumps(results, indent=1))
+            if policy_path:
+                policy.save(policy_path)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

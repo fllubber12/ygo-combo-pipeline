@@ -162,6 +162,13 @@ python scripts/find_line.py --deck config/toon_chimera_deck.json \
 The options at each prompt are the enumerator's own branches, so everything under
 "What a line can contain" applies here too.
 
+`scripts/evaluate_hands.py` does this for many hands at once: every card of the deck
+on its own (`--one-card`), every pair (`--two-card`) or a file of hands. Each hand is
+searched unaided and once per known line, the best board is kept, and what each hand
+teaches is added to a shared policy for the hands after it. Every score is a board
+the engine reached, so it is a lower bound: a hand reported as weak may only not have
+been solved yet.
+
 ## Other entry points
 
 | Command | Use |
