@@ -128,6 +128,7 @@ def main() -> int:
                     "hand": [get_card_name(code) for code in hand], "board_score": best.board_score,
                     "brick": best.is_brick, "found_by": best_guide, "pass": pass_number,
                     "evaluation": best.evaluation, "end_board": best.end_board(), "plays": best.plays(),
+                    "kept_card_weight": state.get_score_weight("non_engine_in_hand"),
                 }
             if not best.is_brick:
                 for _ in range(args.teach):

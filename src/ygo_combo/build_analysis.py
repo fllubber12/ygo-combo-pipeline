@@ -56,7 +56,9 @@ class OutcomeTable:
             filler: Names of the cards that filled the hands up to five.
             kept_card_weight: Points each non-engine card kept in hand added to a
                 score (the evaluation file's non_engine_in_hand); taken off again
-                so that hands with different amounts of filler compare.
+                so that hands with different amounts of filler compare. An entry
+                that records the weight it was scored with ("kept_card_weight")
+                uses that instead.
         """
         filler_names = set(filler)
         outcomes = []
@@ -64,7 +66,8 @@ class OutcomeTable:
             for entry in json.loads(Path(path).read_text()).values():
                 cards = tuple(name for name in entry["hand"] if name not in filler_names)
                 kept = entry.get("evaluation", {}).get("non_engine_in_hand", 0)
-                outcomes.append(HandOutcome(cards, entry["board_score"] - kept_card_weight * kept,
+                weight = entry.get("kept_card_weight", kept_card_weight)
+                outcomes.append(HandOutcome(cards, entry["board_score"] - weight * kept,
                                             bool(entry["brick"])))
         return cls(outcomes)
 

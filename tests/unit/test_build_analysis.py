@@ -51,6 +51,16 @@ class TestOutcomeTable:
         assert table.value(["Starter"]) == (200, False)
         assert table.engine_cards() == {"Starter"}
 
+    def test_an_entry_scored_with_another_weight_uses_its_own(self, tmp_path):
+        path = tmp_path / "one_card.json"
+        path.write_text(json.dumps({"Starter": {
+            "hand": ["Starter", "Blank", "Blank", "Blank", "Blank"], "board_score": 300,
+            "brick": False, "evaluation": {"non_engine_in_hand": 4}, "kept_card_weight": 25}}))
+
+        table = OutcomeTable.from_results([path], filler=["Blank"], kept_card_weight=15)
+
+        assert table.value(["Starter"]) == (200, False)
+
 
 class TestBuildMetrics:
     def test_counts_size_and_non_engine(self):

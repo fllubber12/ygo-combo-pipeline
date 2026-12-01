@@ -12,7 +12,7 @@
     "equipped_link": 20,
     "monster_on_field": 5,
     "gy_target": 10,
-    "non_engine_in_hand": 15
+    "non_engine_in_hand": 25
   },
   "boss_monsters": [
     69601012,
