@@ -175,3 +175,46 @@ class TestRabbitLine:
     def test_the_board_is_not_a_brick(self, line):
         assert not line.is_brick
         assert line.evaluation["tier"] == "S"
+
+
+SWORDKNIGHT_HAND = [28954097, ASH_BLOSSOM, ASH_BLOSSOM, GHOST_OGRE, 97268402]
+
+
+@pytest.fixture(scope="module")
+def played(deck):
+    """The stored Swordknight line, replayed exactly and then passed."""
+    from ygo_combo.search.policy_search import load_steps
+
+    steps = load_steps(CONFIG / "lines" / "toon_chimera_swordknight.actions.json")
+    return player_for(deck, SWORDKNIGHT_HAND).play(Policy(), random.Random(0), forced=steps,
+                                                   then_pass=True)
+
+
+class TestSwordknightLine:
+    """Zach's one-card Mirror Swordknight line (config/lines/toon_chimera_swordknight.txt),
+    found by the search from its waypoints and replayed here exactly."""
+
+    BERFOMET_KING, SWORDKNIGHT, EVIL_BOX = 69601012, 28954097, 8915275
+    MIND_SCAN, TOON_TERROR = 34298391, 53094821
+
+    def test_it_passes_every_waypoint_of_the_line_as_described(self, played):
+        from ygo_combo.search.policy_search import waypoints_reached
+
+        text = (CONFIG / "lines" / "toon_chimera_swordknight.txt").read_text().splitlines()
+        waypoints = [row.strip() for row in text if row.strip() and not row.startswith("#")]
+
+        assert played.valid
+        assert waypoints_reached(waypoints, played.descriptions()) == len(waypoints)
+
+    def test_end_board(self, played):
+        p0 = played.board.player0
+        monsters = {card.code for card in p0.monsters}
+        spells = {card.code for card in p0.spells}
+
+        assert {self.BERFOMET_KING, self.SWORDKNIGHT, RABBIT, self.EVIL_BOX} <= monsters
+        assert {self.MIND_SCAN, self.TOON_TERROR, PERFECT_WORLD} <= spells
+        assert played.evaluation["non_engine_in_hand"] == 4    # no hand trap was spent
+
+    def test_toon_terror_and_swordknight_count_because_their_conditions_are_met(self, played):
+        assert not played.is_brick
+        assert "Interaction pieces: 4" in played.evaluation["details"]

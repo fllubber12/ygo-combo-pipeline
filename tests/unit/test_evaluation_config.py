@@ -138,3 +138,37 @@ class TestScoringWithDeckConfig:
         result = evaluate_board_quality(signature(graveyard=[GY_PIECE]))
 
         assert result["score"] == 10
+
+
+class TestInteractionRequirements:
+    """An interaction piece that needs other cards scores only when they are there."""
+
+    NEEDED_SPELL, NEEDED_MONSTER, OTHER_NEEDED_MONSTER = 7001, 7002, 7003
+
+    def config(self, tmp_path):
+        return write_config(tmp_path / "e.json", interaction_requires={str(INTERACTION): [
+            {"zone": "spells", "any_of": [self.NEEDED_SPELL]},
+            {"zone": "monsters", "any_of": [self.NEEDED_MONSTER, self.OTHER_NEEDED_MONSTER]},
+        ]})
+
+    def test_scores_when_every_requirement_is_met(self, tmp_path):
+        state.use_evaluation_config(self.config(tmp_path))
+
+        result = evaluate_board_quality(signature(
+            monsters=[self.OTHER_NEEDED_MONSTER], spells=[INTERACTION, self.NEEDED_SPELL]))
+
+        assert result["has_interaction"]
+        assert result["score"] == 30 + 5
+
+    def test_does_not_score_when_one_requirement_is_missing(self, tmp_path):
+        state.use_evaluation_config(self.config(tmp_path))
+
+        result = evaluate_board_quality(signature(spells=[INTERACTION, self.NEEDED_SPELL]))
+
+        assert not result["has_interaction"]
+        assert result["score"] == 0
+
+    def test_a_piece_without_requirements_scores_as_before(self, tmp_path):
+        state.use_evaluation_config(write_config(tmp_path / "e.json"))
+
+        assert evaluate_board_quality(signature(spells=[INTERACTION]))["has_interaction"]

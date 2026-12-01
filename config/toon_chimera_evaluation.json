@@ -1,5 +1,5 @@
 {
-  "_instructions": "List the passcodes that make an end board good for this deck. boss_monsters score in a Monster Zone; interaction_pieces score in a Monster Zone or a Spell/Trap Zone (set or face-up); gy_targets score while in the Graveyard. non_engine cards score non_engine_in_hand for each copy still in the hand at the end of the turn (used by the learning search, scripts/find_line.py). extra_deck_cards is a reference list to copy passcodes from and is not used for scoring.",
+  "_instructions": "List the passcodes that make an end board good for this deck. boss_monsters score in a Monster Zone; interaction_pieces score in a Monster Zone or a Spell/Trap Zone (set or face-up); gy_targets score while in the Graveyard. interaction_requires lists, for an interaction piece, cards it needs in order to work: each entry needs at least one of any_of in that zone (monsters, spells, graveyard, hand, banished), otherwise the piece does not score. non_engine cards score non_engine_in_hand for each copy still in the hand at the end of the turn (used by the learning search, scripts/find_line.py). extra_deck_cards is a reference list to copy passcodes from and is not used for scoring.",
   "tier_thresholds": {
     "S": 100,
     "A": 70,
@@ -36,6 +36,42 @@
     53094821,
     34298391
   ],
+  "interaction_requires_notes": "From cards.cdb text. Toon Terror works 'while you control both \"Toon World\" and a Toon monster(s)'; Funny Dark Rabbit, Comic Cat and Evil Box are treated as Toon monsters while Toon World is on the field. Mirror Swordknight negates 'while you control \"Chimera the Flying Mythical Beast\"', the name both Fusion Monsters take on the field. Comic Cat can Tribute an opponent's monster only 'if you control \"Toon World\"'.",
+  "interaction_requires": {
+    "53094821": [
+      {
+        "zone": "spells",
+        "any_of": [
+          7293697
+        ]
+      },
+      {
+        "zone": "monsters",
+        "any_of": [
+          45536531,
+          72921536,
+          8915275
+        ]
+      }
+    ],
+    "28954097": [
+      {
+        "zone": "monsters",
+        "any_of": [
+          69601012,
+          1769875
+        ]
+      }
+    ],
+    "72921536": [
+      {
+        "zone": "spells",
+        "any_of": [
+          7293697
+        ]
+      }
+    ]
+  },
   "gy_targets": [
     69601012,
     1769875,

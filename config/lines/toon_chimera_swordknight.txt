@@ -1,0 +1,28 @@
+# Toon Chimera: the one-card Mirror Swordknight line, as described by Zach (2026-12-01).
+# One play per line, in order; see toon_chimera_rabbit.txt for how these are used.
+# Big-Winged Berfomet locks the Extra Deck to Fusion Monsters, so this line cannot
+# Link Summon; it ends on the Fusion Monster, Mind Scan and Toon Terror.
+Normal Summon Mirror Swordknight
+Activate Mirror Swordknight
+Select Big-Winged Berfomet
+Select Gazelle the King of Mythical Claws
+Select Chimera Fusion
+Activate Chimera Fusion
+Select Berfomet the Mythical King of Phantom Beasts
+Select Funny Dark Rabbit
+Select Dark-Eyes Illusionist Faceless Mage
+Activate Dark-Eyes Illusionist Faceless Mage
+Option 1
+Select Funny Dark Rabbit
+Choose: Yes
+Activate Funny Dark Rabbit
+Select Toon World the Perfect World
+Activate Toon World the Perfect World
+Select Evil Box
+Activate Evil Box
+Select Toon Terror
+Activate Evil Box (field
+Select Dark-Eyes Illusionist Faceless Mage
+Select Dark-Eyes Illusionist Faceless Mage
+Activate Dark-Eyes Illusionist Faceless Mage
+Select Mind Scan

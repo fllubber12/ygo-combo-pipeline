@@ -504,6 +504,14 @@ def evaluate_board_quality(sig: BoardSignature) -> dict:
     # Check for interaction pieces: monsters, and Spells/Traps on the field
     # (a deck's interaction can be a set Counter Trap or a face-up Continuous Trap)
     interaction = (sig.monsters | sig.spells) & interaction_pieces
+    # A piece that needs other cards to work only counts when they are there
+    requirements = config.get("interaction_requires", {})
+    zones = {"monsters": sig.monsters, "spells": sig.spells, "graveyard": sig.graveyard,
+             "hand": sig.hand, "banished": sig.banished}
+    interaction = {
+        code for code in interaction
+        if all(zones[need["zone"]] & set(need["any_of"]) for need in requirements.get(str(code), []))
+    }
     if interaction:
         interaction_weight = weights.get("interaction_piece", 30)
         score += interaction_weight * len(interaction)
