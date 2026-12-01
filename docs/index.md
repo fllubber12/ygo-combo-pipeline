@@ -47,6 +47,7 @@ Technical reference documentation.
 
 ### Research
 Background research and analysis.
+- [Toon Chimera deck-building investigation](research/toon_chimera/README.md) - Goal, rulings, findings, open problems (in progress)
 - [Architecture Notes](research/ARCHITECTURE_NOTES.md) - Architecture research
 - [YGO Agent Analysis](research/YGO_AGENT_ANALYSIS.md) - ML agent compatibility
 - [Fiendsmith Audit](research/FIENDSMITH_AUDIT.md) - Card audit for test deck

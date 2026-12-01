@@ -2,9 +2,14 @@
 """Score many starting hands of one deck with the learning search, learning as it goes.
 
 For each hand the search runs unaided and once per known line (--guide, a waypoint
-file from config/lines/), and the best board is kept. What the best line of each
-hand teaches is added to a shared policy, so later hands, and a second pass over
-the same hands, start from everything found so far.
+file from config/lines/), and the best board is kept. Every hand starts from the
+same policy (--policy, or none).
+
+Carrying what one hand taught over to the next (--teach) is off by default: on the
+Toon Chimera deck it made results worse. After 19 one-card hands had each been added
+to a shared policy, Funny Dark Rabbit alone stopped at 19 of its line's 48 waypoints;
+from a fresh policy the same search passed all 48
+(docs/research/toon_chimera/README.md).
 
 Every score is a board the engine actually reached, so it is a lower bound on what
 the hand can do: a hand reported as weak may only not have been solved yet.
@@ -66,11 +71,12 @@ def main() -> int:
                         "Ghost Ogre & Snow Rabbit,Ghost Ogre & Snow Rabbit",
                         help="Cards that fill a hand up to five (default: two Ash Blossom, two Ghost Ogre)")
     parser.add_argument("--guide", action="append", default=[], help="Waypoint file of a known line (repeatable)")
-    parser.add_argument("--iterations", default="30,30", help="Lines per level for each search (default: 30,30)")
-    parser.add_argument("--passes", type=int, default=2, help="Times to go over the hands (default: 2)")
-    parser.add_argument("--teach", type=int, default=3,
-                        help="How strongly a hand's best line is added to the shared policy (default: 3)")
-    parser.add_argument("--policy", help="Policy file to start from and save back to")
+    parser.add_argument("--iterations", default="30,60", help="Lines per level for each search (default: 30,60)")
+    parser.add_argument("--passes", type=int, default=1, help="Times to go over the hands (default: 1)")
+    parser.add_argument("--teach", type=int, default=0,
+                        help="How strongly a hand's best line is added to the policy for later hands "
+                             "(default: 0, off; see the note above)")
+    parser.add_argument("--policy", help="Policy file every hand starts from (saved back only with --teach)")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--output", required=True, help="Result JSON, rewritten after every hand")
     args = parser.parse_args()
@@ -137,7 +143,7 @@ def main() -> int:
                   f"{'BRICK' if results[label]['brick'] else '     '} via {results[label]['found_by']:22s} "
                   f"[{time.time() - started:5.0f}s]", flush=True)
             output.write_text(json.dumps(results, indent=1))
-            if policy_path:
+            if policy_path and args.teach:
                 policy.save(policy_path)
     return 0
 

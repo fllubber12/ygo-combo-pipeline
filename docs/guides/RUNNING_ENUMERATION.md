@@ -164,10 +164,12 @@ The options at each prompt are the enumerator's own branches, so everything unde
 
 `scripts/evaluate_hands.py` does this for many hands at once: every card of the deck
 on its own (`--one-card`), every pair (`--two-card`) or a file of hands. Each hand is
-searched unaided and once per known line, the best board is kept, and what each hand
-teaches is added to a shared policy for the hands after it. Every score is a board
-the engine reached, so it is a lower bound: a hand reported as weak may only not have
-been solved yet.
+searched unaided and once per known line, and the best board is kept. Every score is
+a board the engine reached, so it is a lower bound: a hand reported as weak may only
+not have been solved yet. `scripts/compare_builds.py` then compares builds from those
+scores. The Toon Chimera investigation that these tools were built for, with its
+results and open problems, is written up in
+[docs/research/toon_chimera](../research/toon_chimera/README.md).
 
 ## Other entry points
 
