@@ -389,6 +389,9 @@ def py_script_reader(payload, duel, name):
     search_paths = [
         script_path / "official" / script_name,
         script_path / "official" / f"{script_name}.lua",
+        # Announced cards that still use temporary passcodes
+        script_path / "pre-release" / script_name,
+        script_path / "pre-release" / f"{script_name}.lua",
         script_path / script_name,
         script_path / f"{script_name}.lua",
     ]
