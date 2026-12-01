@@ -79,6 +79,11 @@ Or for specific modules:
 logging.getLogger('combo_enumeration').setLevel(logging.DEBUG)
 ```
 
+### `[OCG ERROR]` lines in the log
+
+The card scripts are newer than the engine library (or the reverse). Update all
+three pieces together: see [Updating the Engine](UPDATING_ENGINE.md).
+
 ## Getting Help
 
 1. Check the [Decision Log](../architecture/DECISION_LOG.md) for design rationale

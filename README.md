@@ -29,7 +29,9 @@ python scripts/run_pipeline.py --samples 100 --workers 4
 python -m pytest tests/
 ```
 
-See [Getting Started](docs/guides/GETTING_STARTED.md) for deck setup.
+See [Getting Started](docs/guides/GETTING_STARTED.md) for deck setup and
+[Updating the Engine](docs/guides/UPDATING_ENGINE.md) for building the engine,
+card scripts and card database.
 
 ## Key Results
 

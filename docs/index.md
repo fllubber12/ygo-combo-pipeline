@@ -37,6 +37,7 @@ Step-by-step instructions for common tasks.
 - [Adding Cards](guides/ADDING_CARDS.md) - How to add new card support
 - [Running Enumeration](guides/RUNNING_ENUMERATION.md) - How to enumerate combos
 - [Troubleshooting](guides/TROUBLESHOOTING.md) - Common issues and solutions
+- [Updating the Engine](guides/UPDATING_ENGINE.md) - Rebuild ygopro-core, update card scripts and the card database
 
 ### Reference
 Technical reference documentation.

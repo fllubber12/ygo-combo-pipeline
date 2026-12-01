@@ -350,6 +350,9 @@ cards.cdb                         # Card database in project root
 src/ygo_combo/build/libygo.dylib  # Built ygopro-core library
 ```
 
+The engine, card scripts and card database must be updated together; see
+`docs/guides/UPDATING_ENGINE.md` for the procedure and the installed versions.
+
 ---
 
 > "The people who are crazy enough to think they can change the world are the ones who do."
