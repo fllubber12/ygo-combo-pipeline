@@ -13,6 +13,7 @@ from .bindings import (
     ffi,
     LOCATION_DECK, LOCATION_HAND, LOCATION_EXTRA,
     POS_FACEDOWN_DEFENSE, POS_FACEUP_ATTACK,
+    DUEL_MODE_MR5,
 )
 from .interface import (
     preload_utility_scripts, set_lib,
@@ -223,7 +224,7 @@ def create_duel(lib, main_deck_cards: List[int], extra_deck_cards: List[int],
     options.seed[2] = 11111
     options.seed[3] = 22222
 
-    options.flags = (5 << 16)  # MR5
+    options.flags = DUEL_MODE_MR5
 
     # Player 0 (us)
     options.team1.startingLP = 8000

@@ -197,16 +197,33 @@ POS_FACEDOWN_DEFENSE = 0x8
 POS_FACEUP = POS_FACEUP_ATTACK | POS_FACEUP_DEFENSE
 POS_FACEDOWN = POS_FACEDOWN_ATTACK | POS_FACEDOWN_DEFENSE
 
-# Query flags (for OCG_DuelQueryLocation)
+# Query flags (for OCG_DuelQueryLocation), from ocgapi_constants.h
 QUERY_CODE = 0x1
 QUERY_POSITION = 0x2
-QUERY_EQUIP_CARD = 0x10
+QUERY_ALIAS = 0x4          # the card's current name, after name-changing effects
+QUERY_TYPE = 0x8           # the card's current type, after type-adding effects
 QUERY_ATTACK = 0x100
 QUERY_DEFENSE = 0x200
+QUERY_EQUIP_CARD = 0x4000
+QUERY_STATUS = 0x80000
+QUERY_LINK = 0x800000      # Link Rating and Link Markers
 QUERY_END = 0x80000000
 
-# Duel flags (MR5 = Master Rule 5)
-DUEL_FLAGS_MR5 = (5 << 16)
+# Duel rule flags, from ocgapi_constants.h
+DUEL_PZONE = 0x800
+DUEL_EMZONE = 0x2000                       # Extra Monster Zones exist
+DUEL_FSX_MMZONE = 0x4000                   # Fusion/Synchro/Xyz may use Main Monster Zones
+DUEL_TRAP_MONSTERS_NOT_USE_ZONE = 0x8000
+DUEL_TRIGGER_ONLY_IN_LOCATION = 0x20000
+# Master Rule 5 (April 2020), the engine's DUEL_MODE_MR5
+DUEL_MODE_MR5 = (DUEL_PZONE | DUEL_EMZONE | DUEL_FSX_MMZONE
+                 | DUEL_TRAP_MONSTERS_NOT_USE_ZONE | DUEL_TRIGGER_ONLY_IN_LOCATION)
+DUEL_FLAGS_MR5 = DUEL_MODE_MR5
+
+# MSG_SELECT_CHAIN carries this "special effect count" when the engine is asking
+# which of several trigger effects to activate (processor.cpp), as opposed to
+# offering a chance to respond with a Quick Effect.
+CHAIN_PROMPT_TRIGGERS = 0x7f
 
 # =============================================================================
 # Message Types (from ygopro-core/common.h)
@@ -234,6 +251,7 @@ MSG_SELECT_CHAIN = 16
 MSG_SELECT_PLACE = 18
 MSG_SELECT_POSITION = 19
 MSG_SELECT_TRIBUTE = 20
+MSG_SORT_CHAIN = 21
 MSG_SELECT_COUNTER = 22
 MSG_SELECT_SUM = 23  # CRITICAL: Was wrong (26), fixed to match ygopro-core
 MSG_SELECT_DISFIELD = 24
@@ -339,6 +357,7 @@ MSG_REMOVE_CARDS = 190
 TYPE_MONSTER = 0x1
 TYPE_SPELL = 0x2
 TYPE_TRAP = 0x4
+TYPE_QUICKPLAY = 0x10000
 TYPE_FUSION = 0x40
 TYPE_SYNCHRO = 0x2000
 TYPE_XYZ = 0x800000

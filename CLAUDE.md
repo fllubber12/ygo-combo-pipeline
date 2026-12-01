@@ -314,6 +314,7 @@ This ensures fixes can be applied mechanically without ambiguity.
 | `src/ygo_combo/engine/paths.py` | Centralized path configuration |
 | `src/ygo_combo/engine/state.py` | BoardSignature, IntermediateState, evaluation |
 | `src/ygo_combo/engine/duel_factory.py` | Duel creation and deck loading |
+| `src/ygo_combo/engine/scripted_duel.py` | `ScriptedDuel`: set up any position for both players and play one exact line (card-behaviour tests) |
 | `src/ygo_combo/combo_enumeration.py` | Core DFS enumeration engine |
 | `src/ygo_combo/enumeration/handlers.py` | MSG_* handlers used during enumeration |
 | `src/ygo_combo/search/transposition.py` | Memoization cache with depth-preferred eviction |

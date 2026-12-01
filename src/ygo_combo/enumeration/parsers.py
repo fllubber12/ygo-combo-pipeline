@@ -107,18 +107,40 @@ def parse_select_card(data: Union[bytes, BinaryIO]) -> Dict[str, Any]:
 
 
 def parse_select_chain(data: Union[bytes, BinaryIO]) -> Dict[str, Any]:
-    """Parse MSG_SELECT_CHAIN."""
+    """Parse MSG_SELECT_CHAIN (layout from ygopro-core playerop.cpp).
+
+    Returns:
+        player: who is asked.
+        spe_count: CHAIN_PROMPT_TRIGGERS (0x7f) when the engine asks which trigger
+            effect to activate; otherwise a count of timing-hinted effects.
+        forced: non-zero when one of the effects must be chosen.
+        chains: the effects that can be chosen, in response-index order.
+    """
     buf = io.BytesIO(data) if isinstance(data, bytes) else data
 
     player = read_u8(buf)
-    count = read_u8(buf)
-    specount = read_u8(buf)
+    spe_count = read_u8(buf)
     forced = read_u8(buf)
+    buf.read(8)  # hint timings of both players
+    count = read_u32(buf)
+
+    chains = []
+    for _ in range(count):
+        code = read_u32(buf)
+        con = read_u8(buf)
+        loc = read_u8(buf)
+        seq = read_u32(buf)
+        pos = read_u32(buf)
+        desc = read_u64(buf)
+        read_u8(buf)  # client mode
+        chains.append({"code": code, "con": con, "loc": loc, "seq": seq, "pos": pos, "desc": desc})
 
     return {
         "player": player,
         "count": count,
+        "spe_count": spe_count,
         "forced": forced,
+        "chains": chains,
     }
 
 

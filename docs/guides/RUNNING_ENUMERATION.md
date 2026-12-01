@@ -47,7 +47,7 @@ Run `python scripts/run_pipeline.py --help` for every option.
    | File | What to fill in |
    |------|-----------------|
    | `my_deck_roles.json` | A role for each main deck card: `STARTER`, `EXTENDER`, `PAYOFF`, `UTILITY` or `GARNET`. Starters are tried first, extenders are deprioritized if no starter was activated, and garnets are avoided when possible. |
-   | `my_deck_evaluation.json` | The passcodes that make an end board good: `boss_monsters` and `interaction_pieces` (scored on the field) and `gy_targets` (scored in the Graveyard). The file lists the extra deck to copy passcodes from. |
+   | `my_deck_evaluation.json` | The passcodes that make an end board good: `boss_monsters` (scored in a Monster Zone), `interaction_pieces` (scored in a Monster Zone or a Spell/Trap Zone, set or face-up) and `gy_targets` (scored in the Graveyard). The file lists the extra deck to copy passcodes from. |
 
    Both are optional to start with: unclassified cards are treated as `UNKNOWN`,
    and with empty lists a board scores only on how many monsters it has.
@@ -73,6 +73,54 @@ Run `python scripts/run_pipeline.py --help` for every option.
   cards in the starting hand. No filler cards are added.
 - The extra deck is exactly the one in the deck file.
 - The opponent has a deck of filler cards.
+
+### What a line can contain
+
+Duels are played under Master Rule 5: Link Monsters go to an Extra Monster Zone or
+to a zone a Link Monster points to. Within your first turn the enumerator branches on:
+
+- every activation, Special Summon and Normal Summon the engine offers, and passing;
+- Setting a Trap or Quick-Play Spell from the hand (other Spells are not Set);
+- every card choice, yes/no question and option an effect asks for;
+- which simultaneous trigger effects to activate and in what order (for example a
+  Fusion Monster and both of its materials), including activating none;
+- one Main Monster Zone your Link Monsters point to and one they do not, when a
+  monster could go to either.
+
+It does not:
+
+- chain your own Quick Effects in response to something (they are still used from
+  an open game state);
+- play lines that need a declaration (a card name, Type, Attribute or number), such
+  as the name-declaring effect of "Mind Scan"; a line that reaches one is dropped;
+- play the opponent's turn. Interaction that only matters then (a set Counter Trap,
+  a negate in the Graveyard) counts through the deck's evaluation file.
+
+Zone prompts and positions are actions too, so a line is longer than its list of
+card plays: raise `--max-depth` for decks with long lines (the Mirror Swordknight
+line of the Toon Chimera deck is about 70 actions).
+
+### Checking that a deck's cards work
+
+`ygo_combo.engine.scripted_duel.ScriptedDuel` sets up one exact situation, for both
+players, and plays one exact line, so a test can check a card against its text:
+
+```python
+duel = ScriptedDuel(lib, p0={"hand": [TABLE_OF_CONTENTS], "field": PERFECT_WORLD,
+                             "monsters": [RABBIT]})
+duel.activate(TABLE_OF_CONTENTS)
+duel.yes()                # Perfect World: banish a Toon monster for this resolution?
+duel.select(RABBIT)
+duel.select(TOON_TERROR)  # Table of Contents resolves
+duel.settle()
+assert RABBIT in duel.codes(0, "monsters")      # and Rabbit is back
+```
+
+The Toon Chimera deck (`config/toon_chimera_*.json`) is covered this way, card by
+card, in `tests/integration/test_toon_cards.py`, `test_chimera_cards.py` and
+`test_toon_chimera_extra_deck.py`; `test_toon_chimera_combo.py` plays a published
+combo line and then follows the same line through the enumerator's own branches.
+Use them as the pattern for a new deck.
 
 A deck file can also be written by hand, in either of two shapes:
 

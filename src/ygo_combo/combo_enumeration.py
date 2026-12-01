@@ -89,9 +89,10 @@ from .enumeration import (
     parse_idle, parse_select_card, parse_select_chain, parse_select_place,
     parse_select_unselect_card, parse_select_option, parse_select_tribute,
     parse_select_sum,
-    build_decline_chain_response,
 )
-from .enumeration.handlers import MessageHandlerMixin
+from .enumeration.handlers import (
+    MessageHandlerMixin, automatic_chain_response, is_trigger_choice,
+)
 
 
 # =============================================================================
@@ -142,9 +143,15 @@ INFORMATIONAL_MESSAGES = {
     MSG_ATTACK, MSG_BATTLE, MSG_ATTACK_DISABLED, MSG_DAMAGE_STEP_START, MSG_DAMAGE_STEP_END,
     MSG_MISSED_EFFECT, MSG_BE_CHAIN_TARGET, MSG_CREATE_RELATION, MSG_RELEASE_RELATION,
     MSG_TOSS_COIN, MSG_TOSS_DICE, MSG_ROCK_PAPER_SCISSORS, MSG_HAND_RES,
-    MSG_ANNOUNCE_RACE, MSG_ANNOUNCE_ATTRIB, MSG_ANNOUNCE_CARD, MSG_ANNOUNCE_NUMBER,
     MSG_CARD_HINT, MSG_TAG_SWAP, MSG_RELOAD_FIELD, MSG_AI_NAME, MSG_SHOW_HINT, MSG_PLAYER_HINT,
     MSG_MATCH_KILL, MSG_CUSTOM_MSG, MSG_REMOVE_CARDS,
+}
+
+
+# Prompts that ask the player to declare something (a card name, Type, Attribute
+# or number). They need a response, and lines that reach one are dropped.
+DECLARATION_MESSAGES = {
+    MSG_ANNOUNCE_RACE, MSG_ANNOUNCE_ATTRIB, MSG_ANNOUNCE_CARD, MSG_ANNOUNCE_NUMBER,
 }
 
 
@@ -187,6 +194,7 @@ class EnumerationEngine(MessageHandlerMixin):
 
         self.duplicate_boards_skipped = 0  # Counter for stats
         self.intermediate_states_pruned = 0  # Counter for intermediate pruning
+        self.declarations_skipped = 0  # Lines dropped at a declaration prompt
 
         # Failed choice tracking for SELECT_SUM_CANCEL backtracking
         # Maps (context_hash) -> set of failed card codes
@@ -370,9 +378,9 @@ class EnumerationEngine(MessageHandlerMixin):
             messages = self._get_messages(duel)
 
             for msg_type, msg_data in messages:
-                if msg_type == MSG_SELECT_CHAIN:
-                    # Auto-decline chains during replay
-                    _, response = build_decline_chain_response()
+                if msg_type == MSG_SELECT_CHAIN and not is_trigger_choice(msg_data):
+                    # Not a decision: answered the same way as during exploration
+                    response = automatic_chain_response(msg_data)
                     self.lib.OCG_DuelSetResponse(duel, response, len(response))
                     break
                 elif msg_type == action.message_type:
@@ -410,11 +418,21 @@ class EnumerationEngine(MessageHandlerMixin):
                     return  # Branching handled
 
                 elif msg_type == MSG_SELECT_CHAIN:
-                    # Auto-decline chain (opponent has no responses)
-                    _, response = build_decline_chain_response()
+                    if is_trigger_choice(msg_data):
+                        self._handle_chain(duel, action_history, msg_data)
+                        return  # Branching handled
+                    # A chance to respond with a Quick Effect: a combo line declines
+                    response = automatic_chain_response(msg_data)
                     self.lib.OCG_DuelSetResponse(duel, response, len(response))
                     decision_found = True
                     # Continue processing - don't return, need to process more
+
+                elif msg_type in DECLARATION_MESSAGES:
+                    # Declaring a card name, Type, Attribute or number is not enumerated
+                    self.declarations_skipped += 1
+                    self.log(f"Declaration prompt ({msg_type}) not enumerated; line dropped",
+                             len(action_history))
+                    return
 
                 elif msg_type == MSG_SELECT_PLACE:
                     self._handle_select_place(duel, action_history, msg_data)

@@ -10,7 +10,10 @@ import pytest
 from typing import List, Dict, Any, Optional
 from unittest.mock import patch
 
-from ygo_combo.enumeration.handlers import MessageHandlerMixin
+from ygo_combo.engine.bindings import CHAIN_PROMPT_TRIGGERS
+from ygo_combo.enumeration.handlers import (
+    MessageHandlerMixin, automatic_chain_response, is_trigger_choice, monster_zone_choices,
+)
 from ygo_combo.types import Action
 
 
@@ -360,55 +363,98 @@ class TestHandleLegacyMessage12:
 # Tests for _handle_select_place
 # =============================================================================
 
+def no_linked_zones(lib, duel, player):
+    """Stand-in for linked_main_zones: no Link Monster points anywhere."""
+    return set()
+
+
+ALL_MONSTER_ZONES_TAKEN = 0x7F
+ALL_SPELL_ZONES_TAKEN = 0x1F00
+EXTRA_MONSTER_ZONES_TAKEN = 0x60
+MAIN_MONSTER_ZONES_TAKEN = 0x1F
+
+
+@patch('ygo_combo.enumeration.handlers.linked_main_zones', no_linked_zones)
 class TestHandleSelectPlace:
-    """Tests for _handle_select_place - zone selection from flag bitfield."""
+    """Tests for _handle_select_place - zone selection from flag bitfield.
+
+    A set bit means the zone cannot be chosen: bits 0-6 are Monster Zones (5 and 6
+    the Extra Monster Zones), bits 8-12 Spell & Trap Zones.
+    """
+
+    def zones(self, harness):
+        return [struct.unpack("<BBB", history[0].response_bytes)[1:]
+                for history in harness.recorded_recurses]
 
     def test_selects_first_available_szone(self):
-        """Handler should select first available S/T zone."""
+        """A Spell/Trap placement goes to the first free Spell & Trap Zone."""
         harness = HandlerHarness()
-        # flag bits 8-12 are S/T zones 0-4
-        # If bit is SET, zone is OCCUPIED. We want first UNSET bit.
-        # All zones available: flag=0
-        msg_data = {"player": 0, "flag": 0}
+        msg_data = {"player": 0, "flag": ALL_MONSTER_ZONES_TAKEN}
 
         harness._handle_select_place(None, [], msg_data)
 
         assert len(harness.recorded_recurses) == 1
         action = harness.recorded_recurses[0][0]
         assert action.action_type == "SELECT_PLACE"
-
-        # Parse the response bytes
         player, location, sequence = struct.unpack("<BBB", action.response_bytes)
         assert player == 0
         assert location == 0x08  # S/T zone
         assert sequence == 0  # First available
 
     def test_selects_monster_zone_when_szone_full(self):
-        """Handler should fall back to monster zone if S/T zones are full."""
+        """A monster placement goes to the first free Main Monster Zone."""
         harness = HandlerHarness()
-        # Set bits 8-12 to mark all S/T zones as occupied
-        szone_full_flag = 0x1F00  # Bits 8-12 set
-        msg_data = {"player": 0, "flag": szone_full_flag}
+        msg_data = {"player": 0, "flag": ALL_SPELL_ZONES_TAKEN}
 
         harness._handle_select_place(None, [], msg_data)
 
-        action = harness.recorded_recurses[0][0]
-        player, location, sequence = struct.unpack("<BBB", action.response_bytes)
-        assert location == 0x04  # Monster zone
-        assert sequence == 0  # First available
+        assert self.zones(harness) == [(0x04, 0)]
 
     def test_skips_occupied_szone(self):
         """Handler should skip occupied S/T zones."""
         harness = HandlerHarness()
         # Zone 0 occupied (bit 8 set), zones 1-4 available
-        msg_data = {"player": 0, "flag": 0x100}
+        msg_data = {"player": 0, "flag": ALL_MONSTER_ZONES_TAKEN | 0x100}
 
         harness._handle_select_place(None, [], msg_data)
 
-        action = harness.recorded_recurses[0][0]
-        player, location, sequence = struct.unpack("<BBB", action.response_bytes)
-        assert location == 0x08  # S/T zone
-        assert sequence == 1  # Second zone (index 1)
+        assert self.zones(harness) == [(0x08, 1)]
+
+    def test_skips_occupied_monster_zone(self):
+        harness = HandlerHarness()
+        msg_data = {"player": 0, "flag": ALL_SPELL_ZONES_TAKEN | 0x3}
+
+        harness._handle_select_place(None, [], msg_data)
+
+        assert self.zones(harness) == [(0x04, 2)]
+
+    def test_uses_extra_monster_zone_when_no_main_zone_is_allowed(self):
+        """A Link Summon with nothing pointing anywhere may only use zones 5 and 6."""
+        harness = HandlerHarness()
+        msg_data = {"player": 0, "flag": ALL_SPELL_ZONES_TAKEN | MAIN_MONSTER_ZONES_TAKEN}
+
+        harness._handle_select_place(None, [], msg_data)
+
+        assert self.zones(harness) == [(0x04, 5)]
+
+    def test_prefers_main_zone_over_extra_monster_zone(self):
+        """A Fusion Monster may use either; it does not take the Extra Monster Zone."""
+        harness = HandlerHarness()
+        msg_data = {"player": 0, "flag": ALL_SPELL_ZONES_TAKEN}
+
+        harness._handle_select_place(None, [], msg_data)
+
+        assert self.zones(harness) == [(0x04, 0)]
+
+    def test_branches_on_linked_and_unlinked_zone(self):
+        """With a Link Monster pointing to zone 2, try zone 2 and one unlinked zone."""
+        harness = HandlerHarness()
+        msg_data = {"player": 0, "flag": ALL_SPELL_ZONES_TAKEN | EXTRA_MONSTER_ZONES_TAKEN}
+
+        with patch('ygo_combo.enumeration.handlers.linked_main_zones', lambda lib, duel, player: {2}):
+            harness._handle_select_place(None, [], msg_data)
+
+        assert self.zones(harness) == [(0x04, 2), (0x04, 0)]
 
     def test_respects_player_field(self):
         """Handler should use the player value from msg_data."""
@@ -421,6 +467,14 @@ class TestHandleSelectPlace:
         player, _, _ = struct.unpack("<BBB", action.response_bytes)
         assert player == 1
 
+    def test_no_branch_when_nothing_is_selectable(self):
+        harness = HandlerHarness()
+        msg_data = {"player": 0, "flag": 0xFFFFFFFF}
+
+        harness._handle_select_place(None, [], msg_data)
+
+        assert harness.recorded_recurses == []
+
     def test_logs_flag_value(self):
         """Handler should log the flag value."""
         harness = HandlerHarness()
@@ -429,6 +483,118 @@ class TestHandleSelectPlace:
         harness._handle_select_place(None, [], msg_data)
 
         assert any("0x00001234" in msg for msg in harness.log_messages)
+
+
+# =============================================================================
+# Tests for trigger-effect prompts (MSG_SELECT_CHAIN)
+# =============================================================================
+
+def chain_prompt(player=0, spe_count=CHAIN_PROMPT_TRIGGERS, forced=0, codes=(111, 222)):
+    return {"player": player, "spe_count": spe_count, "forced": forced, "count": len(codes),
+            "chains": [{"code": code, "desc": code * 16} for code in codes]}
+
+
+class TestIsTriggerChoice:
+    """Which chain prompts the enumerator treats as decisions."""
+
+    def test_simultaneous_triggers_of_the_turn_player_are_a_decision(self):
+        assert is_trigger_choice(chain_prompt())
+
+    def test_a_response_window_is_not(self):
+        assert not is_trigger_choice(chain_prompt(spe_count=0))
+        assert not is_trigger_choice(chain_prompt(spe_count=2))
+
+    def test_the_opponents_prompt_is_not(self):
+        assert not is_trigger_choice(chain_prompt(player=1))
+
+    def test_an_empty_prompt_is_not(self):
+        assert not is_trigger_choice(chain_prompt(codes=()))
+
+
+class TestAutomaticChainResponse:
+    def test_declines_when_nothing_is_forced(self):
+        assert automatic_chain_response(chain_prompt(spe_count=0)) == struct.pack("<i", -1)
+
+    def test_takes_the_first_effect_when_one_is_forced(self):
+        assert automatic_chain_response(chain_prompt(spe_count=0, forced=1)) == struct.pack("<i", 0)
+
+
+@patch('ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
+class TestHandleChain:
+    """Tests for _handle_chain - which simultaneous triggers to activate."""
+
+    def test_branches_on_each_trigger_and_on_declining(self):
+        harness = HandlerHarness()
+
+        harness._handle_chain(None, [], chain_prompt(codes=(111, 222)))
+
+        actions = [history[0] for history in harness.recorded_recurses]
+        assert [a.action_type for a in actions] == ["CHAIN", "CHAIN", "CHAIN_DECLINE"]
+        assert [a.response_bytes for a in actions] == [
+            struct.pack("<i", 0), struct.pack("<i", 1), struct.pack("<i", -1)]
+        assert actions[0].card_code == 111 and actions[1].card_code == 222
+
+    def test_forced_triggers_cannot_be_declined(self):
+        harness = HandlerHarness()
+
+        harness._handle_chain(None, [], chain_prompt(forced=1))
+
+        assert [h[0].action_type for h in harness.recorded_recurses] == ["CHAIN", "CHAIN"]
+
+    def test_two_copies_of_the_same_trigger_are_one_branch(self):
+        harness = HandlerHarness()
+
+        harness._handle_chain(None, [], chain_prompt(codes=(111, 111)))
+
+        assert [h[0].action_type for h in harness.recorded_recurses] == ["CHAIN", "CHAIN_DECLINE"]
+
+
+class TestMonsterZoneChoices:
+    def test_no_link_monster_gives_the_first_main_zone(self):
+        assert monster_zone_choices([0, 1, 2, 3, 4, 5, 6], set()) == [0]
+
+    def test_linked_zone_first_then_one_unlinked(self):
+        assert monster_zone_choices([0, 1, 2, 3, 4], {2, 4}) == [2, 0]
+
+    def test_only_linked_zones_free(self):
+        assert monster_zone_choices([0, 2], {0, 2}) == [0]
+
+    def test_extra_monster_zone_only_as_a_last_resort(self):
+        assert monster_zone_choices([5, 6], set()) == [5]
+
+
+# =============================================================================
+# Tests for setting Traps from the hand (MSG_IDLE)
+# =============================================================================
+
+@patch('ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
+class TestHandleIdleSet:
+    """Traps (and Quick-Play Spells) in hand can be Set; other Spells are not Set."""
+
+    TRAP, SPELL = 500, 600
+
+    def idle(self, sset):
+        return {"activatable": [], "spsummon": [], "summonable": [], "mset": [], "to_ep": 1,
+                "sset": [{"code": code, "con": 0, "loc": 2, "seq": i} for i, code in enumerate(sset)]}
+
+    def run(self, sset):
+        harness = HandlerHarness()
+        with patch('ygo_combo.enumeration.handlers.is_set_for_later', lambda code: code == self.TRAP):
+            harness._handle_idle(None, [], self.idle(sset))
+        return [history[0] for history in harness.recorded_recurses]
+
+    def test_a_trap_is_offered_as_a_set(self):
+        actions = self.run([self.SPELL, self.TRAP])
+
+        assert [a.action_type for a in actions] == ["SSET"]
+        assert actions[0].card_code == self.TRAP
+        assert actions[0].response_bytes == struct.pack("<I", (1 << 16) | 4)
+
+    def test_two_copies_are_one_branch(self):
+        assert len(self.run([self.TRAP, self.TRAP])) == 1
+
+    def test_spells_are_not_set(self):
+        assert self.run([self.SPELL]) == []
 
 
 # =============================================================================

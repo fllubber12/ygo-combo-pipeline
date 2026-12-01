@@ -8,13 +8,14 @@ computing board signatures for deduplication, and parsing query responses.
 import io
 import logging
 import struct
-from typing import Dict, List, Optional, Any, Union
+from typing import Dict, List, Optional, Any, Set, Union
 
 from .bindings import (
     ffi,
     LOCATION_HAND, LOCATION_MZONE, LOCATION_SZONE,
     LOCATION_GRAVE, LOCATION_REMOVED, LOCATION_EXTRA,
-    QUERY_CODE, QUERY_POSITION, QUERY_ATTACK, QUERY_DEFENSE, QUERY_END,
+    POS_FACEUP, POS_FACEUP_ATTACK,
+    QUERY_CODE, QUERY_POSITION, QUERY_ATTACK, QUERY_DEFENSE, QUERY_LINK, QUERY_END,
 )
 from .interface import get_card_name
 from .state import BoardSignature, IntermediateState
@@ -87,6 +88,9 @@ def parse_query_response(data: bytes) -> List[Optional[Dict[str, Any]]]:
                 card_info["attack"] = read_i32(buf)
             elif flag == QUERY_DEFENSE:
                 card_info["defense"] = read_i32(buf)
+            elif flag == QUERY_LINK:
+                card_info["link"] = read_u32(buf)
+                card_info["link_marker"] = read_u32(buf)
             else:
                 # Skip unknown field
                 remaining = block_size - 4
@@ -223,8 +227,81 @@ def capture_board_state(lib, duel) -> BoardState:
     return BoardState.from_dict(state)
 
 
+# Link Markers (constant.lua)
+LINK_MARKER_BOTTOM_LEFT = 0x1
+LINK_MARKER_BOTTOM = 0x2
+LINK_MARKER_BOTTOM_RIGHT = 0x4
+LINK_MARKER_LEFT = 0x8
+LINK_MARKER_RIGHT = 0x20
+
+# Main Monster Zone below each Extra Monster Zone, from its controller's side
+EXTRA_MONSTER_ZONE_COLUMN = {5: 1, 6: 3}
+
+
+def zones_pointed_to(sequence: int, link_marker: int) -> Set[int]:
+    """Main Monster Zones of its controller that a Link Monster points to.
+
+    Mirrors card::get_linked_zone in ygopro-core for the controller's own Main
+    Monster Zones (the only ones a combo line places monsters in).
+
+    Args:
+        sequence: Monster Zone of the Link Monster (0-4 main, 5-6 extra).
+        link_marker: Its Link Markers.
+
+    Returns:
+        Main Monster Zone sequences (0-4).
+    """
+    zones: Set[int] = set()
+    if sequence < 5:
+        if link_marker & LINK_MARKER_LEFT:
+            zones.add(sequence - 1)
+        if link_marker & LINK_MARKER_RIGHT:
+            zones.add(sequence + 1)
+    elif sequence in EXTRA_MONSTER_ZONE_COLUMN:
+        column = EXTRA_MONSTER_ZONE_COLUMN[sequence]
+        if link_marker & LINK_MARKER_BOTTOM_LEFT:
+            zones.add(column - 1)
+        if link_marker & LINK_MARKER_BOTTOM:
+            zones.add(column)
+        if link_marker & LINK_MARKER_BOTTOM_RIGHT:
+            zones.add(column + 1)
+    return {zone for zone in zones if 0 <= zone <= 4}
+
+
+def linked_main_zones(lib, duel, player: int) -> Set[int]:
+    """Main Monster Zones of a player that their own Link Monsters point to.
+
+    Args:
+        lib: CFFI library handle.
+        duel: Duel handle.
+        player: 0 or 1.
+
+    Returns:
+        Main Monster Zone sequences (0-4).
+    """
+    query_info = ffi.new("OCG_QueryInfo*")
+    query_info.flags = QUERY_CODE | QUERY_POSITION | QUERY_LINK
+    query_info.con = player
+    query_info.loc = LOCATION_MZONE
+    query_info.seq = 0
+    query_info.overlay_seq = 0
+    length = ffi.new("uint32_t*")
+    buf = lib.OCG_DuelQueryLocation(duel, length, query_info)
+    if length[0] == 0:
+        return set()
+
+    zones: Set[int] = set()
+    slots = parse_query_response(bytes(ffi.buffer(buf, length[0])))
+    for sequence, card in enumerate(slots):
+        if card and card.get("link_marker") and card.get("position", POS_FACEUP_ATTACK) & POS_FACEUP:
+            zones |= zones_pointed_to(sequence, card["link_marker"])
+    return zones
+
+
 __all__ = [
     'parse_query_response',
+    'zones_pointed_to',
+    'linked_main_zones',
     'compute_board_signature',
     'compute_idle_state_hash',
     'capture_board_state',

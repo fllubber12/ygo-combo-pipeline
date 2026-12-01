@@ -25,26 +25,94 @@ The mixin expects the following attributes/methods from the host class:
 """
 
 import struct
+from functools import lru_cache
 from itertools import combinations
-from typing import List, TYPE_CHECKING
+from typing import Any, Dict, List, TYPE_CHECKING
 
 # Import shared types
 from ..types import Action
-from ..engine.interface import get_card_name
+from ..engine.interface import get_card_db, get_card_name
 from ..engine.state import IntermediateState
-from ..engine.board_capture import capture_board_state
+from ..engine.board_capture import capture_board_state, linked_main_zones
 from ..engine.bindings import (
-    MSG_IDLE, MSG_SELECT_CARD, MSG_SELECT_PLACE, MSG_SELECT_POSITION,
+    MSG_IDLE, MSG_SELECT_CARD, MSG_SELECT_CHAIN, MSG_SELECT_PLACE, MSG_SELECT_POSITION,
     MSG_SELECT_OPTION, MSG_SELECT_UNSELECT_CARD, MSG_SELECT_SUM,
     MSG_SELECT_TRIBUTE,
+    LOCATION_MZONE, LOCATION_SZONE, TYPE_SPELL, TYPE_TRAP, TYPE_QUICKPLAY,
+    CHAIN_PROMPT_TRIGGERS,
 )
 from ..search.transposition import TranspositionEntry
 from .responses import (
     build_activate_response, build_pass_response, build_select_card_response,
-    build_select_tribute_response,
+    build_select_tribute_response, build_sset_response,
+    build_chain_response, build_decline_chain_response,
 )
 from .sum_utils import find_valid_sum_combinations
 from .parsers import find_valid_tribute_combinations
+
+
+@lru_cache(maxsize=None)
+def is_set_for_later(code: int) -> bool:
+    """Whether Setting this card from the hand can matter for the end board.
+
+    True for Trap Cards and Quick-Play Spells, which are Set to be used on the
+    opponent's turn. Other Spells gain nothing from being Set. Read from cards.cdb.
+    """
+    db = get_card_db()
+    if db is None:
+        return False
+    row = db.execute("SELECT type FROM datas WHERE id = ?", (code,)).fetchone()
+    card_type = (row["type"] or 0) if row else 0
+    return bool(card_type & TYPE_TRAP or (card_type & TYPE_SPELL and card_type & TYPE_QUICKPLAY))
+
+
+def is_trigger_choice(chain_data: Dict[str, Any]) -> bool:
+    """Whether a chain prompt is a decision of the turn player in a combo line.
+
+    The engine sends MSG_SELECT_CHAIN in two situations. When several trigger
+    effects are waiting at once it asks which to activate, one at a time; those
+    prompts are decisions and are enumerated. Otherwise it is offering a chance
+    to respond with a Quick Effect, which a combo line declines.
+
+    Args:
+        chain_data: A parsed MSG_SELECT_CHAIN.
+
+    Returns:
+        True for a trigger-effect prompt addressed to player 0 with something to pick.
+    """
+    return (chain_data.get("player") == 0
+            and chain_data.get("spe_count") == CHAIN_PROMPT_TRIGGERS
+            and bool(chain_data.get("chains")))
+
+
+def automatic_chain_response(chain_data: Dict[str, Any]) -> bytes:
+    """The response to a chain prompt that is not a decision: decline, or take the
+    first effect when the engine says one must be chosen."""
+    if chain_data.get("forced") and chain_data.get("chains"):
+        return build_chain_response(0)[1]
+    return build_decline_chain_response()[1]
+
+
+def monster_zone_choices(free_zones: List[int], linked: set) -> List[int]:
+    """Monster Zones worth trying when the engine asks where to put a monster.
+
+    Zones differ only in whether one of the player's Link Monsters points to
+    them, so one linked and one unlinked Main Monster Zone are enough. An Extra
+    Monster Zone is used only when no Main Monster Zone is allowed (a Link
+    Summon with no Link Monster pointing anywhere).
+
+    Args:
+        free_zones: Selectable Monster Zone sequences (0-4 main, 5-6 extra).
+        linked: Main Monster Zones the player's Link Monsters point to.
+
+    Returns:
+        Zone sequences to branch on, linked first.
+    """
+    main = [zone for zone in free_zones if zone < 5]
+    if not main:
+        return free_zones[:1]
+    return ([zone for zone in main if zone in linked][:1]
+            + [zone for zone in main if zone not in linked][:1])
 
 
 class MessageHandlerMixin:
@@ -57,6 +125,7 @@ class MessageHandlerMixin:
     Message Types Handled:
         - MSG_IDLE: Main phase actions (activate, summon, pass)
         - MSG_SELECT_CARD: Card selection prompts
+        - MSG_SELECT_CHAIN: Which simultaneous trigger effects to activate
         - MSG_SELECT_PLACE: Zone selection
         - MSG_SELECT_POSITION: ATK/DEF position selection
         - MSG_SELECT_EFFECTYN/MSG_SELECT_YESNO: Yes/No prompts
@@ -162,6 +231,29 @@ class MessageHandlerMixin:
             )
 
             self.log(f"Branch: Summon {name} (idx {i})", depth)
+            self._recurse(action_history + [action])
+
+        # Set a Trap or Quick-Play Spell from the hand (it is part of the end board)
+        seen_set_codes = set()
+        for i, card in enumerate(idle_data.get("sset", [])):
+            code = card["code"]
+            if code in seen_set_codes or not is_set_for_later(code):
+                continue
+            seen_set_codes.add(code)
+            name = get_card_name(code)
+            value, response = build_sset_response(i)
+
+            action = Action(
+                action_type="SSET",
+                message_type=MSG_IDLE,
+                response_value=value,
+                response_bytes=response,
+                description=f"Set {name}",
+                card_code=code,
+                card_name=name,
+            )
+
+            self.log(f"Branch: Set {name} (idx {i})", depth)
             self._recurse(action_history + [action])
 
         # PASS option (terminal)
@@ -286,8 +378,56 @@ class MessageHandlerMixin:
                     self.log(f"Branch: Select {names}", depth)
                     self._recurse(action_history + [action])
 
+    def _handle_chain(self, duel, action_history: List[Action], chain_data: dict):
+        """Handle a trigger-effect prompt: branch on each effect, and on activating none.
+
+        The engine asks again for the remaining effects after each pick, so every
+        subset and order of simultaneous optional triggers is reached.
+        """
+        depth = len(action_history)
+        chains = chain_data["chains"]
+        self.log(f"TRIGGERS: {len(chains)} waiting, forced={chain_data['forced']}", depth)
+
+        seen = set()
+        for i, entry in enumerate(chains):
+            key = (entry["code"], entry["desc"])
+            if key in seen:
+                continue
+            seen.add(key)
+            name = get_card_name(entry["code"])
+            value, response = build_chain_response(i)
+            action = Action(
+                action_type="CHAIN",
+                message_type=MSG_SELECT_CHAIN,
+                response_value=value,
+                response_bytes=response,
+                description=f"Trigger {name}",
+                card_code=entry["code"],
+                card_name=name,
+            )
+            self.log(f"Branch: Trigger {name} (idx {i})", depth)
+            self._recurse(action_history + [action])
+
+        if not chain_data["forced"]:
+            value, response = build_decline_chain_response()
+            action = Action(
+                action_type="CHAIN_DECLINE",
+                message_type=MSG_SELECT_CHAIN,
+                response_value=value,
+                response_bytes=response,
+                description="Activate no more triggers",
+            )
+            self.log("Branch: no more triggers", depth)
+            self._recurse(action_history + [action])
+
     def _handle_select_place(self, duel, action_history, msg_data):
-        """Handle MSG_SELECT_PLACE - select zone for card."""
+        """Handle MSG_SELECT_PLACE - choose a zone for a card.
+
+        A set bit in the flag means the zone cannot be chosen. Bits 0-6 are the
+        asked player's Monster Zones (5 and 6 are the Extra Monster Zones), bits
+        8-12 their Spell & Trap Zones; the same layout shifted by 16 is the
+        other player's field.
+        """
         depth = len(action_history)
 
         player = msg_data.get("player", 0)
@@ -295,29 +435,33 @@ class MessageHandlerMixin:
 
         self.log(f"SELECT_PLACE: flag=0x{flag:08x}", depth)
 
-        # Find first available zone
-        location = 0x08  # S/T zone first
-        sequence = 0
-        for i in range(5):
-            if not (flag & (1 << (8 + i))):
-                sequence = i
+        choices = []  # (owner, location, sequence)
+        for owner, shift in ((player, 0), (1 - player, 16)):
+            free_monster = [seq for seq in range(7) if not flag & (1 << (shift + seq))]
+            free_spell = [seq for seq in range(5) if not flag & (1 << (shift + 8 + seq))]
+            if free_monster:
+                linked = linked_main_zones(self.lib, duel, owner) if owner == 0 else set()
+                choices = [(owner, LOCATION_MZONE, seq)
+                           for seq in monster_zone_choices(free_monster, linked)]
+            elif free_spell:
+                choices = [(owner, LOCATION_SZONE, free_spell[0])]
+            if choices:
                 break
-        else:
-            location = 0x04
-            for i in range(5):
-                if not (flag & (1 << i)):
-                    sequence = i
-                    break
 
-        response = struct.pack("<BBB", player, location, sequence)
-        action = Action(
-            action_type="SELECT_PLACE",
-            message_type=MSG_SELECT_PLACE,
-            response_value=f"zone_{location:02x}_{sequence}",
-            response_bytes=response,
-            description=f"Select zone ({location:02x}, {sequence})",
-        )
-        self._recurse(action_history + [action])
+        if not choices:
+            self.log("SELECT_PLACE: no selectable zone", depth)
+            return
+
+        for owner, location, sequence in choices:
+            response = struct.pack("<BBB", owner, location, sequence)
+            action = Action(
+                action_type="SELECT_PLACE",
+                message_type=MSG_SELECT_PLACE,
+                response_value=f"zone_{location:02x}_{sequence}",
+                response_bytes=response,
+                description=f"Select zone ({location:02x}, {sequence})",
+            )
+            self._recurse(action_history + [action])
 
     def _handle_select_position(self, duel, action_history, msg_data):
         """Handle MSG_SELECT_POSITION - always select ATK.
