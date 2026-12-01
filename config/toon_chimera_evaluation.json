@@ -1,0 +1,63 @@
+{
+  "_instructions": "List the passcodes that make an end board good for this deck. boss_monsters score in a Monster Zone; interaction_pieces score in a Monster Zone or a Spell/Trap Zone (set or face-up); gy_targets score while in the Graveyard. extra_deck_cards is a reference list to copy passcodes from and is not used for scoring.",
+  "tier_thresholds": {
+    "S": 100,
+    "A": 70,
+    "B": 40,
+    "C": 20
+  },
+  "score_weights": {
+    "boss_monster": 50,
+    "interaction_piece": 30,
+    "equipped_link": 20,
+    "monster_on_field": 5,
+    "gy_target": 10
+  },
+  "boss_monsters": [
+    69601012,
+    1769875,
+    11321089,
+    30138615,
+    4731783,
+    71808988,
+    22850702,
+    60465049,
+    93039339
+  ],
+  "interaction_pieces": [
+    29301450,
+    65741786,
+    4993187,
+    4731783,
+    8915275,
+    72921536,
+    28954097,
+    53094821,
+    34298391
+  ],
+  "gy_targets": [
+    69601012,
+    1769875,
+    28954097,
+    92565383,
+    63136489,
+    91500017
+  ],
+  "extra_deck_cards": {
+    "30138615": "Nightmare-Eyes Restrict",
+    "11321089": "Guardian Chimera",
+    "69601012": "Berfomet the Mythical King of Phantom Beasts",
+    "1769875": "Chimera the King of Phantom Beasts",
+    "12450071": "Proxy F Magician",
+    "29301450": "S:P Little Knight",
+    "8264361": "Dharc the Dark Charmer, Gloomy",
+    "4731783": "A Bao A Qu, the Lightless Shadow",
+    "4993187": "W:P Fancy Ball",
+    "65741786": "I:P Masquerena",
+    "53904087": "Rahamu, Envoy of the Sacred Tome",
+    "93039339": "Super Starslayer TY-PHON - Sky Crisis",
+    "22850702": "Chaos Angel",
+    "71808988": "Blue-Eyes Toon Ultimate Dragon",
+    "60465049": "Psychic End Punisher"
+  }
+}

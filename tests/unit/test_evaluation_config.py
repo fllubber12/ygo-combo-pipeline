@@ -15,9 +15,9 @@ from ygo_combo.engine.state import BoardSignature, evaluate_board_quality
 BOSS, INTERACTION, GY_PIECE, OTHER = 111, 222, 333, 444
 
 
-def signature(monsters=(), graveyard=()):
+def signature(monsters=(), graveyard=(), spells=()):
     return BoardSignature(
-        monsters=frozenset(monsters), spells=frozenset(), graveyard=frozenset(graveyard),
+        monsters=frozenset(monsters), spells=frozenset(spells), graveyard=frozenset(graveyard),
         hand=frozenset(), banished=frozenset(), extra_deck=frozenset(), equips=frozenset(),
     )
 
@@ -89,6 +89,22 @@ class TestScoringWithDeckConfig:
 
         assert result["score"] == 50 + 30 + 3 * 5
         assert result["has_boss"] and result["has_interaction"]
+
+    def test_interaction_piece_in_spell_trap_zone_scores(self, tmp_path):
+        state.use_evaluation_config(write_config(tmp_path / "e.json"))
+
+        result = evaluate_board_quality(signature(monsters=[OTHER], spells=[INTERACTION]))
+
+        assert result["score"] == 30 + 1 * 5
+        assert result["has_interaction"]
+
+    def test_boss_in_spell_trap_zone_does_not_score(self, tmp_path):
+        state.use_evaluation_config(write_config(tmp_path / "e.json"))
+
+        result = evaluate_board_quality(signature(spells=[BOSS]))
+
+        assert result["score"] == 0
+        assert not result["has_boss"]
 
     def test_empty_lists_score_only_monster_count(self, tmp_path):
         path = write_config(tmp_path / "e.json", boss_monsters=[], interaction_pieces=[])

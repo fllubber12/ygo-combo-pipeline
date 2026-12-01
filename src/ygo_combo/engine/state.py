@@ -487,8 +487,9 @@ def evaluate_board_quality(sig: BoardSignature) -> dict:
         score += boss_weight * len(bosses_on_field)
         details.append(f"Boss monsters: {len(bosses_on_field)}")
 
-    # Check for interaction pieces
-    interaction = sig.monsters & interaction_pieces
+    # Check for interaction pieces: monsters, and Spells/Traps on the field
+    # (a deck's interaction can be a set Counter Trap or a face-up Continuous Trap)
+    interaction = (sig.monsters | sig.spells) & interaction_pieces
     if interaction:
         interaction_weight = weights.get("interaction_piece", 30)
         score += interaction_weight * len(interaction)

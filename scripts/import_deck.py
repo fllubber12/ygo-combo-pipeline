@@ -277,7 +277,8 @@ def write_deck_files(
         evaluation_data = {
             "_instructions": (
                 "List the passcodes that make an end board good for this deck. "
-                "boss_monsters and interaction_pieces score while on the field; "
+                "boss_monsters score in a Monster Zone; interaction_pieces score in a "
+                "Monster Zone or a Spell/Trap Zone (set or face-up); "
                 "gy_targets score while in the Graveyard. extra_deck_cards is a "
                 "reference list to copy passcodes from and is not used for scoring."
             ),

@@ -1,0 +1,156 @@
+{
+  "_instructions": "Set each role to STARTER, EXTENDER, PAYOFF, UTILITY or GARNET. Cards left as UNKNOWN are treated as unclassified.",
+  "cards": {
+    "32236916": {
+      "role": "STARTER",
+      "tags": [],
+      "priority_boost": 0,
+      "notes": "Rainbow Bridge Bifrost - Banishes 3 Level 10+ from the Extra Deck to search a Field Spell"
+    },
+    "7293697": {
+      "role": "STARTER",
+      "tags": [],
+      "priority_boost": 0,
+      "notes": "Toon World the Perfect World - Field Spell; searches Toon cards up to 3x per turn"
+    },
+    "89997728": {
+      "role": "STARTER",
+      "tags": [],
+      "priority_boost": 0,
+      "notes": "Toon Table of Contents - Searches any Toon card"
+    },
+    "73628505": {
+      "role": "STARTER",
+      "tags": [],
+      "priority_boost": 0,
+      "notes": "Terraforming - Searches a Field Spell"
+    },
+    "91500017": {
+      "role": "STARTER",
+      "tags": [],
+      "priority_boost": 0,
+      "notes": "Toon Bookmark - Searches Toon World or a card that lists it"
+    },
+    "45536531": {
+      "role": "STARTER",
+      "tags": [],
+      "priority_boost": 0,
+      "notes": "Funny Dark Rabbit - Places a Toon Field/Continuous Spell from Deck; extra Normal Summon"
+    },
+    "72921536": {
+      "role": "EXTENDER",
+      "tags": [],
+      "priority_boost": 0,
+      "notes": "Comic Cat - Tributes a monster to summon a Toon World monster from hand/Deck"
+    },
+    "8915275": {
+      "role": "EXTENDER",
+      "tags": [],
+      "priority_boost": 0,
+      "notes": "Evil Box - Special Summons itself with Toon World; fetches a Toon Trap"
+    },
+    "34314989": {
+      "role": "EXTENDER",
+      "tags": [],
+      "priority_boost": 0,
+      "notes": "Dark-Eyes Illusionist Faceless Mage - Discard to place Mind Scan or recover a Toon World monster"
+    },
+    "2295440": {
+      "role": "EXTENDER",
+      "tags": [],
+      "priority_boost": 0,
+      "notes": "One for One - Summons a Level 1 from Deck (Comic Cat)"
+    },
+    "34298391": {
+      "role": "PAYOFF",
+      "tags": [],
+      "priority_boost": 0,
+      "notes": "Mind Scan - Continuous Trap: reveals hand, negates a declared name"
+    },
+    "53094821": {
+      "role": "PAYOFF",
+      "tags": [],
+      "priority_boost": 0,
+      "notes": "Toon Terror - Counter Trap: negate with Toon World + Toon monster"
+    },
+    "23076639": {
+      "role": "STARTER",
+      "tags": [],
+      "priority_boost": 0,
+      "notes": "Gazelle the King of Mythical Claws - On summon searches Chimera Fusion or a Level 5 Fiend"
+    },
+    "28954097": {
+      "role": "STARTER",
+      "tags": [],
+      "priority_boost": 0,
+      "notes": "Mirror Swordknight - Tributes itself to summon a Chimera Fusion monster from Deck"
+    },
+    "55461744": {
+      "role": "EXTENDER",
+      "tags": [],
+      "priority_boost": 0,
+      "notes": "Big-Winged Berfomet - Level 5; searches Level 4 Beast and/or Chimera Fusion, locks to Fusions"
+    },
+    "92565383": {
+      "role": "STARTER",
+      "tags": [],
+      "priority_boost": 0,
+      "notes": "Cornfield Coatl - Discard to search a Chimera Fusion monster"
+    },
+    "44694191": {
+      "role": "EXTENDER",
+      "tags": [],
+      "priority_boost": 0,
+      "notes": "Fleeting Phantom Mask Master - Level 8; sends a Fiend/Illusion/Spellcaster from Deck to GY"
+    },
+    "63136489": {
+      "role": "EXTENDER",
+      "tags": [],
+      "priority_boost": 0,
+      "notes": "Chimera Fusion - Fusion Spell; needs materials"
+    },
+    "42141493": {
+      "role": "UTILITY",
+      "tags": [],
+      "priority_boost": 0,
+      "notes": "Mulcharmy Fuwalos - Hand trap"
+    },
+    "84192580": {
+      "role": "UTILITY",
+      "tags": [],
+      "priority_boost": 0,
+      "notes": "Mulcharmy Purulia - Hand trap"
+    },
+    "14558127": {
+      "role": "UTILITY",
+      "tags": [],
+      "priority_boost": 0,
+      "notes": "Ash Blossom & Joyous Spring - Hand trap"
+    },
+    "94145021": {
+      "role": "UTILITY",
+      "tags": [],
+      "priority_boost": 0,
+      "notes": "Droll & Lock Bird - Hand trap"
+    },
+    "59438930": {
+      "role": "UTILITY",
+      "tags": [],
+      "priority_boost": 0,
+      "notes": "Ghost Ogre & Snow Rabbit - Hand trap"
+    },
+    "97268402": {
+      "role": "UTILITY",
+      "tags": [],
+      "priority_boost": 0,
+      "notes": "Effect Veiler - Hand trap"
+    },
+    "10045474": {
+      "role": "UTILITY",
+      "tags": [],
+      "priority_boost": 0,
+      "notes": "Infinite Impermanence - Hand trap"
+    }
+  },
+  "default_role": "UNKNOWN"
+}
