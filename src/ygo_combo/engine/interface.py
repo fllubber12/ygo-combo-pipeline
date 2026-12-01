@@ -368,6 +368,37 @@ def py_card_reader_done(payload, data):
     pass
 
 
+_SCRIPT_CACHE: Dict[Tuple[str, str], Optional[bytes]] = {}
+
+
+def read_script(script_name: str) -> Optional[bytes]:
+    """The content of a Lua script, or None if there is no such script.
+
+    Looks in official/, then pre-release/ (announced cards that still use
+    temporary passcodes), then the scripts directory itself, with and without
+    ".lua". Content is kept in memory: every duel loads the same scripts, and a
+    search creates thousands of duels.
+
+    Args:
+        script_name: Name the engine asked for, such as "c45536531.lua" or "utility.lua".
+    """
+    script_path = get_scripts_path()
+    cache_key = (str(script_path), script_name)
+    if cache_key in _SCRIPT_CACHE:
+        return _SCRIPT_CACHE[cache_key]
+
+    content = None
+    for directory in (script_path / "official", script_path / "pre-release", script_path):
+        for candidate in (directory / script_name, directory / f"{script_name}.lua"):
+            if candidate.is_file():
+                content = candidate.read_bytes()
+                break
+        if content is not None:
+            break
+    _SCRIPT_CACHE[cache_key] = content
+    return content
+
+
 @ffi.callback("int(void*, OCG_Duel, const char*)")
 def py_script_reader(payload, duel, name):
     """Callback to load Lua scripts for cards.
@@ -383,42 +414,16 @@ def py_script_reader(payload, duel, name):
     if _lib is None:
         return 0
 
-    script_path = get_scripts_path()
-
-    # Search paths in order
-    search_paths = [
-        script_path / "official" / script_name,
-        script_path / "official" / f"{script_name}.lua",
-        # Announced cards that still use temporary passcodes
-        script_path / "pre-release" / script_name,
-        script_path / "pre-release" / f"{script_name}.lua",
-        script_path / script_name,
-        script_path / f"{script_name}.lua",
-    ]
-
-    # Also try utility scripts
-    if not script_name.startswith("c"):
-        search_paths.extend([
-            script_path / script_name,
-            script_path / f"{script_name}.lua",
-        ])
-
-    for script_file in search_paths:
-        if script_file.exists():
-            try:
-                script_content = script_file.read_bytes()
-                result = _lib.OCG_LoadScript(
-                    duel,
-                    script_content,
-                    len(script_content),
-                    name
-                )
-                if result != 1:
-                    logging.debug(f"[SCRIPT_READER] OCG_LoadScript returned {result} for {script_name}")
-                return 1 if result == 1 else 0
-            except Exception as e:
-                logging.warning(f"Script load error for {script_name}: {e}")
-                return 0
+    script_content = read_script(script_name)
+    if script_content is not None:
+        try:
+            result = _lib.OCG_LoadScript(duel, script_content, len(script_content), name)
+            if result != 1:
+                logging.debug(f"[SCRIPT_READER] OCG_LoadScript returned {result} for {script_name}")
+            return 1 if result == 1 else 0
+        except Exception as e:
+            logging.warning(f"Script load error for {script_name}: {e}")
+            return 0
 
     # Script not found - this is normal for many cards
     return 0
@@ -632,7 +637,6 @@ def preload_utility_scripts(lib, duel) -> bool:
     """
     # Verify scripts directory exists before attempting to load
     verify_scripts_path()
-    script_path = get_scripts_path()
 
     # Order matters - load in dependency order
     utility_scripts = [
@@ -655,10 +659,9 @@ def preload_utility_scripts(lib, duel) -> bool:
 
     loaded = 0
     for script_name in utility_scripts:
-        full_path = script_path / script_name
-        if full_path.exists():
+        script_content = read_script(script_name)
+        if script_content is not None:
             try:
-                script_content = full_path.read_bytes()
                 script_name_bytes = script_name.encode("utf-8")
                 result = lib.OCG_LoadScript(
                     duel,

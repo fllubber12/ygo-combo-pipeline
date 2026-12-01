@@ -320,6 +320,7 @@ This ensures fixes can be applied mechanically without ambiguity.
 | `src/ygo_combo/search/transposition.py` | Memoization cache with depth-preferred eviction |
 | `src/ygo_combo/search/parallel.py` | Parallel enumeration across starting hands |
 | `src/ygo_combo/search/iddfs.py` | Iterative deepening search wrapper |
+| `src/ygo_combo/search/policy_search.py` | Learning search: plays whole lines and adapts a policy towards the best (long combos, opponent hand trap) |
 | `src/ygo_combo/utils/hashing.py` | O(1) incremental Zobrist hashing |
 | `src/ygo_combo/cards/roles.py` | Card role classification for move ordering |
 | `src/ygo_combo/cards/validator.py` | Verified card data validation (anti-hallucination) |
@@ -331,6 +332,7 @@ This ensures fixes can be applied mechanically without ambiguity.
 | `config/evaluation_config.json` | Board evaluation weights |
 | `scripts/run_pipeline.py` | End-to-end pipeline (sampling → enumeration → ranking) |
 | `scripts/import_deck.py` | Import a `.ydk` decklist as deck, roles and evaluation files |
+| `scripts/find_line.py` | Best line for one hand with the learning search; optional opponent hand trap and waypoints |
 | `scripts/setup_deck.py` | Card lookup and deck validation (Crystal Beast Fiendsmith only) |
 | `scripts/validate_engine.py` | Engine validation tests |
 | `scripts/validate_verified_cards.py` | Pre-commit validation with integrity checksum |

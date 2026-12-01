@@ -23,6 +23,7 @@ import hashlib
 import io
 import logging
 import signal
+import struct
 from pathlib import Path
 from typing import List, Dict, Any, Optional, Tuple
 
@@ -409,18 +410,7 @@ class EnumerationEngine(MessageHandlerMixin):
                 if msg_type in INFORMATIONAL_MESSAGES:
                     continue
 
-                if msg_type == MSG_IDLE:
-                    self._handle_idle(duel, action_history, msg_data)
-                    return  # Branching handled
-
-                elif msg_type == MSG_SELECT_CARD:
-                    self._handle_select_card(duel, action_history, msg_data)
-                    return  # Branching handled
-
-                elif msg_type == MSG_SELECT_CHAIN:
-                    if is_trigger_choice(msg_data):
-                        self._handle_chain(duel, action_history, msg_data)
-                        return  # Branching handled
+                if msg_type == MSG_SELECT_CHAIN and not is_trigger_choice(msg_data):
                     # A chance to respond with a Quick Effect: a combo line declines
                     response = automatic_chain_response(msg_data)
                     self.lib.OCG_DuelSetResponse(duel, response, len(response))
@@ -434,43 +424,12 @@ class EnumerationEngine(MessageHandlerMixin):
                              len(action_history))
                     return
 
-                elif msg_type == MSG_SELECT_PLACE:
-                    self._handle_select_place(duel, action_history, msg_data)
-                    return
-
-                elif msg_type == MSG_SELECT_POSITION:
-                    self._handle_select_position(duel, action_history, msg_data)
-                    return
-
-                elif msg_type in (MSG_SELECT_EFFECTYN, MSG_SELECT_YESNO):
-                    self._handle_yes_no(duel, action_history, msg_data, msg_type)
-                    return
-
-                elif msg_type == MSG_SELECT_OPTION:
-                    self._handle_select_option(duel, action_history, msg_data)
-                    return
-
-                elif msg_type == MSG_SELECT_UNSELECT_CARD:
-                    self._handle_select_unselect_card(duel, action_history, msg_data)
-                    return
-
-                elif msg_type == MSG_SELECT_SUM:
-                    self._handle_select_sum(duel, action_history, msg_data)
-                    return
-
-                elif msg_type == MSG_SELECT_TRIBUTE:
-                    self._handle_select_tribute(duel, action_history, msg_data)
-                    return
-
-                elif msg_type == 12:
-                    # Legacy message type - treat as yes/no or option selection
-                    # Some ygopro-core versions use 12 for effect confirmation
-                    self._handle_legacy_message_12(duel, action_history, msg_data)
-                    return
-
                 elif msg_type == MSG_RETRY:
                     self.log(f"RETRY: Invalid response at depth {len(action_history)}", len(action_history))
                     return  # Stop this path
+
+                elif self._branch(duel, action_history, msg_type, msg_data):
+                    return  # Branching handled
 
                 else:
                     # Unknown message type - log with name if known
@@ -485,6 +444,48 @@ class EnumerationEngine(MessageHandlerMixin):
                     self.log(f"AWAITING with no messages at depth {len(action_history)}", len(action_history))
                 return
             # status == 2 means CONTINUE - keep processing
+
+    def _branch(self, duel, action_history: List[Action], msg_type: int, msg_data) -> bool:
+        """Branch on a prompt that asks the player for a decision.
+
+        Each option reaches self._recurse (or self._record_terminal, for passing)
+        with the action history extended by that option.
+
+        Args:
+            duel: Duel handle, stopped at the prompt.
+            action_history: Actions taken so far.
+            msg_type: The prompt's MSG_* type.
+            msg_data: The parsed prompt.
+
+        Returns:
+            False if the message is not a decision prompt this engine knows.
+        """
+        if msg_type == MSG_IDLE:
+            self._handle_idle(duel, action_history, msg_data)
+        elif msg_type == MSG_SELECT_CARD:
+            self._handle_select_card(duel, action_history, msg_data)
+        elif msg_type == MSG_SELECT_CHAIN:
+            self._handle_chain(duel, action_history, msg_data)
+        elif msg_type == MSG_SELECT_PLACE:
+            self._handle_select_place(duel, action_history, msg_data)
+        elif msg_type == MSG_SELECT_POSITION:
+            self._handle_select_position(duel, action_history, msg_data)
+        elif msg_type in (MSG_SELECT_EFFECTYN, MSG_SELECT_YESNO):
+            self._handle_yes_no(duel, action_history, msg_data, msg_type)
+        elif msg_type == MSG_SELECT_OPTION:
+            self._handle_select_option(duel, action_history, msg_data)
+        elif msg_type == MSG_SELECT_UNSELECT_CARD:
+            self._handle_select_unselect_card(duel, action_history, msg_data)
+        elif msg_type == MSG_SELECT_SUM:
+            self._handle_select_sum(duel, action_history, msg_data)
+        elif msg_type == MSG_SELECT_TRIBUTE:
+            self._handle_select_tribute(duel, action_history, msg_data)
+        elif msg_type == 12:
+            # Legacy message type: some ygopro-core versions use 12 for effect confirmation
+            self._handle_legacy_message_12(duel, action_history, msg_data)
+        else:
+            return False
+        return True
 
     # =========================================================================
     # MESSAGE HANDLERS - Now in enumeration/handlers.py
@@ -555,6 +556,12 @@ class EnumerationEngine(MessageHandlerMixin):
                 # Legacy message type - pass raw data for handler
                 msg_data = {"raw": msg_body}
                 messages.append((12, msg_data))
+            elif msg_type == MSG_CHAINING and len(msg_body) >= 15:
+                # Informational; parsed so a caller can tell which effect was just activated
+                messages.append((MSG_CHAINING, {
+                    "code": struct.unpack_from("<I", msg_body, 0)[0],
+                    "player": msg_body[14],
+                }))
             else:
                 # Unhandled message type
                 messages.append((msg_type, None))

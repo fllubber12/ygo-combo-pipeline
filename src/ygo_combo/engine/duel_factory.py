@@ -194,7 +194,8 @@ def remove_hand_from_deck(deck: List[int], hand: Iterable[int]) -> List[int]:
 
 def create_duel(lib, main_deck_cards: List[int], extra_deck_cards: List[int],
                 starting_hand: Optional[List[int]] = None,
-                pad_main_deck: bool = True):
+                pad_main_deck: bool = True,
+                opponent_hand: Optional[List[int]] = None):
     """Create a fresh duel with the starting state.
 
     Args:
@@ -205,6 +206,8 @@ def create_duel(lib, main_deck_cards: List[int], extra_deck_cards: List[int],
                        If None, uses default [ENGRAVER, HOLACTIE, HOLACTIE, HOLACTIE, HOLACTIE]
         pad_main_deck: If True, fill the main deck up to 40 cards with HOLACTIE.
                        Pass False when main_deck_cards is a real decklist.
+        opponent_hand: Cards the opponent holds in addition to the five filler
+                       cards they draw (for example a hand trap to respond with).
 
     Returns:
         Duel handle for use with OCG_* functions
@@ -317,6 +320,18 @@ def create_duel(lib, main_deck_cards: List[int], extra_deck_cards: List[int],
         card_info.loc = LOCATION_DECK
         card_info.seq = i
         card_info.pos = POS_FACEDOWN_DEFENSE
+        lib.OCG_DuelNewCard(duel, card_info)
+
+    # === OPPONENT HAND (optional, on top of the filler cards they draw) ===
+    for i, code in enumerate(opponent_hand or []):
+        card_info = ffi.new("OCG_NewCardInfo*")
+        card_info.team = 1
+        card_info.duelist = 0
+        card_info.code = code
+        card_info.con = 1
+        card_info.loc = LOCATION_HAND
+        card_info.seq = i
+        card_info.pos = POS_FACEUP_ATTACK
         lib.OCG_DuelNewCard(duel, card_info)
 
     return duel

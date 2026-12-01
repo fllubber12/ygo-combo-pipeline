@@ -1,0 +1,129 @@
+"""Engine tests: the learning search plays whole lines of the toon_chimera deck.
+
+Requires the ygopro-core engine, cards.cdb and YGOPRO_SCRIPTS_PATH.
+"""
+
+import random
+from pathlib import Path
+
+import pytest
+
+try:
+    from ygo_combo.engine.paths import get_library_path, verify_scripts_path
+    verify_scripts_path()
+    ENGINE_AVAILABLE = get_library_path().exists()
+except (ImportError, OSError):
+    ENGINE_AVAILABLE = False
+
+pytestmark = pytest.mark.skipif(not ENGINE_AVAILABLE, reason="ygopro-core engine not available")
+
+from ygo_combo.engine import state  # noqa: E402
+from ygo_combo.engine.duel_factory import load_deck_file, remove_hand_from_deck  # noqa: E402
+from ygo_combo.search.policy_search import LinePlayer, Policy, PolicySearch  # noqa: E402
+
+CONFIG = Path(__file__).resolve().parents[2] / "config"
+RABBIT, PERFECT_WORLD = 45536531, 7293697
+ASH_BLOSSOM, FUWALOS, DROLL, GHOST_OGRE = 14558127, 42141493, 94145021, 59438930
+HAND = [RABBIT, ASH_BLOSSOM, FUWALOS, DROLL, GHOST_OGRE]
+BLANK_HAND = [ASH_BLOSSOM, ASH_BLOSSOM, GHOST_OGRE, GHOST_OGRE, GHOST_OGRE]
+
+
+@pytest.fixture(scope="module")
+def deck():
+    from ygo_combo.engine.interface import init_card_database, load_library, set_lib
+
+    if not (CONFIG / "toon_chimera_deck.json").exists():
+        pytest.skip("toon_chimera_deck.json not found")
+    if not init_card_database():
+        pytest.skip("Could not initialize card database")
+    lib = load_library()
+    set_lib(lib)
+    main_deck, extra_deck = load_deck_file(CONFIG / "toon_chimera_deck.json")
+    state.use_evaluation_config(CONFIG / "toon_chimera_evaluation.json")
+    yield lib, main_deck, extra_deck
+    state.use_evaluation_config(None)
+
+
+def player_for(deck, hand, hand_trap=None):
+    lib, main_deck, extra_deck = deck
+    return LinePlayer(lib, remove_hand_from_deck(main_deck, hand), extra_deck, hand, hand_trap)
+
+
+class TestLinePlayer:
+    def test_a_line_ends_on_a_scored_board(self, deck):
+        line = player_for(deck, HAND).play(Policy(), random.Random(1))
+
+        assert line.valid
+        assert line.steps[-1].action.action_type == "PASS"
+        assert line.board_score >= 0
+        assert line.cards_out >= 5                        # at least the starting hand
+
+    def test_the_same_seed_plays_the_same_line(self, deck):
+        first = player_for(deck, HAND).play(Policy(), random.Random(7))
+        second = player_for(deck, HAND).play(Policy(), random.Random(7))
+
+        assert first.descriptions() == second.descriptions()
+
+    def test_forced_steps_are_repeated_exactly(self, deck):
+        player = player_for(deck, HAND)
+        first = player.play(Policy(), random.Random(3))
+
+        again = player.play(Policy(), random.Random(99), forced=first.steps)
+
+        assert again.descriptions() == first.descriptions()
+        assert again.board_score == first.board_score
+
+    def test_waypoints_pull_the_line_towards_a_known_play(self, deck):
+        waypoints = ["Normal Summon Funny Dark Rabbit", "Activate Funny Dark Rabbit",
+                     "Select Toon World the Perfect World"]
+        player = player_for(deck, HAND)
+
+        lines = [player.play(Policy(), random.Random(seed), waypoints=waypoints) for seed in range(10)]
+
+        opened_as_asked = [line for line in lines if line.plays()[:3] == [
+            "Normal Summon Funny Dark Rabbit", "Activate Funny Dark Rabbit (field eff0)",
+            "Select Toon World the Perfect World"]]
+        assert len(opened_as_asked) >= 8
+
+
+class TestPolicySearch:
+    def test_search_finds_interaction_from_one_starter(self, deck):
+        search = PolicySearch(player_for(deck, HAND), seed=0)
+
+        best = search.best_line(iterations=(15, 6))
+
+        assert best.valid and not best.is_brick
+        assert PERFECT_WORLD in [card.code for card in best.board.player0.spells]
+
+    def test_a_hand_of_hand_traps_is_a_brick(self, deck):
+        search = PolicySearch(player_for(deck, BLANK_HAND), seed=0)
+
+        best = search.best_line(iterations=(10, 3))
+
+        assert best.valid and best.is_brick
+
+    def test_what_was_learned_is_kept_for_the_next_search(self, deck):
+        search = PolicySearch(player_for(deck, HAND), seed=0)
+        search.best_line(iterations=(10, 3))
+
+        assert search.policy.weights
+
+
+class TestOpponentHandTrap:
+    def test_the_engine_offers_ash_blossom_against_a_search(self, deck):
+        search = PolicySearch(player_for(deck, HAND, hand_trap=ASH_BLOSSOM), seed=0)
+
+        best = search.best_line(iterations=(15, 6))
+
+        assert best.interrupted is None                   # never used unless asked
+        assert best.offers and best.offers[0].index == 0
+
+    def test_ash_blossom_at_its_worst_point_costs_board(self, deck):
+        search = PolicySearch(player_for(deck, HAND, hand_trap=ASH_BLOSSOM), seed=0)
+        best = search.best_line(iterations=(15, 6))
+
+        worst = search.worst_interruption(best, iterations=(8, 3))
+
+        assert worst is not None and worst.interrupted is not None
+        assert worst.board_score < best.board_score
+        assert ASH_BLOSSOM in [card.code for card in worst.board.player1.graveyard]

@@ -1,0 +1,484 @@
+"""Find a hand's best line by learning what to do, instead of trying every branch.
+
+Exhaustive enumeration cannot reach long lines: a 70-action combo sits behind far
+more branches than can be visited. This module plays whole lines, one after the
+other, on a live duel, choosing each action at random according to a policy, and
+shifts the policy towards the best line found so far (Nested Rollout Policy
+Adaptation; Rosin, IJCAI 2011). The options at each prompt are the enumerator's own
+branches, so a line found here is one the enumerator could also have reached.
+
+The policy is a table of weights, keyed by what the choice is and what it is for
+(see LinePlayer.key). It carries over between hands of the same deck, so what was
+learned on one hand speeds up the next.
+
+An opponent hand trap can be included: the opponent holds the card and uses it at
+one chosen opportunity. PolicySearch.worst_interruption plays the best line, lets
+the opponent use the card at each point where the engine offers it, and searches for
+the best continuation from there.
+"""
+
+import json
+import logging
+import math
+import random
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+from ..combo_enumeration import (
+    DECLARATION_MESSAGES, INFORMATIONAL_MESSAGES, EnumerationEngine,
+)
+from ..engine.bindings import MSG_CHAINING, MSG_RETRY, MSG_SELECT_CHAIN
+from ..engine.board_capture import capture_board_state
+from ..engine.board_types import BoardState
+from ..engine.duel_factory import create_duel
+from ..engine.interface import get_card_name
+from ..engine.state import BoardSignature, evaluate_board_quality
+from ..enumeration import build_chain_response
+from ..enumeration.handlers import automatic_chain_response, is_trigger_choice
+from ..types import Action
+
+logger = logging.getLogger(__name__)
+
+PolicyKey = Tuple[Any, ...]
+
+# Actions taken from an open game state. Everything else answers a prompt that a
+# card effect or a summon raised.
+IDLE_ACTIONS = {"ACTIVATE", "SPSUMMON", "SUMMON", "SSET", "PASS"}
+# Actions that start something; later prompts are keyed by the card that started them
+SOURCE_ACTIONS = {"ACTIVATE", "SPSUMMON", "SUMMON", "CHAIN"}
+
+# Starting weights by action type, before anything is learned. A combo line mostly
+# wants to keep doing things, so stopping and declining start out unlikely.
+PRIOR_WEIGHTS = {
+    "PASS": -4.0,
+    "CHAIN_DECLINE": -2.0,
+    "SELECT_TRIBUTE_CANCEL": -2.0,
+}
+PRIOR_NO = -1.0                 # answering "No" to a yes/no question
+MAX_OCCURRENCE = 3              # "the 4th and later time this choice comes up" share a key
+INVALID_SCORE = -1.0
+WAYPOINT_SCORE = 1000.0         # per waypoint reached; outweighs any board
+WAYPOINT_BIAS = 5.0             # extra weight for the option that is the next waypoint
+LENGTH_PENALTY = 0.01           # per action; breaks ties towards the shorter line
+
+
+@dataclass
+class Step:
+    """One decision in a line: what was chosen and what the other options were."""
+    action: Action
+    key: PolicyKey
+    legal_keys: Tuple[PolicyKey, ...]
+
+
+@dataclass
+class Interruption:
+    """A point at which the engine offered the opponent their hand trap."""
+    index: int                  # 0 for the first offer in the line, 1 for the next, ...
+    step: int                   # number of our decisions made before the offer
+    code: int                   # passcode of the card whose effect it would respond to
+
+    @property
+    def name(self) -> str:
+        return get_card_name(self.code)
+
+
+@dataclass
+class Line:
+    """A line played to its end, with the board it reached."""
+    steps: List[Step]
+    reason: str                 # PASS, or why the line could not be finished
+    board: Optional[BoardState] = None
+    evaluation: Dict[str, Any] = field(default_factory=dict)
+    offers: List[Interruption] = field(default_factory=list)
+    interrupted: Optional[Interruption] = None
+    cards_out: int = 0          # cards in hand, on the field, in the GY or banished at the end
+
+    @property
+    def valid(self) -> bool:
+        return self.reason == "PASS" and self.board is not None
+
+    @property
+    def board_score(self) -> float:
+        """The end board's score, or INVALID_SCORE for a line that did not finish."""
+        return float(self.evaluation.get("score", 0.0)) if self.valid else INVALID_SCORE
+
+    @property
+    def score(self) -> float:
+        """What the search maximises: the board score, less a little for length."""
+        if not self.valid:
+            return INVALID_SCORE
+        return self.board_score - LENGTH_PENALTY * len(self.steps)
+
+    @property
+    def is_brick(self) -> bool:
+        """No boss monster and no interaction on the end board."""
+        return not (self.evaluation.get("has_boss") or self.evaluation.get("has_interaction"))
+
+    def descriptions(self) -> List[str]:
+        return [step.action.description for step in self.steps]
+
+    def plays(self) -> List[str]:
+        """The line without zone and position prompts."""
+        skip = {"SELECT_PLACE", "SELECT_POSITION"}
+        return [s.action.description for s in self.steps if s.action.action_type not in skip]
+
+    def end_board(self) -> Dict[str, List[str]]:
+        if self.board is None:
+            return {}
+        p0 = self.board.player0
+        return {zone: sorted(card.name for card in getattr(p0, zone))
+                for zone in ("monsters", "spells", "hand", "graveyard", "banished")}
+
+
+def waypoints_reached(waypoints: Sequence[str], descriptions: Sequence[str]) -> int:
+    """How many waypoints a line passes, in order, before it misses one.
+
+    A waypoint is a piece of text; a line passes it at the first later action whose
+    description contains it. Counting stops at the first waypoint the line never
+    passes, so the count is also the index of the waypoint the line is stuck on.
+
+    Args:
+        waypoints: Texts such as "Normal Summon Funny Dark Rabbit" or "Select Comic Cat".
+        descriptions: The descriptions of the line's actions, in order.
+    """
+    reached = 0
+    for description in descriptions:
+        if reached == len(waypoints):
+            break
+        if waypoints[reached] in description:
+            reached += 1
+    return reached
+
+
+class Policy:
+    """Weights for choices; a choice never seen before has its type's prior weight."""
+
+    def __init__(self, weights: Optional[Dict[PolicyKey, float]] = None):
+        self.weights: Dict[PolicyKey, float] = dict(weights or {})
+
+    def copy(self) -> "Policy":
+        return Policy(self.weights)
+
+    def weight(self, key: PolicyKey) -> float:
+        found = self.weights.get(key)
+        if found is not None:
+            return found
+        action_type, description = key[-2], key[-1]
+        if action_type == "YES_NO" and description.endswith("No"):
+            return PRIOR_NO
+        return PRIOR_WEIGHTS.get(action_type, 0.0)
+
+    def probabilities(self, keys: Sequence[PolicyKey],
+                      bias: Optional[Sequence[float]] = None) -> List[float]:
+        weights = [self.weight(key) for key in keys]
+        if bias:
+            weights = [w + b for w, b in zip(weights, bias)]
+        top = max(weights)
+        exps = [math.exp(w - top) for w in weights]
+        total = sum(exps)
+        return [e / total for e in exps]
+
+    def adapted(self, line: Line, alpha: float, skip: int = 0) -> "Policy":
+        """A copy shifted towards the choices of this line.
+
+        Args:
+            line: The line to imitate.
+            alpha: Step size.
+            skip: Leading steps to leave alone (a forced prefix).
+        """
+        new = self.copy()
+        for step in line.steps[skip:]:
+            if len(step.legal_keys) < 2:
+                continue
+            for key, probability in zip(step.legal_keys, self.probabilities(step.legal_keys)):
+                new.weights[key] = new.weight(key) - alpha * probability
+            new.weights[step.key] = new.weight(step.key) + alpha
+        return new
+
+    def save(self, path: Path) -> None:
+        rows = [{"key": list(key), "weight": weight} for key, weight in sorted(
+            self.weights.items(), key=lambda item: repr(item[0]))]
+        Path(path).write_text(json.dumps(rows, indent=1))
+
+    @classmethod
+    def load(cls, path: Path) -> "Policy":
+        rows = json.loads(Path(path).read_text())
+        return cls({tuple(row["key"]): row["weight"] for row in rows})
+
+
+class LinePlayer(EnumerationEngine):
+    """Plays one line at a time on a live duel.
+
+    The options at each prompt come from the enumerator's handlers: they are
+    collected here instead of being explored one by one.
+
+    Args:
+        lib: CFFI library handle.
+        main_deck: Main deck passcodes left after dealing the hand, one per copy.
+        extra_deck: Extra deck passcodes.
+        hand: The five-card starting hand.
+        hand_trap: Passcode of a card the opponent holds and may use once, or None.
+    """
+
+    def __init__(self, lib, main_deck: List[int], extra_deck: List[int], hand: Sequence[int],
+                 hand_trap: Optional[int] = None):
+        super().__init__(lib, main_deck, extra_deck, verbose=False, dedupe_boards=False,
+                         dedupe_intermediate=False, pad_main_deck=False)
+        self._starting_hand = list(hand)
+        self.hand_trap = hand_trap
+        self._collected: List[Action] = []
+        self.lines_played = 0
+
+    # The handlers call these once per option
+    def _recurse(self, action_history: List[Action]) -> None:
+        self._collected.append(action_history[-1])
+
+    def _record_terminal(self, action_history: List[Action], reason: str) -> None:
+        self._collected.append(action_history[-1])
+
+    def options(self, duel, history: List[Action], msg_type: int, msg_data) -> List[Action]:
+        """The enumerator's branches at this prompt."""
+        self._collected = []
+        self._branch(duel, history, msg_type, msg_data)
+        return self._collected
+
+    @staticmethod
+    def key(action: Action, history: Sequence[Action], counts: Dict[Tuple, int]) -> PolicyKey:
+        """What a choice is, for the policy.
+
+        An action from an open game state is keyed by itself. An answer to a prompt
+        is keyed by the card that raised it (the last card activated or summoned),
+        by how many times that card has asked this kind of question so far in the
+        line, and by the answer, so that "the first card Toon World searches" and
+        "the second" can be learned separately.
+        """
+        if action.action_type in IDLE_ACTIONS:
+            return ("idle", action.action_type, action.description)
+        source = next((a.card_code for a in reversed(history)
+                       if a.action_type in SOURCE_ACTIONS and a.card_code), 0)
+        occurrence = min(counts.get((source, action.message_type), 0), MAX_OCCURRENCE)
+        return (source, action.message_type, occurrence, action.action_type, action.description)
+
+    def play(self, policy: Policy, rng: random.Random, forced: Sequence[Step] = (),
+             interrupt_at: Optional[int] = None, max_steps: int = 400,
+             waypoints: Sequence[str] = ()) -> Line:
+        """Play one line to its end.
+
+        Args:
+            policy: Weights to choose by.
+            rng: Source of randomness.
+            forced: Steps to repeat exactly before the policy takes over.
+            interrupt_at: Index of the offer at which the opponent uses their hand
+                trap (None: never).
+            max_steps: Lines longer than this are abandoned.
+            waypoints: Plays of a known line, in order. The option that is the
+                next waypoint is made much more likely (not certain: the same
+                text can also turn up where the known line does not mean it).
+
+        Returns:
+            The line, with its end board if it reached one.
+        """
+        self.lines_played += 1
+        steps: List[Step] = []
+        history: List[Action] = []
+        counts: Dict[Tuple, int] = {}
+        offers: List[Interruption] = []
+        interrupted: Optional[Interruption] = None
+        last_activated = 0
+
+        def finish(reason: str, duel=None) -> Line:
+            line = Line(steps=steps, reason=reason, offers=offers, interrupted=interrupted)
+            if duel is not None:
+                line.board = capture_board_state(self.lib, duel)
+                p0 = line.board.player0
+                line.cards_out = sum(len(zone) for zone in (
+                    p0.hand, p0.monsters, p0.spells, p0.graveyard, p0.banished))
+                line.evaluation = evaluate_board_quality(BoardSignature.from_board_state(line.board))
+            return line
+
+        duel = create_duel(self.lib, self.main_deck, self.extra_deck,
+                           starting_hand=self._starting_hand, pad_main_deck=False,
+                           opponent_hand=[self.hand_trap] if self.hand_trap else None)
+        try:
+            self.lib.OCG_StartDuel(duel)
+            while True:
+                status = self.lib.OCG_DuelProcess(duel)
+                responded = False
+                for msg_type, msg_data in self._get_messages(duel):
+                    if msg_type == MSG_CHAINING and msg_data:
+                        last_activated = msg_data["code"]
+                        continue
+                    if msg_type in INFORMATIONAL_MESSAGES:
+                        continue
+
+                    if msg_type == MSG_SELECT_CHAIN and not is_trigger_choice(msg_data):
+                        response = automatic_chain_response(msg_data)
+                        if msg_data.get("player") == 1 and self.hand_trap:
+                            entries = [i for i, c in enumerate(msg_data["chains"])
+                                       if c["code"] == self.hand_trap]
+                            if entries and interrupted is None:
+                                offer = Interruption(len(offers), len(steps), last_activated)
+                                offers.append(offer)
+                                if interrupt_at == offer.index:
+                                    interrupted = offer
+                                    response = build_chain_response(entries[0])[1]
+                        self.lib.OCG_DuelSetResponse(duel, response, len(response))
+                        responded = True
+                        break
+
+                    if msg_type in DECLARATION_MESSAGES:
+                        return finish("DECLARATION")
+                    if msg_type == MSG_RETRY:
+                        return finish("RETRY")
+
+                    options = self.options(duel, history, msg_type, msg_data)
+                    if not options:
+                        return finish("UNHANDLED")
+                    keys = tuple(self.key(action, history, counts) for action in options)
+
+                    chosen = None
+                    if len(steps) < len(forced):
+                        wanted = forced[len(steps)].action
+                        chosen = next((i for i, a in enumerate(options)
+                                       if a.response_bytes == wanted.response_bytes
+                                       and a.description == wanted.description), None)
+                        if chosen is None:
+                            forced = forced[:len(steps)]    # the game has diverged
+                    if chosen is None:
+                        bias = None
+                        reached = waypoints_reached(waypoints, [s.action.description for s in steps])
+                        if reached < len(waypoints):
+                            bias = [WAYPOINT_BIAS if waypoints[reached] in a.description else 0.0
+                                    for a in options]
+                        chosen = rng.choices(range(len(options)), policy.probabilities(keys, bias))[0]
+
+                    action = options[chosen]
+                    if action.action_type == "PASS":
+                        steps.append(Step(action, keys[chosen], keys))
+                        return finish("PASS", duel)
+                    if action.action_type not in IDLE_ACTIONS:
+                        count_key = (keys[chosen][0], action.message_type)
+                        counts[count_key] = counts.get(count_key, 0) + 1
+                    steps.append(Step(action, keys[chosen], keys))
+                    history.append(action)
+                    self.lib.OCG_DuelSetResponse(duel, action.response_bytes, len(action.response_bytes))
+                    responded = True
+                    break
+
+                if status == 0:
+                    return finish("DUEL_END")
+                if not responded and status == 1:
+                    return finish("STUCK")
+                if len(steps) >= max_steps:
+                    return finish("TOO_LONG")
+        finally:
+            self.lib.OCG_DestroyDuel(duel)
+
+
+class PolicySearch:
+    """Nested Rollout Policy Adaptation over the lines of one hand.
+
+    The innermost level plays a batch of lines from the same policy and keeps the
+    best; each level above adapts the policy towards the best line it has seen and
+    asks the level below again. (Classic NRPA also adapts after every single line,
+    which with batches this small fixes the policy on the first line it plays.)
+
+    Args:
+        player: The hand to play.
+        policy: Starting weights (for example those learned on other hands).
+        seed: Random seed.
+        alpha: How far each adaptation moves the policy.
+        progress_weight: Points the search adds for each card the line took out of
+            the Deck or Extra Deck. A long combo passes through boards that score
+            worse before they score better; counting the cards it has reached gives
+            the search something to climb in between. It only steers the search:
+            Line.board_score is unaffected.
+        waypoints: Plays of a known line, in order (see waypoints_reached). The
+            search is rewarded for each one it passes, so it only has to work out
+            the prompts in between. Used to teach the policy a line that is known
+            from a player or a deck primer; leave empty to search unaided.
+    """
+
+    def __init__(self, player: LinePlayer, policy: Optional[Policy] = None, seed: int = 0,
+                 alpha: float = 1.0, progress_weight: float = 0.0,
+                 waypoints: Sequence[str] = ()):
+        self.waypoints = list(waypoints)
+        self.player = player
+        self.policy = policy or Policy()
+        self.rng = random.Random(seed)
+        self.alpha = alpha
+        self.progress_weight = progress_weight
+
+    def objective(self, line: Line) -> float:
+        """What the search maximises."""
+        if not line.valid:
+            return INVALID_SCORE
+        value = line.score + self.progress_weight * line.cards_out
+        if self.waypoints:
+            value += WAYPOINT_SCORE * waypoints_reached(self.waypoints, line.descriptions())
+        return value
+
+    def _nested(self, level: int, policy: Policy, iterations: Sequence[int],
+                forced: Sequence[Step], interrupt_at: Optional[int]) -> Tuple[Line, Policy]:
+        if level == 0:
+            return self.player.play(policy, self.rng, forced, interrupt_at,
+                                    waypoints=self.waypoints), policy
+        best: Optional[Line] = None
+        for _ in range(iterations[level - 1]):
+            line, _ = self._nested(level - 1, policy, iterations, forced, interrupt_at)
+            if best is None or self.objective(line) >= self.objective(best):
+                best = line
+            if best.valid and level >= 2:
+                policy = policy.adapted(best, self.alpha, skip=len(forced))
+        assert best is not None
+        return best, policy
+
+    def best_line(self, iterations: Sequence[int] = (30, 30), forced: Sequence[Step] = (),
+                  interrupt_at: Optional[int] = None, learn: bool = True) -> Line:
+        """Search for the best line.
+
+        Args:
+            iterations: Lines per level, innermost first: (30, 30) plays 30 batches
+                of 30 lines, adapting the policy after each batch.
+            forced: Steps to repeat exactly before searching.
+            interrupt_at: Offer at which the opponent uses their hand trap.
+            learn: Keep what was learned in self.policy for later searches.
+
+        Returns:
+            The best line found.
+        """
+        best, policy = self._nested(len(iterations), self.policy, iterations, forced, interrupt_at)
+        if learn:
+            self.policy = policy
+        return best
+
+    def worst_interruption(self, line: Line, iterations: Sequence[int] = (20, 10)) -> Optional[Line]:
+        """The opponent uses their hand trap at the worst point of this line.
+
+        For each point of the line where the engine offered the hand trap, the line
+        is replayed up to that point, the hand trap is used, and the best
+        continuation is searched for. The player is assumed not to know about the
+        hand trap until it is used.
+
+        Args:
+            line: The line the player is following (found without an interruption).
+            iterations: Lines per level for each continuation search.
+
+        Returns:
+            The interrupted line with the lowest score, or None if the engine never
+            offered the hand trap during the line.
+        """
+        worst: Optional[Line] = None
+        for offer in line.offers:
+            answer = self.best_line(iterations, forced=line.steps[:offer.step],
+                                    interrupt_at=offer.index, learn=False)
+            if answer.interrupted is None:
+                continue
+            if worst is None or answer.board_score < worst.board_score:
+                worst = answer
+        return worst
+
+
+__all__ = ["Interruption", "Line", "LinePlayer", "Policy", "PolicySearch", "Step",
+           "waypoints_reached"]

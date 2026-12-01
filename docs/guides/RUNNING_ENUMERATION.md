@@ -134,6 +134,34 @@ A deck file can also be written by hand, in either of two shapes:
 {"cards": {"60764609": {"name": "Fiendsmith Engraver", "count": 3, "is_extra_deck": false}}}
 ```
 
+## Finding one hand's best line (long combos)
+
+`run_pipeline.py` tries every branch, which cannot reach a long line: 20,000 lines
+from a hand of Funny Dark Rabbit and four hand traps took ten minutes and got no
+further than 59 actions and a 70-point board. `scripts/find_line.py` plays whole
+lines instead and learns from the best ones
+(`src/ygo_combo/search/policy_search.py`); 1,200 lines take about 20 seconds.
+
+```bash
+python scripts/find_line.py --deck config/toon_chimera_deck.json \
+    --evaluation config/toon_chimera_evaluation.json \
+    --hand "Funny Dark Rabbit,Ash Blossom & Joyous Spring,Mulcharmy Fuwalos,Droll & Lock Bird,Ghost Ogre & Snow Rabbit" \
+    --show-line
+```
+
+- `--hand-trap "Ash Blossom & Joyous Spring"` gives the opponent that card. After
+  the best line is found, the opponent uses it at each point where the engine
+  offers it, the best continuation is searched for, and the worst case is reported.
+- `--waypoints FILE` gives the search the plays of a known line, in order (see
+  `config/lines/`). It is rewarded for each one it passes and works out the prompts
+  in between. Unaided, the search finds good boards but not a specific 100-prompt
+  line.
+- `--policy FILE` loads what earlier searches learned and saves it back, so later
+  hands of the same deck start from it.
+
+The options at each prompt are the enumerator's own branches, so everything under
+"What a line can contain" applies here too.
+
 ## Other entry points
 
 | Command | Use |

@@ -1,0 +1,45 @@
+# Toon Chimera: the one-card Funny Dark Rabbit line, as described by Zach (2026-12-01).
+# One play per line, in order. scripts/find_line.py --waypoints rewards the search for
+# passing each; the prompts in between are worked out by the search.
+Normal Summon Funny Dark Rabbit
+Activate Funny Dark Rabbit
+Select Toon World the Perfect World
+Activate Toon World the Perfect World
+Select Comic Cat
+Normal Summon Comic Cat
+Activate Comic Cat
+Select Funny Dark Rabbit
+Activate Funny Dark Rabbit
+Select Toon World the Perfect World
+Activate Funny Dark Rabbit
+Select Toon World the Perfect World
+Activate Toon World the Perfect World (hand
+Activate Toon World the Perfect World (S/T
+Select Evil Box
+Activate Evil Box
+Select Toon Terror
+Activate Toon World the Perfect World (hand
+Activate Toon World the Perfect World (S/T
+Select Dark-Eyes Illusionist Faceless Mage
+Activate Dark-Eyes Illusionist Faceless Mage
+Select Funny Dark Rabbit
+Activate Evil Box
+Select Dark-Eyes Illusionist Faceless Mage
+Special Summon Proxy F Magician
+Activate Proxy F Magician
+Select Berfomet the Mythical King of Phantom Beasts
+Select Fleeting Phantom Mask Master
+Activate Fleeting Phantom Mask Master
+Select Mirror Swordknight
+Special Summon A Bao A Qu, the Lightless Shadow
+Activate A Bao A Qu, the Lightless Shadow
+Select Mirror Swordknight
+Activate Mirror Swordknight
+Select Big-Winged Berfomet
+Gazelle the King of Mythical Claws
+Activate Chimera Fusion
+Select Chimera the King of Phantom Beasts
+Select Dark-Eyes Illusionist Faceless Mage
+Activate Dark-Eyes Illusionist Faceless Mage
+Select Mind Scan
+Activate Chimera Fusion (GY
