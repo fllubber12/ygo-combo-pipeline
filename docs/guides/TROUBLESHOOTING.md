@@ -83,4 +83,4 @@ logging.getLogger('combo_enumeration').setLevel(logging.DEBUG)
 
 1. Check the [Decision Log](../architecture/DECISION_LOG.md) for design rationale
 2. Review [Message Handlers](../reference/MESSAGE_HANDLERS.md) for MSG_* handling
-3. See [handoffs](../handoffs/) for session context
+3. See the [Upstream SELECT_SUM Bug](../bugs/UPSTREAM_SELECT_SUM_BUG.md) write-up for the known engine issue

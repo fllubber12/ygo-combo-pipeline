@@ -37,15 +37,14 @@ Step-by-step instructions for common tasks.
 - [Adding Cards](guides/ADDING_CARDS.md) - How to add new card support
 - [Running Enumeration](guides/RUNNING_ENUMERATION.md) - How to enumerate combos
 - [Troubleshooting](guides/TROUBLESHOOTING.md) - Common issues and solutions
-- [New Card Protocol](guides/NEW_CARD_PROTOCOL.md) - Protocol for adding new cards
 
 ### Reference
 Technical reference documentation.
 - [Game Rules](reference/GAME_RULES.md) - YGO rules reference
 - [Message Handlers](reference/MESSAGE_HANDLERS.md) - MSG_* handler documentation
 - [Card Data](reference/CARD_DATA.md) - Card data format reference
-- [Effect Verification](reference/EFFECT_VERIFICATION_CHECKLIST.md) - Effect verification checklist
-- [Project Inventory](reference/PROJECT_INVENTORY.md) - Complete file inventory
+- [Audit History](reference/AUDIT_HISTORY.md) - Past audits and implementation milestones
+- [Upstream SELECT_SUM Bug](bugs/UPSTREAM_SELECT_SUM_BUG.md) - Known engine issue
 
 ### Research
 Background research and analysis.
@@ -53,13 +52,8 @@ Background research and analysis.
 - [YGO Agent Analysis](research/YGO_AGENT_ANALYSIS.md) - ML agent compatibility
 - [Fiendsmith Audit](research/FIENDSMITH_AUDIT.md) - Card audit for test deck
 - [CFFI Plan](research/CFFI_PLAN.md) - CFFI binding design (historical)
+- [Research Log](research/RESEARCH_LOG.md) - Running research notes
+- [Pipeline Audit](research/PIPELINE_AUDIT.md), [Full Library Audit](research/FULL_LIBRARY_AUDIT.md), [Minimal Engraver Test Plan](research/MINIMAL_ENGRAVER_TEST_PLAN.md) - Point-in-time audits (historical)
 
-### Handoffs
-Session handoff documents.
-- [TODO Next Session](handoffs/TODO_NEXT_SESSION.md) - Current state and next steps
-
-### Legacy
-Historical documents (kept for reference).
-- [Legacy Docs](legacy/) - Old planning documents
-- [Combo Enumeration Handoff](legacy/HANDOFF_COMBO_ENUMERATION.md) - Archived
-- [Enumeration Investigation](legacy/HANDOFF_ENUMERATION_INVESTIGATION.md) - Archived
+### API Reference
+Sphinx sources live in `api/`; build with `make -C docs/api html` (output is gitignored).

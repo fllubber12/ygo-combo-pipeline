@@ -1,0 +1,41 @@
+# Scripts
+
+Run everything from the repository root, e.g. `python scripts/run_pipeline.py --help`.
+
+## Running the pipeline
+
+| Script | Purpose |
+|--------|---------|
+| `run_pipeline.py` | End-to-end run: sample hands, enumerate in parallel, rank results. `--deck` and `--roles` select the deck; `--hand` fixes a starting hand. |
+| `random_hand_enumeration.py` | Sample random 5-card hands and enumerate each (built for overnight runs). |
+| `export_traces.py` | Enumerate fixed or random hands and export full action traces for pattern mining. |
+
+## Deck setup
+
+| Script | Purpose |
+|--------|---------|
+| `setup_deck.py` | Look up a deck's cards in `cards.cdb` and write library/roles/validation JSON to `config/`. The deck list is hard-coded (Crystal Beast Fiendsmith). |
+| `validate_engine.py` | Quick checks that a library JSON (`main_deck`/`extra_deck` lists, e.g. `config/cb_fiendsmith_library.json`) loads and the engine imports before a full run. |
+
+## Card data verification
+
+`config/verified_cards.json` and `config/locked_library.json` are locked; these scripts are the only supported way to change or check them.
+
+| Script | Purpose |
+|--------|---------|
+| `submit_for_verification.py` | Propose a card; adds it to `config/pending_verifications.json`. |
+| `review_pending.py` | List pending cards with the commands to approve or reject them. |
+| `approve_pending.py` | Human-only: check a pending card against `cards.cdb` and add it to `verified_cards.json`. |
+| `reject_pending.py` | Human-only: drop a pending card. |
+| `add_verified_card.py` | Add a single card to `verified_cards.json` directly from `cards.cdb`. |
+| `bulk_verify_library.py` | Verify every card in `locked_library.json` against `cards.cdb`. |
+| `generate_lock_checksum.py` | Recompute the integrity checksum after an audited change. |
+| `validate_verified_cards.py` | Check `verified_cards.json` (checksum + CDB consistency). Run by the pre-commit hook. |
+| `validate_library_integrity.py` | Check `locked_library.json` against `cards.cdb`. Run by the pre-commit hook. |
+
+## Tooling
+
+| Path | Purpose |
+|------|---------|
+| `pre-commit` | Git hook that runs the two validators when card data changes. Install with `ln -s ../../scripts/pre-commit .git/hooks/pre-commit`. |
+| `dev/bootstrap_venv.sh` | Create `.venv` and install `requirements.txt`. |

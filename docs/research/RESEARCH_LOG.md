@@ -4,7 +4,7 @@
 > Purpose: Technical research, experiments, and architectural decisions
 
 This document contains research findings and decision records extracted from the main roadmap.
-For current project status, see [COMBO_PIPELINE_ROADMAP.md](COMBO_PIPELINE_ROADMAP.md).
+For current project status, see [COMBO_PIPELINE_ROADMAP.md](../architecture/PIPELINE_ROADMAP.md).
 
 ---
 

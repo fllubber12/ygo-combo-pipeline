@@ -61,25 +61,29 @@ See [Decision Log](DECISION_LOG.md) for detailed rationale.
 
 ## Module Hierarchy
 
+Inside `src/ygo_combo/`:
+
 ```
-ocg_bindings.py     -> Constants & CFFI (canonical source)
+engine/bindings.py   -> Constants & CFFI (canonical source)
        |
-paths.py            -> Centralized path configuration
+engine/paths.py      -> Centralized path configuration
        |
-engine_interface.py -> Callbacks, parsing, EngineContext
+engine/interface.py  -> Callbacks, parsing, EngineContext
        |
-combo_enumeration.py, state_representation.py, transposition_table.py
+combo_enumeration.py, engine/state.py, search/transposition.py
 ```
 
 ## Key Files
 
 | File | Purpose |
 |------|---------|
-| `src/ygo_combo/ocg_bindings.py` | CFFI bindings, MSG_*/QUERY_* constants |
-| `src/ygo_combo/engine_interface.py` | EngineContext, callbacks, parsing |
+| `src/ygo_combo/engine/bindings.py` | CFFI bindings, MSG_*/QUERY_* constants |
+| `src/ygo_combo/engine/interface.py` | EngineContext, callbacks, parsing |
 | `src/ygo_combo/combo_enumeration.py` | Core DFS enumeration engine |
-| `src/ygo_combo/state_representation.py` | BoardSignature, IntermediateState |
-| `src/ygo_combo/transposition_table.py` | Memoization cache |
-| `src/ygo_combo/zobrist.py` | O(1) incremental hashing |
-| `src/ygo_combo/iterative_deepening.py` | IDDFS search wrapper |
-| `src/ygo_combo/ml_encoding.py` | ML-compatible state encoding |
+| `src/ygo_combo/enumeration/handlers.py` | MSG_* handlers used during enumeration |
+| `src/ygo_combo/engine/state.py` | BoardSignature, IntermediateState |
+| `src/ygo_combo/search/transposition.py` | Memoization cache |
+| `src/ygo_combo/utils/hashing.py` | O(1) incremental hashing |
+| `src/ygo_combo/search/iddfs.py` | IDDFS search wrapper |
+| `src/ygo_combo/search/parallel.py` | Parallel enumeration across hands |
+| `src/ygo_combo/encoding/ml.py` | ML-compatible state encoding |

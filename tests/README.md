@@ -1,38 +1,30 @@
 # Test Suite
 
-## Current Tests
+## Layout
 
-### Unit Tests (`tests/unit/`)
-- `test_state.py` - State representation, board signatures, transposition table (19 tests)
-
-### Integration Tests (`tests/integration/`)
-- `test_fiendsmith_duel.py` - End-to-end duel creation and MSG_IDLE parsing
+| Directory | What it covers | Needs the engine? |
+|-----------|----------------|-------------------|
+| `unit/` | State, hashing, handlers, responses, sum utilities, roles, sampling, ranking, checkpointing, ML encoding | Mostly no |
+| `property/` | Hypothesis property tests for sum enumeration and enumeration invariants | `test_enumeration_properties.py` does |
+| `integration/` | Duel creation, card validation, Engraver activation, enumeration against ygopro-core | Yes |
+| `regression/` | Known combo counts and baseline metrics (see `regression/BASELINE_METRICS.md`) | Yes |
 
 ## Running Tests
 
 ```bash
 # Run all tests
-python -m pytest tests/ -v
+python -m pytest tests/
 
-# Run with coverage (requires pytest-cov)
-python -m pytest tests/ --cov=src/cffi --cov-report=html
+# Unit tests only
+python -m pytest tests/unit/
 
-# Run specific test file
-python -m pytest tests/unit/test_state.py -v
+# With coverage (requires pytest-cov)
+python -m pytest tests/ --cov=src/ygo_combo --cov-report=html
 ```
 
-## Planned Tests (TODO)
+## Engine Requirements
 
-The following test files are planned for future development:
-
-- `test_opt_tracking.py` - Verify OPT (Once Per Turn) tracking via legal actions
-- `test_activate_engraver.py` - Test Fiendsmith Engraver activation sequences
-- `test_full_combo.py` - End-to-end combo enumeration validation
-- `verify_all_cards.py` - Verify all 26 library cards load correctly
-
-## Test Requirements
-
-Tests require:
-1. `cards.cdb` - Card database in project root
-2. `YGOPRO_SCRIPTS_PATH` environment variable set to ygopro-core scripts directory
-3. `libygo.dylib` (or `.so`/`.dll`) built in `src/cffi/build/`
+Engine-dependent tests need:
+1. `cards.cdb` - card database in the project root
+2. `YGOPRO_SCRIPTS_PATH` - set to a ProjectIgnis/CardScripts checkout (the directory containing `utility.lua`)
+3. `libygo.dylib` (or `.so`/`.dll`) built in `src/ygo_combo/build/`

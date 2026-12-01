@@ -17,11 +17,19 @@ A research project for exhaustively enumerating combo paths in Yu-Gi-Oh! using t
 ## Quick Start
 
 ```bash
-# Requires: Python 3.10+, ygopro-core built as libygo.dylib
+# Requires: Python 3.10+, ygopro-core built as src/ygo_combo/build/libygo.dylib,
+# cards.cdb in the project root, and YGOPRO_SCRIPTS_PATH pointing at a
+# ProjectIgnis/CardScripts checkout (the directory containing utility.lua).
+python -m venv .venv && .venv/bin/pip install -e '.[dev]' -r requirements.txt
 
-cd src/cffi
-python combo_enumeration.py --max-depth 25 --max-paths 1000
+# End-to-end pipeline (sampling -> parallel enumeration -> ranking)
+python scripts/run_pipeline.py --samples 100 --workers 4
+
+# Tests (engine-dependent tests need the library and card scripts)
+python -m pytest tests/
 ```
+
+See [Getting Started](docs/guides/GETTING_STARTED.md) for deck setup.
 
 ## Key Results
 
@@ -32,46 +40,33 @@ python combo_enumeration.py --max-depth 25 --max-paths 1000
 
 ## Documentation
 
-- [Research Report](docs/RESEARCH.md) - Algorithm analysis, related work, design decisions
-- [Implementation Roadmap](docs/IMPLEMENTATION_ROADMAP.md) - Prioritized improvements (P0-P4)
-- [CB Fiendsmith Setup](docs/CB_FIENDSMITH_SETUP_GUIDE.md) - Crystal Beast Fiendsmith deck setup
-- [Roadmap](docs/COMBO_PIPELINE_ROADMAP.md) - Comprehensive project plan
-- [Architecture Research](docs/ARCHITECTURE_RESEARCH.md) - Technical design notes
-- [Project Inventory](docs/PROJECT_INVENTORY.md) - File structure reference
+Start at the [documentation index](docs/index.md).
+
+- [Architecture Overview](docs/architecture/OVERVIEW.md) - System design
+- [Search Strategy](docs/architecture/SEARCH_STRATEGY.md) - IDDFS, transposition tables
+- [Roadmap](docs/architecture/ROADMAP.md) - Implementation priorities
+- [Running Enumeration](docs/guides/RUNNING_ENUMERATION.md) - How to enumerate combos
+- [Adding Cards](docs/guides/ADDING_CARDS.md) - Card verification workflow
+- [Scripts index](scripts/README.md) - Every script by purpose
 
 ## Structure
 
 ```
-├── src/cffi/                    # Core enumeration engine
-│   ├── ocg_bindings.py              # CFFI bindings, constants
-│   ├── engine_interface.py          # EngineContext, callbacks
-│   ├── paths.py                     # Path configuration
-│   ├── combo_enumeration.py         # Main DFS traversal
-│   ├── state_representation.py      # Board hashing
-│   ├── transposition_table.py       # Memoization cache
-│   ├── zobrist.py                   # O(1) Zobrist hashing
-│   ├── parallel_search.py           # Parallel enumeration
-│   ├── card_roles.py                # Card role classification
-│   ├── iterative_deepening.py       # Depth-limited search
-│   └── ml_encoding.py               # ML-compatible state encoding
-├── scripts/                     # Utility scripts
-│   ├── setup_deck.py                # Card lookup and deck validation
-│   └── validate_engine.py           # Engine validation tests
-├── config/                      # Configuration files
-│   ├── locked_library.json          # 26-card library
-│   └── card_roles.json              # Card role overrides
-├── docs/                        # Documentation
-│   ├── RESEARCH.md                  # Algorithm research
-│   ├── IMPLEMENTATION_ROADMAP.md    # P0-P4 priorities
-│   └── CB_FIENDSMITH_SETUP_GUIDE.md # Deck setup guide
-└── tests/                       # Test suite
-    └── unit/
-        ├── test_state.py            # State representation tests
-        ├── test_zobrist.py          # Zobrist hashing tests
-        ├── test_parallel.py         # Parallel search tests
-        ├── test_card_roles.py       # Card role tests
-        ├── test_iterative_deepening.py  # Iterative deepening tests
-        └── test_ml_encoding.py      # ML encoding tests
+├── src/ygo_combo/           # Core package
+│   ├── engine/                  # CFFI bindings, paths, duel setup, board capture
+│   ├── enumeration/             # Message handlers, parsers, responses, sum utilities
+│   ├── search/                  # Iterative deepening, parallel search, transposition table
+│   ├── cards/                   # Card roles and verified-card validation
+│   ├── encoding/                # ML-compatible state encoding
+│   ├── utils/                   # Zobrist hashing
+│   ├── deps/                    # Vendored Lua 5.3.5 (for building ygopro-core)
+│   ├── combo_enumeration.py     # Main DFS traversal
+│   ├── sampling.py, ranking.py, checkpoint.py, cli.py
+├── scripts/                 # Pipeline runners, deck setup, card verification (see scripts/README.md)
+├── config/                  # Locked library, verified card data, roles, evaluation weights
+├── decklists/               # .ydk decklists
+├── docs/                    # Architecture, guides, reference, research, API sources
+└── tests/                   # unit/, integration/, property/, regression/
 ```
 
 ## Dependencies
@@ -82,4 +77,4 @@ python combo_enumeration.py --max-depth 25 --max-paths 1000
 
 ## License
 
-Research project - not for commercial use.
+MIT (see [LICENSE](LICENSE)). ygopro-core is AGPL-3.0; card data and scripts are the property of Konami and are used for research purposes only.

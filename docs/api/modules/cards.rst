@@ -18,11 +18,3 @@ Card Validator
    :members:
    :undoc-members:
    :show-inheritance:
-
-Card Verification
------------------
-
-.. automodule:: src.ygo_combo.cards.verification
-   :members:
-   :undoc-members:
-   :show-inheritance:

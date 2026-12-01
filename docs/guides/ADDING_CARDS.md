@@ -15,23 +15,25 @@ This guide explains how to add support for new cards to the combo pipeline.
 ### 1. Verify Card Exists in Database
 
 ```bash
-python scripts/setup_deck.py --lookup "Card Name"
+sqlite3 cards.cdb "SELECT id, name FROM texts WHERE name LIKE '%Card Name%';"
 ```
 
 ### 2. Add to Verified Cards
 
-Add the card to `config/verified_cards.json`:
+`config/verified_cards.json` is checksum-locked, so do not edit it by hand. Use the
+verification scripts (see [scripts/README.md](../../scripts/README.md)):
 
-```json
-{
-  "card_id": {
-    "name": "Card Name",
-    "level": 4,
-    "atk": 1800,
-    "def": 1500,
-    "verified": true
-  }
-}
+```bash
+# Propose the card, then have a human review and approve it against cards.cdb
+python scripts/submit_for_verification.py 12345678 "Card Name" --reason "New deck"
+python scripts/review_pending.py
+python scripts/approve_pending.py 12345678
+
+# Or add it directly from cards.cdb with a verification source
+python scripts/add_verified_card.py 12345678 --source "https://yugipedia.com/wiki/Card_Name"
+
+# After an audited change, refresh the integrity checksum
+python scripts/generate_lock_checksum.py
 ```
 
 ### 3. Update Card Roles (if applicable)
@@ -55,5 +57,4 @@ If the card is part of the test library, add it to `config/locked_library.json`.
 
 ## See Also
 
-- [New Card Protocol](NEW_CARD_PROTOCOL.md) - Detailed protocol for card addition
 - [Card Data Reference](../reference/CARD_DATA.md) - Card data format

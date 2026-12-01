@@ -49,7 +49,7 @@ From ygopro-core source (`ocgapi_types.h`):
 #define MSG_ANNOUNCE_NUMBER    143
 ```
 
-**Note:** The message IDs may vary by ygopro-core version. Need to check `ocg_bindings.py` for actual values used.
+**Note:** The message IDs may vary by ygopro-core version. Need to check `engine/bindings.py` for actual values used.
 
 ---
 
@@ -114,10 +114,10 @@ def handle_select_sum(self, data):
 
 ## Audit Steps
 
-### Step 1: Identify All Message Types in ocg_bindings.py
+### Step 1: Identify All Message Types in engine/bindings.py
 
 ```bash
-grep -n "MSG_" src/ygo_combo/ocg_bindings.py
+grep -n "MSG_" src/ygo_combo/engine/bindings.py
 ```
 
 ### Step 2: Check Which Handlers Exist
@@ -192,16 +192,16 @@ Run enumeration and log every message type encountered.
 
 | File | Changes |
 |------|---------|
-| `src/ygo_combo/ocg_bindings.py` | Verify/add message constants |
+| `src/ygo_combo/engine/bindings.py` | Verify/add message constants |
 | `src/ygo_combo/combo_enumeration.py` | Add message handlers |
-| `src/ygo_combo/engine_interface.py` | May need parsing helpers |
+| `src/ygo_combo/engine/interface.py` | May need parsing helpers |
 
 ---
 
 ## Next Steps
 
 1. **Run message audit** to get exact list of unhandled messages
-2. **Check ocg_bindings.py** for existing message constants
+2. **Check engine/bindings.py** for existing message constants
 3. **Implement MSG 12 handler** (most likely blocking issue)
 4. **Implement MSG 26 handler** (for Xyz summons)
 5. **Re-test Engraver combo** - should go deeper

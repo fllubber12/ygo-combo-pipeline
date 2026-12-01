@@ -9,7 +9,7 @@
    ```
 3. Set up the engine:
    ```bash
-   export YGOPRO_SCRIPTS_PATH=/path/to/ygopro-core/scripts
+   export YGOPRO_SCRIPTS_PATH=/path/to/CardScripts   # contains utility.lua and official/
    ```
 4. Verify setup:
    ```bash

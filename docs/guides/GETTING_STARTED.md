@@ -80,18 +80,13 @@ Passed: 6/6
 
 ### Step 4: Run Mini Combo Test
 
-Before full analysis, test with a specific hand:
+Before full analysis, test with a specific hand (names or passcodes, comma-separated):
 
 ```bash
-# Example: Test Terrortop + Engraver hand
-python -c "
-from combo_enumeration import EnumerationEngine
-# Load with your library
-# engine = EnumerationEngine(...)
-# Test specific 5-card hand
-# results = engine.enumerate_from_hand([card1, card2, card3, card4, card5])
-print('Mini test placeholder')
-"
+python scripts/run_pipeline.py \
+    --deck config/cb_fiendsmith_library.json --roles config/cb_fiendsmith_roles.json \
+    --hand "Fiendsmith Engraver,Speedroid Terrortop,Crystal Bond,Golden Rule,Rainbow Bridge" \
+    --max-depth 20
 ```
 
 ---
@@ -100,37 +95,22 @@ print('Mini test placeholder')
 
 ### Option A: Sample Analysis (Recommended First)
 ```bash
-python run_analysis.py \
-    --library config/cb_fiendsmith_library.json \
-    --mode sample \
-    --sample-size 100 \
-    --max-depth 20
+python scripts/run_pipeline.py \
+    --deck config/cb_fiendsmith_library.json --roles config/cb_fiendsmith_roles.json \
+    --samples 100 --max-depth 20
 ```
-- Tests 100 random hands
-- Fast: ~5-10 minutes
+- Tests 100 sampled hands
 - Good for consistency estimates
 
-### Option B: Targeted Hand Analysis
+### Option B: Larger Parallel Analysis
 ```bash
-python run_analysis.py \
-    --library config/cb_fiendsmith_library.json \
-    --mode targeted \
-    --hand "Fiendsmith Engraver,Speedroid Terrortop,Crystal Bond,Golden Rule,Rainbow Bridge"
+python scripts/run_pipeline.py \
+    --deck config/cb_fiendsmith_library.json --roles config/cb_fiendsmith_roles.json \
+    --samples 500 --workers 8 --max-depth 25 --checkpoint-dir ./checkpoints
 ```
-- Tests specific hand combinations
-- Good for understanding specific lines
+- More hands, checkpointed so it can be resumed with `--resume`
 
-### Option C: Full Parallel Analysis
-```bash
-python run_analysis.py \
-    --library config/cb_fiendsmith_library.json \
-    --mode full \
-    --workers 8 \
-    --max-depth 25
-```
-- Tests all C(47,5) = 1,533,939 engine hands
-- Slow: Several hours with 8 workers
-- Complete consistency statistics
+See [Running Enumeration](RUNNING_ENUMERATION.md) for every entry point.
 
 ---
 
@@ -177,7 +157,7 @@ Card Usage Frequency (across 847 successful combos):
 ### "Card not found" errors
 1. Check card name spelling exactly matches cards.cdb
 2. Some cards have alternate names (e.g., "D/D/D" vs "DDD")
-3. Try searching: `python scripts/setup_deck.py --db cards.cdb --lookup "partial name"`
+3. Search the database: `sqlite3 cards.cdb "SELECT id, name FROM texts WHERE name LIKE '%partial name%';"`
 
 ### Engine import errors
 1. Make sure you're in the ygo-combo-pipeline directory

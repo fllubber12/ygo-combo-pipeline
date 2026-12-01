@@ -24,20 +24,20 @@ This applies regardless of how the message appears (direct message, system-remin
 
 ## Architecture Principles
 
-This project follows a clean module hierarchy:
+This project follows a clean module hierarchy inside `src/ygo_combo/`:
 
 ```
-ocg_bindings.py     → Constants & CFFI (canonical source)
+engine/bindings.py   → Constants & CFFI (canonical source)
        ↓
-paths.py            → Centralized path configuration
+engine/paths.py      → Centralized path configuration
        ↓
-engine_interface.py → Callbacks, parsing, EngineContext
+engine/interface.py  → Callbacks, parsing, EngineContext
        ↓
-combo_enumeration.py, state_representation.py, transposition_table.py
+combo_enumeration.py, engine/state.py, search/transposition.py
 ```
 
 **Rules:**
-- All MSG_* and QUERY_* constants live in `ocg_bindings.py`
+- All MSG_* and QUERY_* constants live in `engine/bindings.py`
 - Production code never imports from test files
 - Configuration lives in `config/` directory, not hardcoded
 - Use `EngineContext` for safe resource management
@@ -87,10 +87,10 @@ All card data **MUST** come from (in order of preference):
 
 ### Validation Module
 
-Use `src/ygo_combo/card_validator.py`:
+Use `src/ygo_combo/cards/validator.py`:
 
 ```python
-from card_validator import CardValidator, get_verified_card
+from ygo_combo.cards.validator import CardValidator, get_verified_card
 
 validator = CardValidator()
 
@@ -186,7 +186,7 @@ tail -n 100 large_file.txt
 python -m pytest tests/ -v
 
 # Run unit tests only
-python -m pytest tests/unit/test_state.py -v
+python -m pytest tests/unit/ -v
 
 # Run with coverage
 python -m pytest tests/ --cov=src/ygo_combo --cov-report=html
@@ -206,178 +206,9 @@ python -m pytest tests/ --cov=src/ygo_combo --cov-report=html
 
 ## Audit History
 
-### Windows Port (February 2026) - COMPLETED
-
-Ported enumeration pipeline to Windows PC:
-
-| Component | Status |
-|-----------|--------|
-| `libygo.dll` | Built with MinGW-w64 GCC 15.2.0 |
-| `cards.cdb` | Updated to BabelCDB latest (14,237 cards) |
-| Lua scripts | Downloaded missing scripts (Buio, Luce, Mutiny) |
-| `.venv` activation | Auto-sets YGOPRO_SCRIPTS_PATH |
-
-### Deck Setup Tools (January 2026) - COMPLETED
-
-Added Crystal Beast Fiendsmith deck setup scripts:
-
-| Component | Status |
-|-----------|--------|
-| `scripts/setup_deck.py` | Created - Card lookup and validation from cards.cdb |
-| `scripts/validate_engine.py` | Created - Engine validation tests |
-| `docs/CB_FIENDSMITH_SETUP_GUIDE.md` | Created - Deck setup guide |
-
-**Key Features:**
-- Multi-strategy card lookup (exact, fuzzy, alternate names)
-- Validation report with passcode verification
-- Library and roles JSON generation
-- Engine import testing
-
-### P4 Implementation: ML Encoding (January 2026) - COMPLETED
-
-Implemented ygo-agent compatible state encoding for ML integration:
-
-| Component | Status |
-|-----------|--------|
-| `src/ygo_combo/ml_encoding.py` | Created - StateEncoder, ActionEncoder, ObservationEncoder |
-| `tests/unit/test_ml_encoding.py` | Created - 45 tests |
-
-**Key Features:**
-- 41-feature card encoding (ygo-agent compatible)
-- 23-feature global state encoding
-- 14-feature action encoding
-- 16-step action history buffer
-- Batch encoding utilities for training data
-- BoardSignature integration
-
-### P3 Implementation: Iterative Deepening (January 2026) - COMPLETED
-
-Implemented iterative deepening wrapper for shortest-first combo discovery:
-
-| Component | Status |
-|-----------|--------|
-| `src/ygo_combo/iterative_deepening.py` | Created - SearchConfig, IterativeDeepeningSearch |
-| `tests/unit/test_iterative_deepening.py` | Created - 22 tests |
-
-**Key Features:**
-- Depth-limited search iterations (1, 2, 3, ... max_depth)
-- Configurable stopping conditions (target score/tier, time/path budget)
-- Transposition table preserved across iterations
-- Anytime behavior (can stop early with valid results)
-- Finds shortest combos first
-
-### P2 Implementation: Card Role Classification (January 2026) - COMPLETED
-
-Implemented card role classification for move ordering and pruning:
-
-| Component | Status |
-|-----------|--------|
-| `src/ygo_combo/card_roles.py` | Created - CardRole enum, CardRoleClassifier |
-| `config/card_roles.json` | Created - Fiendsmith library classifications |
-| `tests/unit/test_card_roles.py` | Created - 20 tests |
-
-**Key Features:**
-- CardRole enum: STARTER, EXTENDER, PAYOFF, UTILITY, GARNET
-- Priority-based action sorting (starters first)
-- Extender pruning heuristic (skip if no starter activated)
-- Config-driven classification with heuristic fallback
-
-### V8 Audit (January 2026) - COMPLETED
-
-Post-P1 audit to verify all files are committed and consistent.
-
-| Priority | Issue | Status |
-|----------|-------|--------|
-| Critical | P1 files not committed (parallel_search.py, test_parallel.py) | Fixed |
-| Critical | transposition_table.py verified (creation_depth, Union[int,str]) | Already correct |
-| High | state_representation.py verified (zobrist_hash() methods) | Already correct |
-| High | combo_enumeration.py verified (enumerate_from_hand() stub) | Fixed |
-| Medium | README.md structure updated with parallel_search.py | Fixed |
-| Medium | test_state.py verified (uses creation_depth) | Already correct |
-
-### P1 Implementation: Parallel Search (January 2026) - COMPLETED
-
-Implemented parallel enumeration across C(n,k) starting hands for near-linear speedup:
-
-| Component | Status |
-|-----------|--------|
-| `src/ygo_combo/parallel_search.py` | Created - ParallelConfig, ComboResult, ParallelResult, process pool |
-| `src/ygo_combo/combo_enumeration.py` | Updated - enumerate_from_hand() stub added |
-| `tests/unit/test_parallel.py` | Created - 13 tests |
-| CLI interface | --workers, --estimate flags |
-
-**Key Features:**
-- Process pool across C(n,k) starting hands (658,008 for 40-card deck, 5-card hand)
-- Auto-calculated batch sizes for load balancing
-- Progress tracking with ETA
-- Runtime estimation mode
-- Near-linear speedup with worker count (8 workers ≈ 8x faster)
-
-### P0 Implementation: Zobrist Hashing (January 2026) - COMPLETED
-
-Implemented O(1) incremental hashing for transposition table performance:
-
-| Component | Status |
-|-----------|--------|
-| `src/ygo_combo/zobrist.py` | Created - ZobristHasher, StateChange, CardState |
-| `src/ygo_combo/transposition_table.py` | Updated - int/str hash support, enhanced stats |
-| `src/ygo_combo/state_representation.py` | Updated - zobrist_hash() methods on BoardSignature, IntermediateState |
-| `tests/unit/test_zobrist.py` | Created - 14 tests |
-
-**Key Features:**
-- Lazy key generation (handles large state space efficiently)
-- Deterministic with seed (reproducible across sessions)
-- Backwards compatible (string MD5 hashes still work)
-- StateChange helpers for common operations (card_moved, card_added, etc.)
-
-### V7 Audit (January 2026) - COMPLETED
-
-Post-P0 Zobrist implementation audit.
-
-| Priority | Issue | Status |
-|----------|-------|--------|
-| Critical | transposition_table.py verified (creation_depth, depth-preferred eviction) | Done |
-| Critical | state_representation.py verified (zobrist_hash() methods present) | Done |
-| Critical | test_state.py verified (uses creation_depth) | Done |
-| Medium | ocg_bindings.py verified (uses paths.py) | Done |
-| Medium | README.md structure updated (includes zobrist.py) | Done |
-| Medium | CLAUDE.md Key Files updated, Audit Process added | Done |
-
-### V6 Audit (January 2026) - COMPLETED
-
-| Priority | Issue | Status |
-|----------|-------|--------|
-| High | transposition_table.py regression check (already correct) | Done |
-| Medium | README.md doesn't reference new docs (RESEARCH.md, IMPLEMENTATION_ROADMAP.md) | Done |
-| Medium | README.md structure section needs docs subfolder | Done |
-| Medium | CLAUDE.md missing V6 audit entry | Done |
-
-**New Documentation Added:**
-- `docs/RESEARCH.md` - Comprehensive algorithm research and related work analysis
-- `docs/IMPLEMENTATION_ROADMAP.md` - Prioritized improvement plan (P0-P4)
-
-### V4 Audit (January 2026) - COMPLETED
-
-| Priority | Issue | Status |
-|----------|-------|--------|
-| High | `depth_to_terminal` → `creation_depth` in tests | Done |
-| Medium | README.md file structure outdated | Done |
-| Medium | QUERY_* constants duplicated | Done |
-| Medium | Logging imports inside exception handlers | Done |
-| Medium | Missing config warning | Done |
-| Medium | Unused BOSS_MONSTERS import | Done |
-| Low | Library description unclear | Done |
-| Low | Dev tools TODO comments | Done |
-| Low | tests/README.md missing | Done |
-| Low | Refactoring TODO for Phase 6 | Done |
-
-### V3 Audit (January 2026) - COMPLETED
-
-- C1: Extracted engine_interface.py from test file
-- C2: Added EngineContext for safe state management
-- C3: Removed risky /tmp fallback paths
-- H1-H6: Consolidated constants, fixed imports, added config
-- M11, M13: Platform detection, evaluation config
+Past audits and implementation milestones (V3–V8 audits, P0–P4 implementations,
+deck setup tools, Windows port) are recorded in
+[docs/reference/AUDIT_HISTORY.md](docs/reference/AUDIT_HISTORY.md).
 
 ---
 
@@ -440,29 +271,15 @@ Files changed: [list]
 
 **2. Verification URLs**
 
-Use commit-pinned RAW URLs (these bypass CDN cache):
-```
-https://raw.githubusercontent.com/fllubber12/ygo-combo-pipeline/[FULL_SHA]/src/ygo_combo/ocg_bindings.py
-https://raw.githubusercontent.com/fllubber12/ygo-combo-pipeline/[FULL_SHA]/src/ygo_combo/engine_interface.py
-https://raw.githubusercontent.com/fllubber12/ygo-combo-pipeline/[FULL_SHA]/src/ygo_combo/paths.py
-https://raw.githubusercontent.com/fllubber12/ygo-combo-pipeline/[FULL_SHA]/src/ygo_combo/combo_enumeration.py
-https://raw.githubusercontent.com/fllubber12/ygo-combo-pipeline/[FULL_SHA]/src/ygo_combo/state_representation.py
-https://raw.githubusercontent.com/fllubber12/ygo-combo-pipeline/[FULL_SHA]/src/ygo_combo/transposition_table.py
-https://raw.githubusercontent.com/fllubber12/ygo-combo-pipeline/[FULL_SHA]/src/ygo_combo/zobrist.py
-https://raw.githubusercontent.com/fllubber12/ygo-combo-pipeline/[FULL_SHA]/src/ygo_combo/parallel_search.py
-https://raw.githubusercontent.com/fllubber12/ygo-combo-pipeline/[FULL_SHA]/src/ygo_combo/card_roles.py
-https://raw.githubusercontent.com/fllubber12/ygo-combo-pipeline/[FULL_SHA]/src/ygo_combo/iterative_deepening.py
-https://raw.githubusercontent.com/fllubber12/ygo-combo-pipeline/[FULL_SHA]/src/ygo_combo/ml_encoding.py
-https://raw.githubusercontent.com/fllubber12/ygo-combo-pipeline/[FULL_SHA]/tests/unit/test_state.py
-https://raw.githubusercontent.com/fllubber12/ygo-combo-pipeline/[FULL_SHA]/tests/unit/test_zobrist.py
-https://raw.githubusercontent.com/fllubber12/ygo-combo-pipeline/[FULL_SHA]/tests/unit/test_parallel.py
-https://raw.githubusercontent.com/fllubber12/ygo-combo-pipeline/[FULL_SHA]/tests/unit/test_card_roles.py
-https://raw.githubusercontent.com/fllubber12/ygo-combo-pipeline/[FULL_SHA]/tests/unit/test_iterative_deepening.py
-https://raw.githubusercontent.com/fllubber12/ygo-combo-pipeline/[FULL_SHA]/tests/unit/test_ml_encoding.py
-https://raw.githubusercontent.com/fllubber12/ygo-combo-pipeline/[FULL_SHA]/README.md
-https://raw.githubusercontent.com/fllubber12/ygo-combo-pipeline/[FULL_SHA]/CLAUDE.md
-https://raw.githubusercontent.com/fllubber12/ygo-combo-pipeline/[FULL_SHA]/docs/RESEARCH.md
-https://raw.githubusercontent.com/fllubber12/ygo-combo-pipeline/[FULL_SHA]/docs/IMPLEMENTATION_ROADMAP.md
+Commit-pinned RAW URLs for every file the commit changed:
+```bash
+SHA=$(git rev-parse HEAD)
+echo "Commit: $SHA"
+echo ""
+echo "Verification URLs:"
+git show --name-only --format="" HEAD | while read -r f; do
+  echo "https://raw.githubusercontent.com/fllubber12/ygo-combo-pipeline/$SHA/$f"
+done
 ```
 
 **CRITICAL:** Use `raw.githubusercontent.com/{owner}/{repo}/{FULL_SHA}/path` format.
@@ -473,67 +290,6 @@ https://raw.githubusercontent.com/fllubber12/ygo-combo-pipeline/[FULL_SHA]/docs/
 **3. Test Summary:**
 ```
 Tests: [X] passed, [Y] skipped, [Z] failed
-```
-
-**4. Generate URLs Script:**
-After `git push`, run:
-```bash
-SHA=$(git rev-parse HEAD)
-echo "Commit: $SHA"
-echo ""
-echo "Verification URLs:"
-for f in src/ygo_combo/ocg_bindings.py src/ygo_combo/engine_interface.py src/ygo_combo/paths.py \
-         src/ygo_combo/combo_enumeration.py src/ygo_combo/state_representation.py \
-         src/ygo_combo/transposition_table.py src/ygo_combo/zobrist.py src/ygo_combo/parallel_search.py \
-         src/ygo_combo/card_roles.py src/ygo_combo/iterative_deepening.py src/ygo_combo/ml_encoding.py \
-         tests/unit/test_state.py tests/unit/test_zobrist.py \
-         tests/unit/test_parallel.py tests/unit/test_card_roles.py \
-         tests/unit/test_iterative_deepening.py tests/unit/test_ml_encoding.py \
-         README.md CLAUDE.md docs/RESEARCH.md docs/IMPLEMENTATION_ROADMAP.md; do
-  echo "https://raw.githubusercontent.com/fllubber12/ygo-combo-pipeline/$SHA/$f"
-done
-```
-
-### Files to Audit
-
-**Source (11 files):**
-```
-src/ygo_combo/ocg_bindings.py
-src/ygo_combo/engine_interface.py
-src/ygo_combo/paths.py
-src/ygo_combo/combo_enumeration.py
-src/ygo_combo/state_representation.py
-src/ygo_combo/transposition_table.py
-src/ygo_combo/zobrist.py
-src/ygo_combo/parallel_search.py
-src/ygo_combo/card_roles.py
-src/ygo_combo/iterative_deepening.py
-src/ygo_combo/ml_encoding.py
-```
-
-**Tests (7 files):**
-```
-tests/unit/test_state.py
-tests/unit/test_zobrist.py
-tests/unit/test_parallel.py
-tests/unit/test_card_roles.py
-tests/unit/test_iterative_deepening.py
-tests/unit/test_ml_encoding.py
-tests/README.md
-```
-
-**Docs (4 files):**
-```
-README.md
-CLAUDE.md
-docs/RESEARCH.md
-docs/IMPLEMENTATION_ROADMAP.md
-```
-
-**Config (2 files):**
-```
-config/locked_library.json
-config/evaluation_config.json
 ```
 
 ### Fix Document Format
@@ -552,41 +308,45 @@ This ensures fixes can be applied mechanically without ambiguity.
 
 | File | Purpose |
 |------|---------|
-| `src/ygo_combo/ocg_bindings.py` | CFFI bindings, MSG_*/QUERY_* constants |
-| `src/ygo_combo/engine_interface.py` | EngineContext, callbacks, parsing |
-| `src/ygo_combo/paths.py` | Centralized path configuration |
+| `src/ygo_combo/engine/bindings.py` | CFFI bindings, MSG_*/QUERY_* constants |
+| `src/ygo_combo/engine/interface.py` | EngineContext, callbacks, parsing |
+| `src/ygo_combo/engine/paths.py` | Centralized path configuration |
+| `src/ygo_combo/engine/state.py` | BoardSignature, IntermediateState, evaluation |
+| `src/ygo_combo/engine/duel_factory.py` | Duel creation and deck loading |
 | `src/ygo_combo/combo_enumeration.py` | Core DFS enumeration engine |
-| `src/ygo_combo/state_representation.py` | BoardSignature, IntermediateState, evaluation |
-| `src/ygo_combo/transposition_table.py` | Memoization cache with depth-preferred eviction |
-| `src/ygo_combo/zobrist.py` | O(1) incremental Zobrist hashing |
-| `src/ygo_combo/parallel_search.py` | Parallel enumeration across starting hands |
-| `src/ygo_combo/card_roles.py` | Card role classification for move ordering |
-| `src/ygo_combo/iterative_deepening.py` | Iterative deepening search wrapper |
-| `src/ygo_combo/ml_encoding.py` | ML-compatible state encoding (ygo-agent format) |
-| `src/ygo_combo/card_validator.py` | Verified card data validation (anti-hallucination) |
+| `src/ygo_combo/enumeration/handlers.py` | MSG_* handlers used during enumeration |
+| `src/ygo_combo/search/transposition.py` | Memoization cache with depth-preferred eviction |
+| `src/ygo_combo/search/parallel.py` | Parallel enumeration across starting hands |
+| `src/ygo_combo/search/iddfs.py` | Iterative deepening search wrapper |
+| `src/ygo_combo/utils/hashing.py` | O(1) incremental Zobrist hashing |
+| `src/ygo_combo/cards/roles.py` | Card role classification for move ordering |
+| `src/ygo_combo/cards/validator.py` | Verified card data validation (anti-hallucination) |
+| `src/ygo_combo/encoding/ml.py` | ML-compatible state encoding (ygo-agent format) |
+| `src/ygo_combo/sampling.py`, `ranking.py`, `checkpoint.py` | Hand sampling, result ranking, resumable runs |
 | `config/locked_library.json` | **LOCKED** - Crystal Beast Fiendsmith library (19 extra deck). DO NOT MODIFY without user approval. |
 | `config/verified_cards.json` | **LOCKED** - Triple-verified card data (48 cards). Checksum-protected. DO NOT MODIFY without audit. |
 | `config/card_roles.json` | Manual card role overrides |
 | `config/evaluation_config.json` | Board evaluation weights |
+| `scripts/run_pipeline.py` | End-to-end pipeline (sampling → enumeration → ranking) |
 | `scripts/setup_deck.py` | Card lookup and deck validation |
 | `scripts/validate_engine.py` | Engine validation tests |
 | `scripts/validate_verified_cards.py` | Pre-commit validation with integrity checksum |
 | `scripts/validate_library_integrity.py` | Pre-commit library validation |
 | `scripts/generate_lock_checksum.py` | Generate/update integrity checksum after audit |
-| `docs/RESEARCH.md` | Game AI research report |
-| `docs/IMPLEMENTATION_ROADMAP.md` | P0-P4 prioritized improvements |
-| `docs/CB_FIENDSMITH_SETUP_GUIDE.md` | Crystal Beast Fiendsmith setup guide |
+| `scripts/README.md` | Index of every script by purpose |
+| `docs/index.md` | Documentation index |
 
 ---
 
 ## Environment Requirements
 
 ```bash
-# Required environment variable
-export YGOPRO_SCRIPTS_PATH=/path/to/ygopro-core/scripts
+# Required environment variable: a ProjectIgnis/CardScripts checkout
+# (the directory containing utility.lua and official/)
+export YGOPRO_SCRIPTS_PATH=/path/to/CardScripts
 
-# Required files
-cards.cdb              # Card database in project root
+# Required files (both gitignored)
+cards.cdb                         # Card database in project root
 src/ygo_combo/build/libygo.dylib  # Built ygopro-core library
 ```
 
