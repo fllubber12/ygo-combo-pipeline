@@ -1,0 +1,154 @@
+{
+  "_about": "Which builds of the Toon Chimera deck to compare. Limits are Zach's (2026-12-01): three Toon World, at least one of each Toon and Chimera card, three Fuwalos, three Ash Blossom, one Droll; up to three of anything not limited. Limited cards are from the TCG list effective 2026-10-19 (Toon Table of Contents, Toon Bookmark, Terraforming, One for One, Droll & Lock Bird: 1 each). The Extra Deck is fixed. Going first, one opposing Ash Blossom, every non-engine card valued the same.",
+  "deck_size": {
+    "min": 40,
+    "max": 60
+  },
+  "cards": {
+    "Toon World the Perfect World": {
+      "min": 3,
+      "max": 3,
+      "group": "toon"
+    },
+    "Toon Table of Contents": {
+      "min": 1,
+      "max": 1,
+      "group": "toon"
+    },
+    "Toon Bookmark": {
+      "min": 1,
+      "max": 1,
+      "group": "toon"
+    },
+    "Funny Dark Rabbit": {
+      "min": 1,
+      "max": 3,
+      "group": "toon"
+    },
+    "Comic Cat": {
+      "min": 1,
+      "max": 3,
+      "group": "toon"
+    },
+    "Evil Box": {
+      "min": 1,
+      "max": 3,
+      "group": "toon"
+    },
+    "Dark-Eyes Illusionist Faceless Mage": {
+      "min": 1,
+      "max": 3,
+      "group": "toon"
+    },
+    "Mind Scan": {
+      "min": 1,
+      "max": 3,
+      "group": "toon"
+    },
+    "Toon Terror": {
+      "min": 1,
+      "max": 3,
+      "group": "toon"
+    },
+    "Gazelle the King of Mythical Claws": {
+      "min": 1,
+      "max": 3,
+      "group": "chimera"
+    },
+    "Mirror Swordknight": {
+      "min": 1,
+      "max": 3,
+      "group": "chimera"
+    },
+    "Big-Winged Berfomet": {
+      "min": 1,
+      "max": 3,
+      "group": "chimera"
+    },
+    "Cornfield Coatl": {
+      "min": 1,
+      "max": 3,
+      "group": "chimera"
+    },
+    "Fleeting Phantom Mask Master": {
+      "min": 1,
+      "max": 3,
+      "group": "chimera"
+    },
+    "Chimera Fusion": {
+      "min": 1,
+      "max": 3,
+      "group": "chimera"
+    },
+    "Terraforming": {
+      "min": 0,
+      "max": 1,
+      "group": "other engine"
+    },
+    "One for One": {
+      "min": 0,
+      "max": 1,
+      "group": "other engine"
+    },
+    "Rainbow Bridge Bifrost": {
+      "min": 0,
+      "max": 3,
+      "group": "other engine"
+    },
+    "Nightmare Apprentice": {
+      "min": 0,
+      "max": 3,
+      "group": "other engine"
+    },
+    "Mulcharmy Fuwalos": {
+      "min": 3,
+      "max": 3,
+      "group": "non-engine"
+    },
+    "Ash Blossom & Joyous Spring": {
+      "min": 3,
+      "max": 3,
+      "group": "non-engine"
+    },
+    "Droll & Lock Bird": {
+      "min": 1,
+      "max": 1,
+      "group": "non-engine"
+    },
+    "Mulcharmy Purulia": {
+      "min": 0,
+      "max": 3,
+      "group": "non-engine"
+    },
+    "Ghost Ogre & Snow Rabbit": {
+      "min": 0,
+      "max": 3,
+      "group": "non-engine"
+    },
+    "Effect Veiler": {
+      "min": 0,
+      "max": 3,
+      "group": "non-engine"
+    },
+    "Infinite Impermanence": {
+      "min": 0,
+      "max": 3,
+      "group": "non-engine"
+    },
+    "Skull Meister": {
+      "min": 0,
+      "max": 3,
+      "group": "non-engine (Fiend)"
+    },
+    "Multiplying Kuriboh!": {
+      "min": 0,
+      "max": 3,
+      "group": "non-engine (Fiend)"
+    },
+    "Detonating Kuriboh": {
+      "min": 0,
+      "max": 3,
+      "group": "non-engine (Fiend)"
+    }
+  }
+}
