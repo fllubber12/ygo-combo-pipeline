@@ -120,7 +120,9 @@ The Toon Chimera deck (`config/toon_chimera_*.json`) is covered this way, card b
 card, in `tests/integration/test_toon_cards.py`, `test_chimera_cards.py` and
 `test_toon_chimera_extra_deck.py`; `test_toon_chimera_combo.py` plays a published
 combo line and then follows the same line through the enumerator's own branches.
-Use them as the pattern for a new deck.
+Use them as the pattern for a new deck. Cards being considered for other builds of
+that deck, which are not in the imported decklist, are checked the same way in
+`test_toon_chimera_candidates.py`.
 
 A deck file can also be written by hand, in either of two shapes:
 
