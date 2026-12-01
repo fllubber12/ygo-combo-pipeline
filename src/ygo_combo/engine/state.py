@@ -447,6 +447,20 @@ def get_gy_targets() -> set:
     return set(config.get("gy_targets", [])) | set(config.get("fiendsmith_gy_targets", []))
 
 
+def get_non_engine_cards() -> set:
+    """Passcodes of the deck's non-engine cards (hand traps and the like).
+
+    One still in the hand at the end of the turn scores "non_engine_in_hand" of the
+    score weights: it was not spent on the combo and is there for the opponent's turn.
+    """
+    return set(_load_evaluation_config().get("non_engine", []))
+
+
+def get_score_weight(name: str, default: float = 0.0) -> float:
+    """One of the scoring config's score weights."""
+    return _load_evaluation_config().get("score_weights", {}).get(name, default)
+
+
 def get_fiendsmith_gy_targets() -> set:
     """Older name for get_gy_targets()."""
     return get_gy_targets()

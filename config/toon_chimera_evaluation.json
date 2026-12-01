@@ -1,5 +1,5 @@
 {
-  "_instructions": "List the passcodes that make an end board good for this deck. boss_monsters score in a Monster Zone; interaction_pieces score in a Monster Zone or a Spell/Trap Zone (set or face-up); gy_targets score while in the Graveyard. extra_deck_cards is a reference list to copy passcodes from and is not used for scoring.",
+  "_instructions": "List the passcodes that make an end board good for this deck. boss_monsters score in a Monster Zone; interaction_pieces score in a Monster Zone or a Spell/Trap Zone (set or face-up); gy_targets score while in the Graveyard. non_engine cards score non_engine_in_hand for each copy still in the hand at the end of the turn (used by the learning search, scripts/find_line.py). extra_deck_cards is a reference list to copy passcodes from and is not used for scoring.",
   "tier_thresholds": {
     "S": 100,
     "A": 70,
@@ -11,7 +11,8 @@
     "interaction_piece": 30,
     "equipped_link": 20,
     "monster_on_field": 5,
-    "gy_target": 10
+    "gy_target": 10,
+    "non_engine_in_hand": 15
   },
   "boss_monsters": [
     69601012,
@@ -42,6 +43,18 @@
     92565383,
     63136489,
     91500017
+  ],
+  "non_engine": [
+    42141493,
+    84192580,
+    14558127,
+    94145021,
+    59438930,
+    97268402,
+    10045474,
+    67750322,
+    14965712,
+    46789706
   ],
   "extra_deck_cards": {
     "30138615": "Nightmare-Eyes Restrict",

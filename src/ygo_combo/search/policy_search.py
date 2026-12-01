@@ -28,12 +28,14 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 from ..combo_enumeration import (
     DECLARATION_MESSAGES, INFORMATIONAL_MESSAGES, EnumerationEngine,
 )
-from ..engine.bindings import MSG_CHAINING, MSG_RETRY, MSG_SELECT_CHAIN
+from ..engine.bindings import MSG_CHAINING, MSG_NEW_TURN, MSG_RETRY, MSG_SELECT_CHAIN
 from ..engine.board_capture import capture_board_state
 from ..engine.board_types import BoardState
 from ..engine.duel_factory import create_duel
 from ..engine.interface import get_card_name
-from ..engine.state import BoardSignature, evaluate_board_quality
+from ..engine.state import (
+    BoardSignature, evaluate_board_quality, get_non_engine_cards, get_score_weight,
+)
 from ..enumeration import build_chain_response
 from ..enumeration.handlers import automatic_chain_response, is_trigger_choice
 from ..types import Action
@@ -293,7 +295,9 @@ class LinePlayer(EnumerationEngine):
                 of letting the policy continue.
 
         Returns:
-            The line, with its end board if it reached one.
+            The line, with its end board if it reached one. The board is taken
+            when the opponent's turn begins, so effects that last "until the End
+            Phase" or happen in it are over.
         """
         self.lines_played += 1
         steps: List[Step] = []
@@ -302,6 +306,7 @@ class LinePlayer(EnumerationEngine):
         offers: List[Interruption] = []
         interrupted: Optional[Interruption] = None
         last_activated = 0
+        passed = False              # the turn has been ended; playing out the End Phase
 
         def finish(reason: str, duel=None) -> Line:
             line = Line(steps=steps, reason=reason, offers=offers, interrupted=interrupted)
@@ -311,6 +316,10 @@ class LinePlayer(EnumerationEngine):
                 line.cards_out = sum(len(zone) for zone in (
                     p0.hand, p0.monsters, p0.spells, p0.graveyard, p0.banished))
                 line.evaluation = evaluate_board_quality(BoardSignature.from_board_state(line.board))
+                non_engine = get_non_engine_cards()
+                kept = sum(1 for card in p0.hand if card.code in non_engine)
+                line.evaluation["non_engine_in_hand"] = kept
+                line.evaluation["score"] += get_score_weight("non_engine_in_hand") * kept
             return line
 
         duel = create_duel(self.lib, self.main_deck, self.extra_deck,
@@ -325,6 +334,8 @@ class LinePlayer(EnumerationEngine):
                     if msg_type == MSG_CHAINING and msg_data:
                         last_activated = msg_data["code"]
                         continue
+                    if msg_type == MSG_NEW_TURN and passed:
+                        return finish("PASS", duel)     # the opponent's turn has begun
                     if msg_type in INFORMATIONAL_MESSAGES:
                         continue
 
@@ -374,8 +385,7 @@ class LinePlayer(EnumerationEngine):
 
                     action = options[chosen]
                     if action.action_type == "PASS":
-                        steps.append(Step(action, keys[chosen], keys))
-                        return finish("PASS", duel)
+                        passed = True
                     if action.action_type not in IDLE_ACTIONS:
                         count_key = (keys[chosen][0], action.message_type)
                         counts[count_key] = counts.get(count_key, 0) + 1
@@ -386,7 +396,7 @@ class LinePlayer(EnumerationEngine):
                     break
 
                 if status == 0:
-                    return finish("DUEL_END")
+                    return finish("PASS", duel) if passed else finish("DUEL_END")
                 if not responded and status == 1:
                     return finish("STUCK")
                 if len(steps) >= max_steps:

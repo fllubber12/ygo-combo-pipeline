@@ -54,7 +54,7 @@ class TestLinePlayer:
         line = player_for(deck, HAND).play(Policy(), random.Random(1))
 
         assert line.valid
-        assert line.steps[-1].action.action_type == "PASS"
+        assert "PASS" in [step.action.action_type for step in line.steps]
         assert line.board_score >= 0
         assert line.cards_out >= 5                        # at least the starting hand
 
@@ -150,7 +150,7 @@ class TestRabbitLine:
 
     def test_the_stored_actions_replay_to_the_end(self, line):
         assert line.valid
-        assert line.steps[-1].action.action_type == "PASS"
+        assert "PASS" in [step.action.action_type for step in line.steps]
 
     def test_it_passes_every_waypoint_of_the_line_as_described(self, line):
         from ygo_combo.search.policy_search import waypoints_reached
@@ -165,11 +165,12 @@ class TestRabbitLine:
         codes = {zone: [card.code for card in getattr(p0, zone)]
                  for zone in ("monsters", "spells", "hand", "banished")}
 
-        assert self.CHIMERA_KING in codes["monsters"] and self.SWORDKNIGHT in codes["monsters"]
+        assert {self.CHIMERA_KING, self.SWORDKNIGHT, self.A_BAO_A_QU} <= set(codes["monsters"])
         assert {self.MIND_SCAN, self.TOON_TERROR, PERFECT_WORLD} <= set(codes["spells"])
         assert self.CHIMERA_FUSION in codes["hand"]            # recovered from the GY
         assert {ASH_BLOSSOM, DROLL} <= set(codes["hand"])      # hand traps not used up
-        assert self.A_BAO_A_QU in codes["banished"]            # until the End Phase
+        assert self.A_BAO_A_QU not in codes["banished"]        # back from its own effect
+        assert line.evaluation["non_engine_in_hand"] == 2
 
     def test_the_board_is_not_a_brick(self, line):
         assert not line.is_brick
