@@ -15,16 +15,13 @@ Test approach:
 
 import struct
 import io
-import sys
-from pathlib import Path
-sys.path.insert(0, str(Path(__file__).parents[2] / "src" / "ygo_combo"))
 
-from engine.interface import (
+from ygo_combo.engine.interface import (
     init_card_database, load_library, preload_utility_scripts,
     py_card_reader, py_card_reader_done, py_script_reader, py_log_handler,
     ffi, get_card_name, set_lib,
 )
-from engine.bindings import (
+from ygo_combo.engine.bindings import (
     LOCATION_DECK, LOCATION_HAND, LOCATION_EXTRA, LOCATION_MZONE,
     POS_FACEDOWN_DEFENSE, POS_FACEUP_ATTACK,
     LOCATION_GRAVE, LOCATION_SZONE,
@@ -143,7 +140,7 @@ def create_test_duel(lib, main_deck_extra=[]):
         lib.OCG_DuelNewCard(duel, card_info)
 
     # Main deck with Fiendsmith cards
-    from combo_enumeration import load_locked_library, get_deck_lists
+    from ygo_combo.combo_enumeration import load_locked_library, get_deck_lists
     library = load_locked_library()
     main_deck, extra_deck = get_deck_lists(library)
 

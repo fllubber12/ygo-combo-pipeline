@@ -18,7 +18,7 @@ Key Features
 Module Contents
 ---------------
 
-.. automodule:: src.ygo_combo.combo_enumeration
+.. automodule:: ygo_combo.combo_enumeration
    :members:
    :undoc-members:
    :show-inheritance:

@@ -13,7 +13,7 @@ from dataclasses import dataclass, field, asdict
 from typing import List, Dict, Any, Optional, Union, TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from ygo_combo.engine.board_types import BoardState
+    from .engine.board_types import BoardState
 
 # Type alias for hash values - supports both MD5 (str) and Zobrist (int)
 HashValue = Union[str, int]

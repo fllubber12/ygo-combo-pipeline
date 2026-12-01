@@ -3,14 +3,14 @@ Unit tests for the combo ranking module.
 """
 
 import pytest
-from src.ygo_combo.ranking import (
+from ygo_combo.ranking import (
     ComboScore,
     ComboRanker,
     SortKey,
     TIER_ORDER,
     rank_terminals,
 )
-from src.ygo_combo.types import TerminalState, Action
+from ygo_combo.types import TerminalState, Action
 
 
 # =============================================================================

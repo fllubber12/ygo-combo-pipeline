@@ -6,7 +6,7 @@ Distributes work across multiple processes for near-linear speedup.
 Each worker independently enumerates combos from a subset of starting hands.
 
 Usage:
-    from parallel_search import parallel_enumerate, ParallelConfig
+    from ygo_combo.search.parallel import parallel_enumerate, ParallelConfig
 
     config = ParallelConfig(
         deck=deck_list,

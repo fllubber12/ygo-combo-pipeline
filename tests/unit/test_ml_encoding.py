@@ -2,12 +2,9 @@
 """Unit tests for ML encoding module."""
 
 import unittest
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parents[2] / "src" / "ygo_combo"))
 
-from encoding.ml import (
+from ygo_combo.encoding.ml import (
     EncodingConfig, CardFeatures, GlobalFeatures, ActionFeatures,
     CardLocation, CardPosition, CardAttribute, CardType, ActionType,
     StateEncoder, ActionEncoder, HistoryBuffer, ObservationEncoder,

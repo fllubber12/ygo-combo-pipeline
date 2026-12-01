@@ -16,7 +16,7 @@ Core OCG bindings, interface, and state representation.
 Bindings
 --------
 
-.. automodule:: src.ygo_combo.engine.bindings
+.. automodule:: ygo_combo.engine.bindings
    :members:
    :undoc-members:
    :show-inheritance:
@@ -24,7 +24,7 @@ Bindings
 Interface
 ---------
 
-.. automodule:: src.ygo_combo.engine.interface
+.. automodule:: ygo_combo.engine.interface
    :members:
    :undoc-members:
    :show-inheritance:
@@ -32,7 +32,7 @@ Interface
 State
 -----
 
-.. automodule:: src.ygo_combo.engine.state
+.. automodule:: ygo_combo.engine.state
    :members:
    :undoc-members:
    :show-inheritance:
@@ -40,7 +40,7 @@ State
 Paths
 -----
 
-.. automodule:: src.ygo_combo.engine.paths
+.. automodule:: ygo_combo.engine.paths
    :members:
    :undoc-members:
    :show-inheritance:
@@ -48,7 +48,7 @@ Paths
 Board Capture
 -------------
 
-.. automodule:: src.ygo_combo.engine.board_capture
+.. automodule:: ygo_combo.engine.board_capture
    :members:
    :undoc-members:
    :show-inheritance:
@@ -56,7 +56,7 @@ Board Capture
 Duel Factory
 ------------
 
-.. automodule:: src.ygo_combo.engine.duel_factory
+.. automodule:: ygo_combo.engine.duel_factory
    :members:
    :undoc-members:
    :show-inheritance:

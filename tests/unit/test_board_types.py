@@ -10,7 +10,7 @@ These tests verify that the anti-hallucination guards work correctly:
 import pytest
 from dataclasses import FrozenInstanceError
 
-from src.ygo_combo.engine.board_types import CardInfo, PlayerState, BoardState
+from ygo_combo.engine.board_types import CardInfo, PlayerState, BoardState
 
 
 # =============================================================================

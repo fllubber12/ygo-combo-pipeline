@@ -2,13 +2,10 @@
 """Unit tests for parallel search module."""
 
 import unittest
-import sys
-from pathlib import Path
 from math import comb
 
-sys.path.insert(0, str(Path(__file__).parents[2] / "src" / "ygo_combo"))
 
-from search.parallel import (
+from ygo_combo.search.parallel import (
     ParallelConfig,
     ComboResult,
     ParallelResult,

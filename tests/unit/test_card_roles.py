@@ -2,14 +2,12 @@
 """Unit tests for card role classification module."""
 
 import unittest
-import sys
 import tempfile
 import json
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parents[2] / "src" / "ygo_combo"))
 
-from cards.roles import (
+from ygo_combo.cards.roles import (
     CardRole, CardClassification, CardRoleClassifier,
     create_fiendsmith_classifier, get_fiendsmith_classifications,
 )

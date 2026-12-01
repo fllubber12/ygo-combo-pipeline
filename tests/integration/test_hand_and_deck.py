@@ -9,7 +9,7 @@ import io
 import pytest
 
 try:
-    from src.ygo_combo.engine.paths import get_library_path, verify_scripts_path
+    from ygo_combo.engine.paths import get_library_path, verify_scripts_path
     verify_scripts_path()
     ENGINE_AVAILABLE = get_library_path().exists()
 except (OSError, ImportError, FileNotFoundError):
@@ -24,8 +24,8 @@ BRICK_HAND = [HOLACTIE] * 5
 @pytest.fixture(scope="module")
 def engine_setup():
     """Initialize the engine once and return the locked library deck lists."""
-    from src.ygo_combo.engine.duel_factory import get_deck_lists, load_locked_library
-    from src.ygo_combo.engine.interface import init_card_database, load_library, set_lib
+    from ygo_combo.engine.duel_factory import get_deck_lists, load_locked_library
+    from ygo_combo.engine.interface import init_card_database, load_library, set_lib
 
     if not init_card_database():
         pytest.skip("Could not initialize card database")
@@ -45,8 +45,8 @@ class TestBoardCaptureUsesStartingHand:
 
     def test_brick_hand_is_captured_as_dealt(self, engine_setup):
         """A hand with nothing to play ends with exactly that hand still in hand."""
-        import src.ygo_combo.combo_enumeration as ce
-        from src.ygo_combo.combo_enumeration import EnumerationEngine
+        import ygo_combo.combo_enumeration as ce
+        from ygo_combo.combo_enumeration import EnumerationEngine
 
         original = (ce.MAX_DEPTH, ce.MAX_PATHS)
         ce.MAX_DEPTH, ce.MAX_PATHS = 6, 50
@@ -70,11 +70,11 @@ class TestCreateDuelDeck:
     """create_duel puts the requested cards in the deck."""
 
     def _deck_count(self, lib, duel):
-        from src.ygo_combo.engine.bindings import LOCATION_DECK
+        from ygo_combo.engine.bindings import LOCATION_DECK
         return lib.OCG_DuelQueryCount(duel, 0, LOCATION_DECK)
 
     def test_main_deck_is_padded_to_forty_by_default(self, engine_setup):
-        from src.ygo_combo.engine.duel_factory import create_duel
+        from ygo_combo.engine.duel_factory import create_duel
 
         lib = engine_setup["lib"]
         duel = create_duel(lib, [HOLACTIE] * 7, [], starting_hand=BRICK_HAND)
@@ -84,7 +84,7 @@ class TestCreateDuelDeck:
             lib.OCG_DestroyDuel(duel)
 
     def test_main_deck_is_exact_without_padding(self, engine_setup):
-        from src.ygo_combo.engine.duel_factory import create_duel
+        from ygo_combo.engine.duel_factory import create_duel
 
         lib = engine_setup["lib"]
         duel = create_duel(lib, [HOLACTIE] * 7, [], starting_hand=BRICK_HAND, pad_main_deck=False)
@@ -98,7 +98,7 @@ class TestEnumerateFromHandUsesGivenDeck:
     """enumerate_from_hand builds the duel from the deck it is given."""
 
     def _extra_deck_codes(self, **kwargs):
-        from src.ygo_combo.combo_enumeration import enumerate_from_hand
+        from ygo_combo.combo_enumeration import enumerate_from_hand
 
         with contextlib.redirect_stdout(io.StringIO()):
             result = enumerate_from_hand(

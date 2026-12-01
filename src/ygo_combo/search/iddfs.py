@@ -6,7 +6,7 @@ Searches at increasing depth limits to find shortest combos first.
 Each iteration warms up the transposition table for the next.
 
 Usage:
-    from iterative_deepening import IterativeDeepeningSearch, SearchConfig
+    from ygo_combo.search.iddfs import IterativeDeepeningSearch, SearchConfig
 
     config = SearchConfig(
         max_depth=25,

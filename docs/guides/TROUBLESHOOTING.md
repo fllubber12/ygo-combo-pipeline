@@ -43,7 +43,7 @@
 **Solution:**
 1. Ensure you're in the project root directory
 2. Run tests with `python -m pytest tests/` (not just `pytest`)
-3. Verify `tests/conftest.py` adds `src/ygo_combo` to path
+3. Install the package (`pip install -e .`) or keep `pythonpath = ["src", "scripts"]` in `pyproject.toml`; import it as `ygo_combo`
 
 ### Pre-commit Hook Fails
 

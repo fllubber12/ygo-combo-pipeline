@@ -9,8 +9,8 @@ import json
 
 import pytest
 
-from src.ygo_combo.engine import state
-from src.ygo_combo.engine.state import BoardSignature, evaluate_board_quality
+from ygo_combo.engine import state
+from ygo_combo.engine.state import BoardSignature, evaluate_board_quality
 
 BOSS, INTERACTION, GY_PIECE, OTHER = 111, 222, 333, 444
 

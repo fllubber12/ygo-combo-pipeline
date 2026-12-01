@@ -7,15 +7,12 @@ engine to be available (YGOPRO_SCRIPTS_PATH set).
 """
 
 import pytest
-import sys
-from pathlib import Path
 from unittest.mock import patch, MagicMock
 
-sys.path.insert(0, str(Path(__file__).parents[2] / "src" / "ygo_combo"))
 
 # Check if engine is available
 try:
-    from src.ygo_combo.engine.paths import get_scripts_path
+    from ygo_combo.engine.paths import get_scripts_path
     get_scripts_path()
     ENGINE_AVAILABLE = True
 except (ImportError, EnvironmentError):
@@ -31,15 +28,15 @@ class TestEnumerateFromHandInterface:
 
     def test_function_exists(self):
         """enumerate_from_hand should be importable."""
-        from src.ygo_combo.combo_enumeration import enumerate_from_hand
+        from ygo_combo.combo_enumeration import enumerate_from_hand
         assert callable(enumerate_from_hand)
 
     def test_returns_dict(self):
         """enumerate_from_hand should return a dict even on error."""
-        from src.ygo_combo.combo_enumeration import enumerate_from_hand
+        from ygo_combo.combo_enumeration import enumerate_from_hand
 
         # Mock the dependencies to avoid needing actual engine
-        with patch('src.ygo_combo.combo_enumeration.init_card_database') as mock_init:
+        with patch('ygo_combo.combo_enumeration.init_card_database') as mock_init:
             mock_init.side_effect = Exception("No engine")
 
             result = enumerate_from_hand(
@@ -57,9 +54,9 @@ class TestEnumerateFromHandInterface:
 
     def test_empty_result_on_error(self):
         """enumerate_from_hand should return empty results on error."""
-        from src.ygo_combo.combo_enumeration import enumerate_from_hand
+        from ygo_combo.combo_enumeration import enumerate_from_hand
 
-        with patch('src.ygo_combo.combo_enumeration.init_card_database') as mock_init:
+        with patch('ygo_combo.combo_enumeration.init_card_database') as mock_init:
             mock_init.side_effect = Exception("No engine")
 
             result = enumerate_from_hand(
@@ -80,8 +77,8 @@ class TestParallelWorkerInterface:
 
     def test_worker_init_sets_globals(self):
         """_worker_init should set global worker state."""
-        from src.ygo_combo.search.parallel import _worker_init
-        import src.ygo_combo.search.parallel as parallel
+        from ygo_combo.search.parallel import _worker_init
+        import ygo_combo.search.parallel as parallel
 
         deck = [1, 2, 3, 4, 5]
         max_depth = 15
@@ -96,7 +93,7 @@ class TestParallelWorkerInterface:
 
     def test_enumerate_hand_returns_combo_result(self):
         """_enumerate_hand should return ComboResult on error."""
-        from src.ygo_combo.search.parallel import _enumerate_hand, ComboResult, _worker_init
+        from ygo_combo.search.parallel import _enumerate_hand, ComboResult, _worker_init
 
         # Initialize worker state
         _worker_init([1, 2, 3, 4, 5], 10, 10)
@@ -111,7 +108,7 @@ class TestParallelWorkerInterface:
 
     def test_worker_batch_processes_all_hands(self):
         """_worker_batch should process all hands in batch."""
-        from src.ygo_combo.search.parallel import _worker_batch, _worker_init
+        from ygo_combo.search.parallel import _worker_batch, _worker_init
 
         _worker_init([1, 2, 3, 4, 5], 10, 10)
 
@@ -134,7 +131,7 @@ class TestParallelResultAggregation:
 
     def test_unique_terminals_aggregated(self):
         """Results should aggregate unique terminal hashes."""
-        from src.ygo_combo.search.parallel import ComboResult, ParallelResult
+        from ygo_combo.search.parallel import ComboResult, ParallelResult
 
         results = [
             ComboResult(
@@ -184,7 +181,7 @@ class TestParallelCheckpoint:
 
     def test_checkpoint_dataclass_creation(self):
         """ParallelCheckpoint should be creatable with all fields."""
-        from src.ygo_combo.search.parallel import ParallelCheckpoint
+        from ygo_combo.search.parallel import ParallelCheckpoint
 
         checkpoint = ParallelCheckpoint(
             version=1,
@@ -205,7 +202,7 @@ class TestParallelCheckpoint:
 
     def test_save_and_load_checkpoint(self, tmp_path):
         """Checkpoint should be saveable and loadable."""
-        from src.ygo_combo.search.parallel import (
+        from ygo_combo.search.parallel import (
             ParallelCheckpoint,
             save_parallel_checkpoint,
             load_parallel_checkpoint,
@@ -245,7 +242,7 @@ class TestParallelCheckpoint:
 
     def test_save_uncompressed(self, tmp_path):
         """Checkpoint should be saveable without compression."""
-        from src.ygo_combo.search.parallel import (
+        from ygo_combo.search.parallel import (
             ParallelCheckpoint,
             save_parallel_checkpoint,
             load_parallel_checkpoint,
@@ -275,14 +272,14 @@ class TestParallelCheckpoint:
 
     def test_load_nonexistent_raises(self, tmp_path):
         """Loading nonexistent checkpoint should raise FileNotFoundError."""
-        from src.ygo_combo.search.parallel import load_parallel_checkpoint
+        from ygo_combo.search.parallel import load_parallel_checkpoint
 
         with pytest.raises(FileNotFoundError):
             load_parallel_checkpoint(tmp_path / "nonexistent.json")
 
     def test_config_hash_deterministic(self):
         """Config hash should be deterministic for same config."""
-        from src.ygo_combo.search.parallel import ParallelConfig, _config_hash
+        from ygo_combo.search.parallel import ParallelConfig, _config_hash
 
         config1 = ParallelConfig(
             deck=[1, 2, 3, 4, 5],
@@ -301,7 +298,7 @@ class TestParallelCheckpoint:
 
     def test_config_hash_differs_for_different_config(self):
         """Config hash should differ for different configs."""
-        from src.ygo_combo.search.parallel import ParallelConfig, _config_hash
+        from ygo_combo.search.parallel import ParallelConfig, _config_hash
 
         config1 = ParallelConfig(deck=[1, 2, 3], hand_size=3, max_depth=25)
         config2 = ParallelConfig(deck=[1, 2, 3, 4], hand_size=3, max_depth=25)
@@ -310,7 +307,7 @@ class TestParallelCheckpoint:
 
     def test_checkpoint_with_results(self, tmp_path):
         """Checkpoint should optionally include full results."""
-        from src.ygo_combo.search.parallel import (
+        from ygo_combo.search.parallel import (
             ParallelCheckpoint,
             save_parallel_checkpoint,
             load_parallel_checkpoint,
@@ -354,7 +351,7 @@ class TestParallelConfigCheckpointOptions:
 
     def test_default_checkpoint_options(self):
         """Default checkpoint options should be sensible."""
-        from src.ygo_combo.search.parallel import ParallelConfig
+        from ygo_combo.search.parallel import ParallelConfig
 
         config = ParallelConfig(deck=[1, 2, 3, 4, 5])
 
@@ -365,7 +362,7 @@ class TestParallelConfigCheckpointOptions:
 
     def test_custom_checkpoint_options(self):
         """Custom checkpoint options should be respected."""
-        from src.ygo_combo.search.parallel import ParallelConfig
+        from ygo_combo.search.parallel import ParallelConfig
         from pathlib import Path
 
         config = ParallelConfig(
@@ -395,7 +392,7 @@ class TestParallelEnumerationWithEngine:
 
     def test_enumerate_from_hand_with_engine(self):
         """enumerate_from_hand should work with actual engine."""
-        from src.ygo_combo.combo_enumeration import enumerate_from_hand
+        from ygo_combo.combo_enumeration import enumerate_from_hand
 
         # Use a simple hand (Engraver + filler)
         ENGRAVER = 60764609
@@ -416,7 +413,7 @@ class TestParallelEnumerationWithEngine:
 
     def test_parallel_enumerate_small_deck(self):
         """parallel_enumerate should work with small test deck."""
-        from src.ygo_combo.search.parallel import parallel_enumerate, ParallelConfig
+        from ygo_combo.search.parallel import parallel_enumerate, ParallelConfig
 
         # Very small deck for testing
         deck = list(range(10))  # 10 synthetic card codes

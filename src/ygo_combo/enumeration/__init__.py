@@ -26,7 +26,7 @@ from .sum_utils import (
 )
 
 # Note: MessageHandlerMixin is imported lazily to avoid circular imports
-# Use: from src.ygo_combo.enumeration.handlers import MessageHandlerMixin
+# Use: from ygo_combo.enumeration.handlers import MessageHandlerMixin
 
 from .responses import (
     # Constants

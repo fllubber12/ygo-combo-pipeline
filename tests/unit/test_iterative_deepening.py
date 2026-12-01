@@ -2,13 +2,10 @@
 """Unit tests for iterative deepening search module."""
 
 import unittest
-import sys
 import time
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parents[2] / "src" / "ygo_combo"))
 
-from search.iddfs import (
+from ygo_combo.search.iddfs import (
     SearchConfig, DepthResult, SearchResult,
     TargetScoreReached, TargetTierReached, TimeBudgetExhausted,
     PathBudgetExhausted, AnyTerminalFound,

@@ -6,7 +6,7 @@ Card validation and role classification.
 Card Roles
 ----------
 
-.. automodule:: src.ygo_combo.cards.roles
+.. automodule:: ygo_combo.cards.roles
    :members:
    :undoc-members:
    :show-inheritance:
@@ -14,7 +14,7 @@ Card Roles
 Card Validator
 --------------
 
-.. automodule:: src.ygo_combo.cards.validator
+.. automodule:: ygo_combo.cards.validator
    :members:
    :undoc-members:
    :show-inheritance:

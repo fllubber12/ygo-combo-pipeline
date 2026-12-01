@@ -10,19 +10,16 @@ Verification checklist:
 - [x] Transposition table correctly stores/retrieves
 """
 
-import sys
 import unittest
-from pathlib import Path
 
 # Add src/ygo_combo to path for imports
-sys.path.insert(0, str(Path(__file__).parents[2] / "src" / "ygo_combo"))
 
-from engine.state import (
+from ygo_combo.engine.state import (
     BoardSignature, IntermediateState, ActionSpec,
     evaluate_board_quality,
 )
-from search.transposition import TranspositionTable, TranspositionEntry
-from engine.bindings import LOCATION_HAND, LOCATION_MZONE, LOCATION_GRAVE
+from ygo_combo.search.transposition import TranspositionTable, TranspositionEntry
+from ygo_combo.engine.bindings import LOCATION_HAND, LOCATION_MZONE, LOCATION_GRAVE
 
 # Card passcode constants for test clarity
 CAESAR = 79559912           # D/D/D Wave High King Caesar

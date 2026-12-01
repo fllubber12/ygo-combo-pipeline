@@ -1,12 +1,10 @@
 """Unit tests for scripts/build_cards_db.py (merging BabelCDB files into cards.cdb)."""
 
 import sqlite3
-import sys
 from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
 
 import build_cards_db
 

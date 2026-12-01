@@ -10,8 +10,8 @@ import struct
 
 import pytest
 
-from src.ygo_combo.engine import interface
-from src.ygo_combo.enumeration import parsers
+from ygo_combo.engine import interface
+from ygo_combo.enumeration import parsers
 
 VERIFIED_CARD = 60764609      # In config/verified_cards.json with level 6
 UNVERIFIED_CARD = 999000001   # Only in the test card database

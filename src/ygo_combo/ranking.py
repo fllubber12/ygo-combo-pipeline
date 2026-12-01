@@ -11,7 +11,7 @@ Scoring Dimensions:
     - resilience: Estimated ability to play through interruptions
 
 Usage:
-    from src.ygo_combo.ranking import ComboRanker, ComboScore
+    from ygo_combo.ranking import ComboRanker, ComboScore
 
     ranker = ComboRanker()
     scored_combos = ranker.score_all(terminals)

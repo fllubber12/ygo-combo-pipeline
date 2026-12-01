@@ -10,8 +10,8 @@ import pytest
 from typing import List, Dict, Any, Optional
 from unittest.mock import patch
 
-from src.ygo_combo.enumeration.handlers import MessageHandlerMixin
-from src.ygo_combo.types import Action
+from ygo_combo.enumeration.handlers import MessageHandlerMixin
+from ygo_combo.types import Action
 
 
 # Mock get_card_name for all tests
@@ -435,7 +435,7 @@ class TestHandleSelectPlace:
 # Tests for _handle_select_card
 # =============================================================================
 
-@patch('src.ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
+@patch('ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
 class TestHandleSelectCardSingleSelection:
     """Tests for _handle_select_card with min=max=1 (single card selection)."""
 
@@ -539,7 +539,7 @@ class TestHandleSelectCardSingleSelection:
         assert action_999.response_value == [0]
 
 
-@patch('src.ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
+@patch('ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
 class TestHandleSelectCardPrioritization:
     """Tests for _handle_select_card priority sorting."""
 
@@ -599,7 +599,7 @@ class TestHandleSelectCardPrioritization:
         assert codes == [111, 222, 333]
 
 
-@patch('src.ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
+@patch('ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
 class TestHandleSelectCardFailedFiltering:
     """Tests for _handle_select_card failed card filtering."""
 
@@ -675,7 +675,7 @@ class TestHandleSelectCardFailedFiltering:
         assert 111 in codes
 
 
-@patch('src.ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
+@patch('ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
 class TestHandleSelectCardMultiSelect:
     """Tests for _handle_select_card with multi-card selection (min < max)."""
 
@@ -758,7 +758,7 @@ class TestHandleSelectCardMultiSelect:
         assert len(harness.recorded_recurses) == 1
 
 
-@patch('src.ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
+@patch('ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
 class TestHandleSelectCardContextHash:
     """Tests for context hash tracking in _handle_select_card."""
 
@@ -839,7 +839,7 @@ class TestActionHistoryChaining:
 # Tests for _handle_select_sum
 # =============================================================================
 
-@patch('src.ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
+@patch('ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
 class TestHandleSelectSumCancel:
     """Tests for SELECT_SUM_CANCEL branch in _handle_select_sum."""
 
@@ -892,7 +892,7 @@ class TestHandleSelectSumCancel:
         assert struct.unpack("<i", cancel_action.response_bytes)[0] == -1
 
 
-@patch('src.ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
+@patch('ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
 class TestHandleSelectSumBasicCombinations:
     """Tests for basic combination finding in _handle_select_sum."""
 
@@ -951,7 +951,7 @@ class TestHandleSelectSumBasicCombinations:
         assert harness.recorded_recurses[0][0].action_type == "SELECT_SUM_CANCEL"
 
 
-@patch('src.ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
+@patch('ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
 class TestHandleSelectSumDeduplication:
     """Tests for deduplication by card code in _handle_select_sum."""
 
@@ -995,7 +995,7 @@ class TestHandleSelectSumDeduplication:
         assert len(combo_actions) == 3
 
 
-@patch('src.ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
+@patch('ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
 class TestHandleSelectSumFailedCardMarking:
     """Tests for failed card marking in _handle_select_sum."""
 
@@ -1076,7 +1076,7 @@ class TestHandleSelectSumFailedCardMarking:
         assert len(harness.marked_failed) == 0
 
 
-@patch('src.ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
+@patch('ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
 class TestHandleSelectSumFallback:
     """Tests for fallback behavior in _handle_select_sum."""
 
@@ -1127,7 +1127,7 @@ class TestHandleSelectSumFallback:
         assert "SELECT_SUM_FALLBACK" not in action_types
 
 
-@patch('src.ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
+@patch('ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
 class TestHandleSelectSumResponseFormat:
     """Tests for SELECT_SUM response format."""
 
@@ -1223,7 +1223,7 @@ class MockIntermediateState:
         return self._hash_value
 
 
-@patch('src.ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
+@patch('ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
 class TestHandleIdleBranching:
     """Tests for _handle_idle branching on different action types."""
 
@@ -1302,7 +1302,7 @@ class TestHandleIdleBranching:
         assert "End Phase" in action.description
 
 
-@patch('src.ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
+@patch('ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
 class TestHandleIdleActionFormat:
     """Tests for _handle_idle action response formats."""
 
@@ -1366,11 +1366,11 @@ class TestHandleIdleActionFormat:
         assert struct.unpack("<I", action.response_bytes)[0] == expected_value
 
 
-@patch('src.ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
+@patch('ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
 class TestHandleIdleDeduplication:
     """Tests for _handle_idle transposition table deduplication."""
 
-    @patch('src.ygo_combo.enumeration.handlers.IntermediateState')
+    @patch('ygo_combo.enumeration.handlers.IntermediateState')
     def test_deduplication_enabled_skips_duplicate_state(self, mock_state_class):
         """Handler should skip processing when state is already in transposition table."""
         harness = HandlerHarness(dedupe_intermediate=True)
@@ -1395,7 +1395,7 @@ class TestHandleIdleDeduplication:
         assert len(harness.recorded_recurses) == 0
         assert harness.intermediate_states_pruned == 1
 
-    @patch('src.ygo_combo.enumeration.handlers.IntermediateState')
+    @patch('ygo_combo.enumeration.handlers.IntermediateState')
     def test_deduplication_disabled_no_pruning(self, mock_state_class):
         """Handler should not prune when dedupe_intermediate is False."""
         harness = HandlerHarness(dedupe_intermediate=False)
@@ -1413,7 +1413,7 @@ class TestHandleIdleDeduplication:
         mock_state_class.from_engine.assert_not_called()
         assert len(harness.recorded_recurses) == 1
 
-    @patch('src.ygo_combo.enumeration.handlers.IntermediateState')
+    @patch('ygo_combo.enumeration.handlers.IntermediateState')
     def test_stores_state_in_transposition_table(self, mock_state_class):
         """Handler should store new states in transposition table."""
         harness = HandlerHarness(dedupe_intermediate=True)
@@ -1440,7 +1440,7 @@ class TestHandleIdleDeduplication:
 # Tests for _handle_select_unselect_card
 # =============================================================================
 
-@patch('src.ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
+@patch('ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
 class TestHandleSelectUnselectCardBasic:
     """Tests for _handle_select_unselect_card basic functionality."""
 
@@ -1500,7 +1500,7 @@ class TestHandleSelectUnselectCardBasic:
         assert harness.recorded_recurses[0][0].action_type == "SELECT_UNSELECT_SELECT"
 
 
-@patch('src.ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
+@patch('ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
 class TestHandleSelectUnselectCardDeduplication:
     """Tests for _handle_select_unselect_card deduplication behavior."""
 
@@ -1551,11 +1551,11 @@ class TestHandleSelectUnselectCardDeduplication:
 # Tests for _handle_select_tribute
 # =============================================================================
 
-@patch('src.ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
+@patch('ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
 class TestHandleSelectTributeBasic:
     """Tests for _handle_select_tribute basic functionality."""
 
-    @patch('src.ygo_combo.enumeration.handlers.find_valid_tribute_combinations')
+    @patch('ygo_combo.enumeration.handlers.find_valid_tribute_combinations')
     def test_creates_tribute_branches(self, mock_find_combos):
         """Handler should create one branch per valid tribute combination."""
         mock_find_combos.return_value = [[0], [1], [0, 1]]
@@ -1578,7 +1578,7 @@ class TestHandleSelectTributeBasic:
         action_types = [r[0].action_type for r in harness.recorded_recurses]
         assert all(t == "SELECT_TRIBUTE" for t in action_types)
 
-    @patch('src.ygo_combo.enumeration.handlers.find_valid_tribute_combinations')
+    @patch('ygo_combo.enumeration.handlers.find_valid_tribute_combinations')
     def test_cancel_when_cancelable(self, mock_find_combos):
         """Handler should create cancel branch when cancelable=True."""
         mock_find_combos.return_value = [[0]]
@@ -1599,7 +1599,7 @@ class TestHandleSelectTributeBasic:
         assert "SELECT_TRIBUTE" in action_types
         assert "SELECT_TRIBUTE_CANCEL" in action_types
 
-    @patch('src.ygo_combo.enumeration.handlers.find_valid_tribute_combinations')
+    @patch('ygo_combo.enumeration.handlers.find_valid_tribute_combinations')
     def test_no_cancel_when_not_cancelable(self, mock_find_combos):
         """Handler should not create cancel branch when cancelable=False."""
         mock_find_combos.return_value = [[0]]
@@ -1619,11 +1619,11 @@ class TestHandleSelectTributeBasic:
         assert harness.recorded_recurses[0][0].action_type == "SELECT_TRIBUTE"
 
 
-@patch('src.ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
+@patch('ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
 class TestHandleSelectTributeDeduplication:
     """Tests for _handle_select_tribute deduplication behavior."""
 
-    @patch('src.ygo_combo.enumeration.handlers.find_valid_tribute_combinations')
+    @patch('ygo_combo.enumeration.handlers.find_valid_tribute_combinations')
     def test_dedupe_by_sorted_codes(self, mock_find_combos):
         """Same card codes should produce one branch (deduplication)."""
         # Two combos with same codes but different indices
@@ -1648,7 +1648,7 @@ class TestHandleSelectTributeDeduplication:
         assert len(harness.recorded_recurses) == 1
         assert harness.recorded_recurses[0][0].action_type == "SELECT_TRIBUTE"
 
-    @patch('src.ygo_combo.enumeration.handlers.find_valid_tribute_combinations')
+    @patch('ygo_combo.enumeration.handlers.find_valid_tribute_combinations')
     def test_different_codes_different_branches(self, mock_find_combos):
         """Different card codes should produce separate branches."""
         mock_find_combos.return_value = [[0], [1]]  # Different codes
@@ -1670,11 +1670,11 @@ class TestHandleSelectTributeDeduplication:
         assert len(harness.recorded_recurses) == 2
 
 
-@patch('src.ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
+@patch('ygo_combo.enumeration.handlers.get_card_name', mock_get_card_name)
 class TestHandleSelectTributeFallback:
     """Tests for _handle_select_tribute fallback behavior."""
 
-    @patch('src.ygo_combo.enumeration.handlers.find_valid_tribute_combinations')
+    @patch('ygo_combo.enumeration.handlers.find_valid_tribute_combinations')
     def test_fallback_when_no_valid_combos(self, mock_find_combos):
         """Handler should create fallback when no valid combos and not cancelable."""
         mock_find_combos.return_value = []  # No valid combos
@@ -1696,7 +1696,7 @@ class TestHandleSelectTributeFallback:
         assert harness.recorded_recurses[0][0].action_type == "SELECT_TRIBUTE_FALLBACK"
         assert "Fallback" in harness.recorded_recurses[0][0].description
 
-    @patch('src.ygo_combo.enumeration.handlers.find_valid_tribute_combinations')
+    @patch('ygo_combo.enumeration.handlers.find_valid_tribute_combinations')
     def test_no_fallback_when_cancelable(self, mock_find_combos):
         """Handler should not create fallback when cancelable (cancel option exists)."""
         mock_find_combos.return_value = []  # No valid combos

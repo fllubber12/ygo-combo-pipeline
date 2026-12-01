@@ -7,7 +7,7 @@ All functions are pure and deterministic, making them ideal for unit testing.
 
 import struct
 import pytest
-from src.ygo_combo.enumeration.responses import (
+from ygo_combo.enumeration.responses import (
     # Constants
     IDLE_RESPONSE_SUMMON,
     IDLE_RESPONSE_SPSUMMON,

@@ -28,7 +28,7 @@ logger = logging.getLogger(__name__)
 
 def main():
     """Main entry point for combo enumeration CLI."""
-    import ygo_combo.combo_enumeration as ce
+    from . import combo_enumeration as ce
 
     # Register signal handlers for graceful shutdown
     signal.signal(signal.SIGINT, _signal_handler)

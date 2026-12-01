@@ -4,14 +4,14 @@
 import pytest
 from math import comb
 
-from src.ygo_combo.sampling import (
+from ygo_combo.sampling import (
     HandComposition,
     Stratum,
     SamplingConfig,
     SamplingResult,
     StratifiedSampler,
 )
-from src.ygo_combo.cards.roles import CardRole, CardRoleClassifier, CardClassification
+from ygo_combo.cards.roles import CardRole, CardRoleClassifier, CardClassification
 
 
 # =============================================================================

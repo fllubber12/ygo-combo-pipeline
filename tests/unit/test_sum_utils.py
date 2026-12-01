@@ -6,7 +6,7 @@ Tests the pure sum combination algorithms used for Xyz/Synchro/Ritual material s
 
 import pytest
 from math import comb
-from src.ygo_combo.enumeration.sum_utils import (
+from ygo_combo.enumeration.sum_utils import (
     find_valid_sum_combinations,
     find_sum_combinations_flexible,
 )

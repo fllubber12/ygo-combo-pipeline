@@ -29,42 +29,22 @@ from itertools import combinations
 from typing import List, TYPE_CHECKING
 
 # Import shared types
-try:
-    from ..types import Action
-    from ..engine.interface import get_card_name
-    from ..engine.state import IntermediateState
-    from ..engine.board_capture import capture_board_state
-    from ..engine.bindings import (
-        MSG_IDLE, MSG_SELECT_CARD, MSG_SELECT_PLACE, MSG_SELECT_POSITION,
-        MSG_SELECT_OPTION, MSG_SELECT_UNSELECT_CARD, MSG_SELECT_SUM,
-        MSG_SELECT_TRIBUTE,
-    )
-    from ..search.transposition import TranspositionEntry
-    from .responses import (
-        build_activate_response, build_pass_response, build_select_card_response,
-        build_select_tribute_response,
-    )
-    from .sum_utils import find_valid_sum_combinations
-    from .parsers import find_valid_tribute_combinations
-except ImportError:
-    # Fallback for direct execution (sys.path includes src/ygo_combo)
-    # Note: Must import from src.ygo_combo.types, not types (collision with Python stdlib)
-    from src.ygo_combo.types import Action
-    from engine.interface import get_card_name
-    from engine.state import IntermediateState
-    from engine.board_capture import capture_board_state
-    from engine.bindings import (
-        MSG_IDLE, MSG_SELECT_CARD, MSG_SELECT_PLACE, MSG_SELECT_POSITION,
-        MSG_SELECT_OPTION, MSG_SELECT_UNSELECT_CARD, MSG_SELECT_SUM,
-        MSG_SELECT_TRIBUTE,
-    )
-    from search.transposition import TranspositionEntry
-    from enumeration.responses import (
-        build_activate_response, build_pass_response, build_select_card_response,
-        build_select_tribute_response,
-    )
-    from enumeration.sum_utils import find_valid_sum_combinations
-    from enumeration.parsers import find_valid_tribute_combinations
+from ..types import Action
+from ..engine.interface import get_card_name
+from ..engine.state import IntermediateState
+from ..engine.board_capture import capture_board_state
+from ..engine.bindings import (
+    MSG_IDLE, MSG_SELECT_CARD, MSG_SELECT_PLACE, MSG_SELECT_POSITION,
+    MSG_SELECT_OPTION, MSG_SELECT_UNSELECT_CARD, MSG_SELECT_SUM,
+    MSG_SELECT_TRIBUTE,
+)
+from ..search.transposition import TranspositionEntry
+from .responses import (
+    build_activate_response, build_pass_response, build_select_card_response,
+    build_select_tribute_response,
+)
+from .sum_utils import find_valid_sum_combinations
+from .parsers import find_valid_tribute_combinations
 
 
 class MessageHandlerMixin:

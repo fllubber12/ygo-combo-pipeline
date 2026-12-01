@@ -94,8 +94,8 @@ KNOWN_HANDS = {
 @pytest.fixture(scope="module")
 def engine_setup():
     """Initialize engine once per test module."""
-    from src.ygo_combo.engine.interface import init_card_database, load_library, set_lib
-    from src.ygo_combo.engine.duel_factory import load_locked_library, get_deck_lists
+    from ygo_combo.engine.interface import init_card_database, load_library, set_lib
+    from ygo_combo.engine.duel_factory import load_locked_library, get_deck_lists
 
     if not init_card_database():
         pytest.skip("Could not initialize card database")
@@ -116,8 +116,8 @@ def engine_setup():
 @pytest.fixture
 def enumeration_engine(engine_setup):
     """Create fresh EnumerationEngine for each test."""
-    from src.ygo_combo.combo_enumeration import EnumerationEngine
-    import src.ygo_combo.combo_enumeration as combo_enumeration
+    from ygo_combo.combo_enumeration import EnumerationEngine
+    import ygo_combo.combo_enumeration as combo_enumeration
 
     combo_enumeration.MAX_PATHS = MAX_PATHS
     combo_enumeration.MAX_DEPTH = MAX_DEPTH
@@ -280,8 +280,8 @@ class TestDeterminism:
 
     def test_same_hand_same_count_three_runs(self, engine_setup):
         """Run enumeration 3 times and verify identical terminal counts."""
-        from src.ygo_combo.combo_enumeration import EnumerationEngine
-        import src.ygo_combo.combo_enumeration as combo_enumeration
+        from ygo_combo.combo_enumeration import EnumerationEngine
+        import ygo_combo.combo_enumeration as combo_enumeration
 
         combo_enumeration.MAX_PATHS = MAX_PATHS
         combo_enumeration.MAX_DEPTH = MAX_DEPTH
@@ -336,10 +336,10 @@ def capture_baselines():
         print("ERROR: Set YGOPRO_SCRIPTS_PATH to capture baselines")
         return
 
-    from src.ygo_combo.engine.interface import init_card_database, load_library, set_lib
-    from src.ygo_combo.engine.duel_factory import load_locked_library, get_deck_lists
-    from src.ygo_combo.combo_enumeration import EnumerationEngine
-    import src.ygo_combo.combo_enumeration as combo_enumeration
+    from ygo_combo.engine.interface import init_card_database, load_library, set_lib
+    from ygo_combo.engine.duel_factory import load_locked_library, get_deck_lists
+    from ygo_combo.combo_enumeration import EnumerationEngine
+    import ygo_combo.combo_enumeration as combo_enumeration
 
     init_card_database()
     lib = load_library()

@@ -5,7 +5,9 @@ Based on ocgapi.h and ocgapi_types.h from:
 https://github.com/edo9300/ygopro-core
 
 Usage:
-    from src.cffi.ocg_bindings import ffi, lib
+    from ygo_combo.engine.bindings import ffi, load_library
+
+    lib = load_library()
 
     # Get version
     major, minor = ffi.new("int*"), ffi.new("int*")

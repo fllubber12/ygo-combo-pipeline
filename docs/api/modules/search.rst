@@ -6,7 +6,7 @@ Search algorithms including IDDFS, parallel search, and transposition tables.
 Iterative Deepening
 -------------------
 
-.. automodule:: src.ygo_combo.search.iddfs
+.. automodule:: ygo_combo.search.iddfs
    :members:
    :undoc-members:
    :show-inheritance:
@@ -14,7 +14,7 @@ Iterative Deepening
 Transposition Table
 -------------------
 
-.. automodule:: src.ygo_combo.search.transposition
+.. automodule:: ygo_combo.search.transposition
    :members:
    :undoc-members:
    :show-inheritance:
@@ -22,7 +22,7 @@ Transposition Table
 Parallel Search
 ---------------
 
-.. automodule:: src.ygo_combo.search.parallel
+.. automodule:: ygo_combo.search.parallel
    :members:
    :undoc-members:
    :show-inheritance:

@@ -8,10 +8,7 @@ import sqlite3
 import struct
 from typing import Union, Dict, Any, Tuple, List, BinaryIO
 
-try:
-    from ..cards.validator import CardValidator, CardNotVerifiedError
-except ImportError:
-    from cards.validator import CardValidator, CardNotVerifiedError
+from ..cards.validator import CardValidator, CardNotVerifiedError
 
 
 # =============================================================================
@@ -305,10 +302,7 @@ def _get_card_validator() -> CardValidator:
 def _level_from_card_db(code: int) -> int:
     """Level, Rank or Link Rating from cards.cdb (0 if the card is not found)."""
     # Imported here because the engine package imports this module.
-    try:
-        from ..engine import interface
-    except ImportError:
-        from engine import interface
+    from ..engine import interface
 
     db = interface.get_card_db()
     if db is None:

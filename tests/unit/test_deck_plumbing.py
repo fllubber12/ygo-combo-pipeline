@@ -7,14 +7,10 @@ These run without the engine. They pin four behaviours:
 - an explicit deck is modelled faithfully (real copies, minus the starting hand)
 """
 
-import sys
-from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parents[2] / "src"))
-sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
 
 
 # =============================================================================
@@ -25,29 +21,29 @@ class TestRemoveHandFromDeck:
     """Test removing the starting hand's copies from a decklist."""
 
     def test_removes_one_copy_per_hand_card(self):
-        from src.ygo_combo.engine.duel_factory import remove_hand_from_deck
+        from ygo_combo.engine.duel_factory import remove_hand_from_deck
 
         deck = [1, 1, 1, 2, 2, 3]
 
         assert remove_hand_from_deck(deck, [1, 2]) == [1, 1, 2, 3]
 
     def test_removes_multiple_copies(self):
-        from src.ygo_combo.engine.duel_factory import remove_hand_from_deck
+        from ygo_combo.engine.duel_factory import remove_hand_from_deck
 
         assert remove_hand_from_deck([1, 1, 1, 2], [1, 1, 1]) == [2]
 
     def test_ignores_hand_cards_not_in_deck(self):
-        from src.ygo_combo.engine.duel_factory import remove_hand_from_deck
+        from ygo_combo.engine.duel_factory import remove_hand_from_deck
 
         assert remove_hand_from_deck([1, 2], [9, 9]) == [1, 2]
 
     def test_does_not_remove_more_copies_than_exist(self):
-        from src.ygo_combo.engine.duel_factory import remove_hand_from_deck
+        from ygo_combo.engine.duel_factory import remove_hand_from_deck
 
         assert remove_hand_from_deck([1, 2], [1, 1]) == [2]
 
     def test_does_not_mutate_inputs(self):
-        from src.ygo_combo.engine.duel_factory import remove_hand_from_deck
+        from ygo_combo.engine.duel_factory import remove_hand_from_deck
 
         deck, hand = [1, 1, 2], [1]
         remove_hand_from_deck(deck, hand)
@@ -62,9 +58,9 @@ class TestRemoveHandFromDeck:
 
 def _run_enumerate_from_hand(**kwargs):
     """Call enumerate_from_hand with the engine mocked; return the engine constructor mock."""
-    from src.ygo_combo.combo_enumeration import enumerate_from_hand
+    from ygo_combo.combo_enumeration import enumerate_from_hand
 
-    module = "src.ygo_combo.combo_enumeration"
+    module = "ygo_combo.combo_enumeration"
     engine_cls = MagicMock()
     engine_cls.return_value.enumerate_from_hand.return_value = []
     engine_cls.return_value.paths_explored = 0
@@ -131,7 +127,7 @@ class TestWorkerDeck:
     """Test that workers enumerate with the configured main and extra deck."""
 
     def test_worker_init_stores_extra_deck(self):
-        from src.ygo_combo.search import parallel
+        from ygo_combo.search import parallel
 
         parallel._worker_init([1, 2, 3], 10, 10, [50, 51])
 
@@ -139,26 +135,26 @@ class TestWorkerDeck:
         assert parallel._worker_extra_deck == [50, 51]
 
     def test_worker_init_extra_deck_defaults_to_none(self):
-        from src.ygo_combo.search import parallel
+        from ygo_combo.search import parallel
 
         parallel._worker_init([1, 2, 3], 10, 10)
 
         assert parallel._worker_extra_deck is None
 
     def test_enumerate_hand_passes_both_decks(self):
-        from src.ygo_combo.search import parallel
+        from ygo_combo.search import parallel
 
         parallel._worker_init([1, 2, 3], 10, 10, [50, 51])
         fake = MagicMock(return_value={})
         with patch.object(parallel, "_init_worker_engine"), \
-                patch("src.ygo_combo.combo_enumeration.enumerate_from_hand", fake):
+                patch("ygo_combo.combo_enumeration.enumerate_from_hand", fake):
             parallel._enumerate_hand((1, 2, 3, 4, 5))
 
         assert fake.call_args.kwargs["deck"] == [1, 2, 3]
         assert fake.call_args.kwargs["extra_deck"] == [50, 51]
 
     def test_config_accepts_extra_deck(self):
-        from src.ygo_combo.search.parallel import ParallelConfig
+        from ygo_combo.search.parallel import ParallelConfig
 
         config = ParallelConfig(deck=list(range(40)), extra_deck=[50, 51], num_workers=1)
 
@@ -166,7 +162,7 @@ class TestWorkerDeck:
         assert config.total_hands() == 658008  # C(40, 5): the extra deck is never dealt
 
     def test_config_hash_changes_with_extra_deck(self):
-        from src.ygo_combo.search.parallel import ParallelConfig, _config_hash
+        from ygo_combo.search.parallel import ParallelConfig, _config_hash
 
         base = ParallelConfig(deck=[1, 2, 3, 4, 5], num_workers=1)
         with_extra = ParallelConfig(deck=[1, 2, 3, 4, 5], extra_deck=[50], num_workers=1)

@@ -9,29 +9,16 @@ import logging
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
-# Support both relative imports (package) and absolute imports (sys.path)
-try:
-    from .bindings import (
-        ffi,
-        LOCATION_DECK, LOCATION_HAND, LOCATION_EXTRA,
-        POS_FACEDOWN_DEFENSE, POS_FACEUP_ATTACK,
-    )
-    from .interface import (
-        preload_utility_scripts, set_lib,
-        py_card_reader, py_card_reader_done, py_script_reader, py_log_handler,
-    )
-    from .paths import LOCKED_LIBRARY_PATH
-except ImportError:
-    from engine.bindings import (
-        ffi,
-        LOCATION_DECK, LOCATION_HAND, LOCATION_EXTRA,
-        POS_FACEDOWN_DEFENSE, POS_FACEUP_ATTACK,
-    )
-    from engine.interface import (
-        preload_utility_scripts, set_lib,
-        py_card_reader, py_card_reader_done, py_script_reader, py_log_handler,
-    )
-    from engine.paths import LOCKED_LIBRARY_PATH
+from .bindings import (
+    ffi,
+    LOCATION_DECK, LOCATION_HAND, LOCATION_EXTRA,
+    POS_FACEDOWN_DEFENSE, POS_FACEUP_ATTACK,
+)
+from .interface import (
+    preload_utility_scripts, set_lib,
+    py_card_reader, py_card_reader_done, py_script_reader, py_log_handler,
+)
+from .paths import LOCKED_LIBRARY_PATH
 
 logger = logging.getLogger(__name__)
 
@@ -55,10 +42,7 @@ def preload_card_scripts(lib, duel, card_codes: List[int]) -> int:
     Returns:
         Number of scripts successfully loaded
     """
-    try:
-        from .interface import get_scripts_path
-    except ImportError:
-        from engine.interface import get_scripts_path
+    from .interface import get_scripts_path
 
     script_path = get_scripts_path()
     loaded = 0

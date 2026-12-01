@@ -10,29 +10,16 @@ import logging
 import struct
 from typing import Dict, List, Optional, Any, Union
 
-# Support both relative imports (package) and absolute imports (sys.path)
-try:
-    from .bindings import (
-        ffi,
-        LOCATION_HAND, LOCATION_MZONE, LOCATION_SZONE,
-        LOCATION_GRAVE, LOCATION_REMOVED, LOCATION_EXTRA,
-        QUERY_CODE, QUERY_POSITION, QUERY_ATTACK, QUERY_DEFENSE, QUERY_END,
-    )
-    from .interface import get_card_name
-    from .state import BoardSignature, IntermediateState
-    from .board_types import BoardState
-    from ..enumeration.parsers import read_u32, read_i32
-except ImportError:
-    from engine.bindings import (
-        ffi,
-        LOCATION_HAND, LOCATION_MZONE, LOCATION_SZONE,
-        LOCATION_GRAVE, LOCATION_REMOVED, LOCATION_EXTRA,
-        QUERY_CODE, QUERY_POSITION, QUERY_ATTACK, QUERY_DEFENSE, QUERY_END,
-    )
-    from engine.interface import get_card_name
-    from engine.state import BoardSignature, IntermediateState
-    from engine.board_types import BoardState
-    from enumeration.parsers import read_u32, read_i32
+from .bindings import (
+    ffi,
+    LOCATION_HAND, LOCATION_MZONE, LOCATION_SZONE,
+    LOCATION_GRAVE, LOCATION_REMOVED, LOCATION_EXTRA,
+    QUERY_CODE, QUERY_POSITION, QUERY_ATTACK, QUERY_DEFENSE, QUERY_END,
+)
+from .interface import get_card_name
+from .state import BoardSignature, IntermediateState
+from .board_types import BoardState
+from ..enumeration.parsers import read_u32, read_i32
 
 logger = logging.getLogger(__name__)
 

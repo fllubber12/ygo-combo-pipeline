@@ -71,10 +71,7 @@ class BoardSignature:
         Returns 64-bit integer hash. Use this instead of hash() for
         transposition table lookups - supports O(1) incremental updates.
         """
-        try:
-            from utils.hashing import zobrist_hash
-        except ImportError:
-            from ..utils.hashing import zobrist_hash
+        from ..utils.hashing import zobrist_hash
         return zobrist_hash(self)
 
     def to_dict(self) -> dict:
@@ -271,10 +268,7 @@ class IntermediateState:
 
         Returns 64-bit integer hash.
         """
-        try:
-            from utils.hashing import zobrist_hash_intermediate
-        except ImportError:
-            from ..utils.hashing import zobrist_hash_intermediate
+        from ..utils.hashing import zobrist_hash_intermediate
         return zobrist_hash_intermediate(self)
 
     def to_dict(self) -> dict:

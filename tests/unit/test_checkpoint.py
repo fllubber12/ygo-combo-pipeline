@@ -11,7 +11,7 @@ import gzip
 from pathlib import Path
 from datetime import datetime
 
-from src.ygo_combo.checkpoint import (
+from ygo_combo.checkpoint import (
     Checkpoint,
     CheckpointMetadata,
     CheckpointConfig,
@@ -24,7 +24,7 @@ from src.ygo_combo.checkpoint import (
     restore_engine_from_checkpoint,
     CheckpointManager,
 )
-from src.ygo_combo.search.transposition import TranspositionTable, TranspositionEntry
+from ygo_combo.search.transposition import TranspositionTable, TranspositionEntry
 
 
 class TestCheckpointMetadata:

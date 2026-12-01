@@ -24,7 +24,7 @@ class TestSumEnumerationProperties:
     @settings(max_examples=100)
     def test_sum_combinations_valid(self, must_cards, can_cards, target):
         """All returned combinations should sum to at least target."""
-        from src.ygo_combo.enumeration.sum_utils import find_valid_sum_combinations
+        from ygo_combo.enumeration.sum_utils import find_valid_sum_combinations
 
         # Skip if no cards to select from
         assume(len(must_cards) + len(can_cards) > 0)
@@ -60,7 +60,7 @@ class TestSumEnumerationProperties:
     @settings(max_examples=50)
     def test_exact_match_combinations(self, cards):
         """Exact match combinations should sum to exactly target."""
-        from src.ygo_combo.enumeration.sum_utils import find_valid_sum_combinations
+        from ygo_combo.enumeration.sum_utils import find_valid_sum_combinations
 
         target = sum(cards)  # Use sum of all cards as target
 
@@ -91,7 +91,7 @@ class TestSumEnumerationProperties:
     @settings(max_examples=50)
     def test_combination_count_bounded(self, levels):
         """Number of combinations should be at most 2^n."""
-        from src.ygo_combo.enumeration.sum_utils import find_valid_sum_combinations
+        from ygo_combo.enumeration.sum_utils import find_valid_sum_combinations
 
         can_select = [{"value": level} for level in levels]
         target = 1  # Very low target to get many combinations
@@ -119,7 +119,7 @@ class TestSumEnumerationProperties:
     @settings(max_examples=50)
     def test_variable_level_cards(self, level1, level2):
         """Cards with variable levels should be handled correctly."""
-        from src.ygo_combo.enumeration.sum_utils import find_valid_sum_combinations
+        from ygo_combo.enumeration.sum_utils import find_valid_sum_combinations
 
         # Skip if level2 is 0 (not variable) or same as level1
         assume(level2 > 0 and level2 != level1)
@@ -150,7 +150,7 @@ class TestSumEnumerationProperties:
     @settings(max_examples=50)
     def test_must_select_always_included(self, must_levels, can_levels):
         """Must-select cards should always be included in the sum."""
-        from src.ygo_combo.enumeration.sum_utils import find_valid_sum_combinations
+        from ygo_combo.enumeration.sum_utils import find_valid_sum_combinations
 
         must_sum = sum(must_levels)
         target = must_sum  # Target is exactly the must-select sum
@@ -191,7 +191,7 @@ class TestCheckpointSerialization:
     @settings(max_examples=50)
     def test_progress_round_trip(self, paths_explored, terminals_found, max_depth_seen):
         """CheckpointProgress should survive serialization round-trip."""
-        from src.ygo_combo.checkpoint import CheckpointProgress
+        from ygo_combo.checkpoint import CheckpointProgress
         from dataclasses import asdict
 
         progress = CheckpointProgress(
@@ -220,7 +220,7 @@ class TestCheckpointSerialization:
     @settings(max_examples=50)
     def test_transposition_stats_hit_rate(self, hit_count, miss_count):
         """Transposition table hit rate should be correctly calculated."""
-        from src.ygo_combo.search.transposition import TranspositionTable
+        from ygo_combo.search.transposition import TranspositionTable
 
         tt = TranspositionTable(max_size=1000)
         tt.hits = hit_count

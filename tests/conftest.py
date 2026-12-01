@@ -1,11 +1,7 @@
 """Shared pytest fixtures for ygo-combo-pipeline tests."""
 
 import pytest
-import sys
-from pathlib import Path
 
-# Add src to path for imports
-sys.path.insert(0, str(Path(__file__).parents[1] / "src" / "ygo_combo"))
 
 
 # Card passcode constants for tests

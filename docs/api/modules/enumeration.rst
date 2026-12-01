@@ -6,7 +6,7 @@ Message parsing and response building for ygopro-core interaction.
 Parsers
 -------
 
-.. automodule:: src.ygo_combo.enumeration.parsers
+.. automodule:: ygo_combo.enumeration.parsers
    :members:
    :undoc-members:
    :show-inheritance:
@@ -14,7 +14,7 @@ Parsers
 Responses
 ---------
 
-.. automodule:: src.ygo_combo.enumeration.responses
+.. automodule:: ygo_combo.enumeration.responses
    :members:
    :undoc-members:
    :show-inheritance:
@@ -22,7 +22,7 @@ Responses
 Sum Utilities
 -------------
 
-.. automodule:: src.ygo_combo.enumeration.sum_utils
+.. automodule:: ygo_combo.enumeration.sum_utils
    :members:
    :undoc-members:
    :show-inheritance:

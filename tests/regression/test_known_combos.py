@@ -45,8 +45,8 @@ SP_LITTLE_KNIGHT_CODE = 29301450  # S:P Little Knight
 @pytest.fixture(scope="module")
 def engine_setup():
     """Initialize engine once per test module."""
-    from src.ygo_combo.engine.interface import init_card_database, load_library, set_lib
-    from src.ygo_combo.engine.duel_factory import load_locked_library, get_deck_lists
+    from ygo_combo.engine.interface import init_card_database, load_library, set_lib
+    from ygo_combo.engine.duel_factory import load_locked_library, get_deck_lists
 
     if not init_card_database():
         pytest.skip("Could not initialize card database")
@@ -67,8 +67,8 @@ def engine_setup():
 @pytest.fixture
 def enumeration_engine(engine_setup):
     """Create fresh EnumerationEngine for each test."""
-    from src.ygo_combo.combo_enumeration import EnumerationEngine
-    import src.ygo_combo.combo_enumeration as combo_enumeration
+    from ygo_combo.combo_enumeration import EnumerationEngine
+    import ygo_combo.combo_enumeration as combo_enumeration
 
     combo_enumeration.MAX_PATHS = MAX_PATHS
     combo_enumeration.MAX_DEPTH = MAX_DEPTH
@@ -85,8 +85,8 @@ def enumeration_engine(engine_setup):
 @pytest.fixture
 def gold_standard_engine(engine_setup):
     """Create EnumerationEngine with higher limits for gold standard tests."""
-    from src.ygo_combo.combo_enumeration import EnumerationEngine
-    import src.ygo_combo.combo_enumeration as combo_enumeration
+    from ygo_combo.combo_enumeration import EnumerationEngine
+    import ygo_combo.combo_enumeration as combo_enumeration
 
     combo_enumeration.MAX_PATHS = GOLD_STANDARD_MAX_PATHS
     combo_enumeration.MAX_DEPTH = GOLD_STANDARD_MAX_DEPTH
@@ -113,8 +113,8 @@ class TestEnumerationDeterminism:
         terminals1 = enumeration_engine.enumerate_from_hand(ENGRAVER_HAND)
 
         # Create fresh engine for second run
-        from src.ygo_combo.combo_enumeration import EnumerationEngine
-        import src.ygo_combo.combo_enumeration as combo_enumeration
+        from ygo_combo.combo_enumeration import EnumerationEngine
+        import ygo_combo.combo_enumeration as combo_enumeration
 
         engine2 = EnumerationEngine(
             enumeration_engine.lib,

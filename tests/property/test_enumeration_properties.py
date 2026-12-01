@@ -23,7 +23,7 @@ pytest.importorskip("hypothesis")
 
 # Skip all tests if engine not available
 try:
-    from src.ygo_combo.engine.paths import get_scripts_path
+    from ygo_combo.engine.paths import get_scripts_path
     get_scripts_path()
     ENGINE_AVAILABLE = True
 except (ImportError, EnvironmentError):
@@ -46,8 +46,8 @@ def engine_inputs():
     """Initialise the engine once and return (lib, main_deck, extra_deck)."""
     global _ENGINE_INPUTS
     if _ENGINE_INPUTS is None:
-        from src.ygo_combo.engine.duel_factory import get_deck_lists, load_locked_library
-        from src.ygo_combo.engine.interface import init_card_database, load_library, set_lib
+        from ygo_combo.engine.duel_factory import get_deck_lists, load_locked_library
+        from ygo_combo.engine.interface import init_card_database, load_library, set_lib
 
         if not init_card_database():
             pytest.skip("Could not initialize card database")
@@ -216,10 +216,10 @@ class TestEnumerationTermination:
     def test_enumeration_terminates(self, hand):
         """Enumeration should always terminate within configured limits."""
         # Import here to avoid issues if engine not available
-        from src.ygo_combo.combo_enumeration import EnumerationEngine
+        from ygo_combo.combo_enumeration import EnumerationEngine
 
         # Use very conservative limits for property testing
-        import src.ygo_combo.combo_enumeration as ce
+        import ygo_combo.combo_enumeration as ce
         original_max_depth = ce.MAX_DEPTH
         original_max_paths = ce.MAX_PATHS
 
@@ -261,8 +261,8 @@ class TestEnumerationDeterminism:
     )
     def test_same_input_same_output(self, hand):
         """Same hand should produce identical results on repeated runs."""
-        from src.ygo_combo.combo_enumeration import EnumerationEngine
-        import src.ygo_combo.combo_enumeration as ce
+        from ygo_combo.combo_enumeration import EnumerationEngine
+        import ygo_combo.combo_enumeration as ce
 
         original_max_depth = ce.MAX_DEPTH
         original_max_paths = ce.MAX_PATHS
@@ -315,9 +315,9 @@ class TestTerminalStructure:
     )
     def test_terminals_have_required_fields(self, hand):
         """All terminal states should have required fields."""
-        from src.ygo_combo.combo_enumeration import EnumerationEngine
-        from src.ygo_combo.engine.board_types import BoardState
-        import src.ygo_combo.combo_enumeration as ce
+        from ygo_combo.combo_enumeration import EnumerationEngine
+        from ygo_combo.engine.board_types import BoardState
+        import ygo_combo.combo_enumeration as ce
 
         original_max_depth = ce.MAX_DEPTH
         original_max_paths = ce.MAX_PATHS
@@ -370,8 +370,8 @@ class TestTranspositionTableInvariants:
     )
     def test_hit_rate_bounded(self, hand):
         """Hit rate should be between 0 and 1."""
-        from src.ygo_combo.combo_enumeration import EnumerationEngine
-        import src.ygo_combo.combo_enumeration as ce
+        from ygo_combo.combo_enumeration import EnumerationEngine
+        import ygo_combo.combo_enumeration as ce
 
         original_max_depth = ce.MAX_DEPTH
         original_max_paths = ce.MAX_PATHS
@@ -411,8 +411,8 @@ class TestTranspositionTableInvariants:
     )
     def test_stores_consistent(self, hand):
         """Stores should be >= table size (some may be overwrites)."""
-        from src.ygo_combo.combo_enumeration import EnumerationEngine
-        import src.ygo_combo.combo_enumeration as ce
+        from ygo_combo.combo_enumeration import EnumerationEngine
+        import ygo_combo.combo_enumeration as ce
 
         original_max_depth = ce.MAX_DEPTH
         original_max_paths = ce.MAX_PATHS
@@ -455,8 +455,8 @@ class TestPathExploration:
     )
     def test_paths_explored_positive(self, hand):
         """At least one path should be explored."""
-        from src.ygo_combo.combo_enumeration import EnumerationEngine
-        import src.ygo_combo.combo_enumeration as ce
+        from ygo_combo.combo_enumeration import EnumerationEngine
+        import ygo_combo.combo_enumeration as ce
 
         original_max_depth = ce.MAX_DEPTH
         original_max_paths = ce.MAX_PATHS
@@ -489,8 +489,8 @@ class TestPathExploration:
     )
     def test_terminal_depth_bounded(self, hand):
         """Terminal depths should be within max_depth."""
-        from src.ygo_combo.combo_enumeration import EnumerationEngine
-        import src.ygo_combo.combo_enumeration as ce
+        from ygo_combo.combo_enumeration import EnumerationEngine
+        import ygo_combo.combo_enumeration as ce
 
         original_max_depth = ce.MAX_DEPTH
         original_max_paths = ce.MAX_PATHS
@@ -528,8 +528,8 @@ class TestActionSequence:
     )
     def test_action_sequence_length_matches_depth(self, hand):
         """Action sequence length should match terminal depth."""
-        from src.ygo_combo.combo_enumeration import EnumerationEngine
-        import src.ygo_combo.combo_enumeration as ce
+        from ygo_combo.combo_enumeration import EnumerationEngine
+        import ygo_combo.combo_enumeration as ce
 
         original_max_depth = ce.MAX_DEPTH
         original_max_paths = ce.MAX_PATHS
@@ -564,8 +564,8 @@ class TestActionSequence:
     )
     def test_actions_have_required_fields(self, hand):
         """All actions should have required fields."""
-        from src.ygo_combo.combo_enumeration import EnumerationEngine
-        import src.ygo_combo.combo_enumeration as ce
+        from ygo_combo.combo_enumeration import EnumerationEngine
+        import ygo_combo.combo_enumeration as ce
 
         original_max_depth = ce.MAX_DEPTH
         original_max_paths = ce.MAX_PATHS
@@ -619,7 +619,7 @@ class TestSumEnumerationProperties:
     @settings(max_examples=100)
     def test_sum_combinations_valid(self, must_cards, can_cards, target):
         """All returned combinations should sum to at least target."""
-        from src.ygo_combo.enumeration.sum_utils import find_valid_sum_combinations
+        from ygo_combo.enumeration.sum_utils import find_valid_sum_combinations
 
         # Skip if no cards to select from
         assume(len(must_cards) + len(can_cards) > 0)
@@ -655,7 +655,7 @@ class TestSumEnumerationProperties:
     @settings(max_examples=50)
     def test_exact_match_combinations(self, cards):
         """Exact match combinations should sum to exactly target."""
-        from src.ygo_combo.enumeration.sum_utils import find_valid_sum_combinations
+        from ygo_combo.enumeration.sum_utils import find_valid_sum_combinations
 
         target = sum(cards)  # Use sum of all cards as target
 
