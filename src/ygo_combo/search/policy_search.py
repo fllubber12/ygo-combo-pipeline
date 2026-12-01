@@ -62,6 +62,7 @@ MAX_OCCURRENCE = 3              # "the 4th and later time this choice comes up" 
 INVALID_SCORE = -1.0
 WAYPOINT_SCORE = 1000.0         # per waypoint reached; outweighs any board
 WAYPOINT_BIAS = 5.0             # extra weight for the option that is the next waypoint
+LATER_WAYPOINT_BIAS = 2.0       # ... and for one that is a waypoint further down the line
 LENGTH_PENALTY = 0.01           # per action; breaks ties towards the shorter line
 
 
@@ -290,7 +291,10 @@ class LinePlayer(EnumerationEngine):
             max_steps: Lines longer than this are abandoned.
             waypoints: Plays of a known line, in order. The option that is the
                 next waypoint is made much more likely (not certain: the same
-                text can also turn up where the known line does not mean it).
+                text can also turn up where the known line does not mean it), and
+                an option that is a later waypoint somewhat more likely, which
+                gets a hand that starts elsewhere onto the line (searching the
+                card the line opens with, for example).
             then_pass: End the turn as soon as the forced steps are done, instead
                 of letting the policy continue.
 
@@ -379,8 +383,10 @@ class LinePlayer(EnumerationEngine):
                         bias = None
                         reached = waypoints_reached(waypoints, [s.action.description for s in steps])
                         if reached < len(waypoints):
-                            bias = [WAYPOINT_BIAS if waypoints[reached] in a.description else 0.0
-                                    for a in options]
+                            later = waypoints[reached + 1:]
+                            bias = [WAYPOINT_BIAS if waypoints[reached] in a.description
+                                    else LATER_WAYPOINT_BIAS if any(w in a.description for w in later)
+                                    else 0.0 for a in options]
                         chosen = rng.choices(range(len(options)), policy.probabilities(keys, bias))[0]
 
                     action = options[chosen]
