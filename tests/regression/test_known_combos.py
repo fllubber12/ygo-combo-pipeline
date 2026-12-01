@@ -204,6 +204,9 @@ class TestTerminalStructure:
 
         for term in terminals:
             board = term.board_state
+            # board_state is a typed BoardState; compare on its dict form
+            if hasattr(board, "to_dict"):
+                board = board.to_dict()
             assert 'player0' in board, "Missing player0 in board_state"
 
             p0 = board['player0']

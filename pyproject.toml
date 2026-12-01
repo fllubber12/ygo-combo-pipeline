@@ -29,9 +29,10 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=7.0",
-    "pytest-cov",  # TODO: Configure coverage reporting
-    "mypy",        # TODO: Add type checking to CI
-    "ruff",        # TODO: Add linting to CI
+    "pytest-cov",
+    "hypothesis>=6.0",
+    "mypy",
+    "ruff",
 ]
 
 [project.urls]
@@ -43,6 +44,10 @@ testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_functions = ["test_*"]
 addopts = "-v"
+markers = [
+    "slow: long-running engine tests",
+    "timeout: per-test time limit (enforced when pytest-timeout is installed)",
+]
 
 [tool.ruff]
 line-length = 100

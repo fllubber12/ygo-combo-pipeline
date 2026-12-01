@@ -36,6 +36,29 @@ pytestmark = pytest.mark.skipif(
 
 
 # =============================================================================
+# ENGINE SETUP
+# =============================================================================
+
+_ENGINE_INPUTS = None
+
+
+def engine_inputs():
+    """Initialise the engine once and return (lib, main_deck, extra_deck)."""
+    global _ENGINE_INPUTS
+    if _ENGINE_INPUTS is None:
+        from src.ygo_combo.engine.duel_factory import get_deck_lists, load_locked_library
+        from src.ygo_combo.engine.interface import init_card_database, load_library, set_lib
+
+        if not init_card_database():
+            pytest.skip("Could not initialize card database")
+        lib = load_library()
+        set_lib(lib)
+        main_deck, extra_deck = get_deck_lists(load_locked_library())
+        _ENGINE_INPUTS = (lib, main_deck, extra_deck)
+    return _ENGINE_INPUTS
+
+
+# =============================================================================
 # CARD LIBRARY LOADING
 # =============================================================================
 
@@ -193,7 +216,7 @@ class TestEnumerationTermination:
     def test_enumeration_terminates(self, hand):
         """Enumeration should always terminate within configured limits."""
         # Import here to avoid issues if engine not available
-        from src.ygo_combo.combo_enumeration import EnumerationEngine, load_locked_library
+        from src.ygo_combo.combo_enumeration import EnumerationEngine
 
         # Use very conservative limits for property testing
         import src.ygo_combo.combo_enumeration as ce
@@ -204,11 +227,11 @@ class TestEnumerationTermination:
             ce.MAX_DEPTH = 10  # Shallow depth for fast testing
             ce.MAX_PATHS = 100  # Few paths for fast testing
 
-            library = load_locked_library()
+            lib, main_deck, extra_deck = engine_inputs()
             engine = EnumerationEngine(
-                lib=None,  # Will use global lib
-                main_deck=library["main_deck"],
-                extra_deck=library["extra_deck"],
+                lib=lib,
+                main_deck=main_deck,
+                extra_deck=extra_deck,
                 verbose=False,
                 dedupe_boards=True,
                 dedupe_intermediate=True,
@@ -238,7 +261,7 @@ class TestEnumerationDeterminism:
     )
     def test_same_input_same_output(self, hand):
         """Same hand should produce identical results on repeated runs."""
-        from src.ygo_combo.combo_enumeration import EnumerationEngine, load_locked_library
+        from src.ygo_combo.combo_enumeration import EnumerationEngine
         import src.ygo_combo.combo_enumeration as ce
 
         original_max_depth = ce.MAX_DEPTH
@@ -248,15 +271,15 @@ class TestEnumerationDeterminism:
             ce.MAX_DEPTH = 10
             ce.MAX_PATHS = 100
 
-            library = load_locked_library()
+            lib, main_deck, extra_deck = engine_inputs()
 
             # Run enumeration twice
             results = []
             for _ in range(2):
                 engine = EnumerationEngine(
-                    lib=None,
-                    main_deck=library["main_deck"],
-                    extra_deck=library["extra_deck"],
+                    lib=lib,
+                    main_deck=main_deck,
+                    extra_deck=extra_deck,
                     verbose=False,
                     dedupe_boards=True,
                     dedupe_intermediate=True,
@@ -292,7 +315,8 @@ class TestTerminalStructure:
     )
     def test_terminals_have_required_fields(self, hand):
         """All terminal states should have required fields."""
-        from src.ygo_combo.combo_enumeration import EnumerationEngine, load_locked_library
+        from src.ygo_combo.combo_enumeration import EnumerationEngine
+        from src.ygo_combo.engine.board_types import BoardState
         import src.ygo_combo.combo_enumeration as ce
 
         original_max_depth = ce.MAX_DEPTH
@@ -302,11 +326,11 @@ class TestTerminalStructure:
             ce.MAX_DEPTH = 10
             ce.MAX_PATHS = 100
 
-            library = load_locked_library()
+            lib, main_deck, extra_deck = engine_inputs()
             engine = EnumerationEngine(
-                lib=None,
-                main_deck=library["main_deck"],
-                extra_deck=library["extra_deck"],
+                lib=lib,
+                main_deck=main_deck,
+                extra_deck=extra_deck,
                 verbose=False,
             )
             terminals = engine.enumerate_from_hand(hand)
@@ -321,7 +345,9 @@ class TestTerminalStructure:
 
                 # Check types
                 assert isinstance(terminal.action_sequence, list)
-                assert isinstance(terminal.board_state, dict)
+                # board_state is a typed BoardState (a plain dict is still allowed,
+                # matching TerminalState.board_state: Union[Dict, BoardState])
+                assert isinstance(terminal.board_state, (dict, BoardState))
                 assert isinstance(terminal.depth, int)
                 assert terminal.depth >= 0
 
@@ -344,7 +370,7 @@ class TestTranspositionTableInvariants:
     )
     def test_hit_rate_bounded(self, hand):
         """Hit rate should be between 0 and 1."""
-        from src.ygo_combo.combo_enumeration import EnumerationEngine, load_locked_library
+        from src.ygo_combo.combo_enumeration import EnumerationEngine
         import src.ygo_combo.combo_enumeration as ce
 
         original_max_depth = ce.MAX_DEPTH
@@ -354,11 +380,11 @@ class TestTranspositionTableInvariants:
             ce.MAX_DEPTH = 10
             ce.MAX_PATHS = 100
 
-            library = load_locked_library()
+            lib, main_deck, extra_deck = engine_inputs()
             engine = EnumerationEngine(
-                lib=None,
-                main_deck=library["main_deck"],
-                extra_deck=library["extra_deck"],
+                lib=lib,
+                main_deck=main_deck,
+                extra_deck=extra_deck,
                 verbose=False,
                 dedupe_intermediate=True,
             )
@@ -385,7 +411,7 @@ class TestTranspositionTableInvariants:
     )
     def test_stores_consistent(self, hand):
         """Stores should be >= table size (some may be overwrites)."""
-        from src.ygo_combo.combo_enumeration import EnumerationEngine, load_locked_library
+        from src.ygo_combo.combo_enumeration import EnumerationEngine
         import src.ygo_combo.combo_enumeration as ce
 
         original_max_depth = ce.MAX_DEPTH
@@ -395,11 +421,11 @@ class TestTranspositionTableInvariants:
             ce.MAX_DEPTH = 10
             ce.MAX_PATHS = 100
 
-            library = load_locked_library()
+            lib, main_deck, extra_deck = engine_inputs()
             engine = EnumerationEngine(
-                lib=None,
-                main_deck=library["main_deck"],
-                extra_deck=library["extra_deck"],
+                lib=lib,
+                main_deck=main_deck,
+                extra_deck=extra_deck,
                 verbose=False,
                 dedupe_intermediate=True,
             )
@@ -429,7 +455,7 @@ class TestPathExploration:
     )
     def test_paths_explored_positive(self, hand):
         """At least one path should be explored."""
-        from src.ygo_combo.combo_enumeration import EnumerationEngine, load_locked_library
+        from src.ygo_combo.combo_enumeration import EnumerationEngine
         import src.ygo_combo.combo_enumeration as ce
 
         original_max_depth = ce.MAX_DEPTH
@@ -439,11 +465,11 @@ class TestPathExploration:
             ce.MAX_DEPTH = 10
             ce.MAX_PATHS = 100
 
-            library = load_locked_library()
+            lib, main_deck, extra_deck = engine_inputs()
             engine = EnumerationEngine(
-                lib=None,
-                main_deck=library["main_deck"],
-                extra_deck=library["extra_deck"],
+                lib=lib,
+                main_deck=main_deck,
+                extra_deck=extra_deck,
                 verbose=False,
             )
             engine.enumerate_from_hand(hand)
@@ -463,7 +489,7 @@ class TestPathExploration:
     )
     def test_terminal_depth_bounded(self, hand):
         """Terminal depths should be within max_depth."""
-        from src.ygo_combo.combo_enumeration import EnumerationEngine, load_locked_library
+        from src.ygo_combo.combo_enumeration import EnumerationEngine
         import src.ygo_combo.combo_enumeration as ce
 
         original_max_depth = ce.MAX_DEPTH
@@ -473,11 +499,11 @@ class TestPathExploration:
             ce.MAX_DEPTH = 10
             ce.MAX_PATHS = 100
 
-            library = load_locked_library()
+            lib, main_deck, extra_deck = engine_inputs()
             engine = EnumerationEngine(
-                lib=None,
-                main_deck=library["main_deck"],
-                extra_deck=library["extra_deck"],
+                lib=lib,
+                main_deck=main_deck,
+                extra_deck=extra_deck,
                 verbose=False,
             )
             terminals = engine.enumerate_from_hand(hand)
@@ -502,7 +528,7 @@ class TestActionSequence:
     )
     def test_action_sequence_length_matches_depth(self, hand):
         """Action sequence length should match terminal depth."""
-        from src.ygo_combo.combo_enumeration import EnumerationEngine, load_locked_library
+        from src.ygo_combo.combo_enumeration import EnumerationEngine
         import src.ygo_combo.combo_enumeration as ce
 
         original_max_depth = ce.MAX_DEPTH
@@ -512,11 +538,11 @@ class TestActionSequence:
             ce.MAX_DEPTH = 10
             ce.MAX_PATHS = 100
 
-            library = load_locked_library()
+            lib, main_deck, extra_deck = engine_inputs()
             engine = EnumerationEngine(
-                lib=None,
-                main_deck=library["main_deck"],
-                extra_deck=library["extra_deck"],
+                lib=lib,
+                main_deck=main_deck,
+                extra_deck=extra_deck,
                 verbose=False,
             )
             terminals = engine.enumerate_from_hand(hand)
@@ -538,7 +564,7 @@ class TestActionSequence:
     )
     def test_actions_have_required_fields(self, hand):
         """All actions should have required fields."""
-        from src.ygo_combo.combo_enumeration import EnumerationEngine, load_locked_library
+        from src.ygo_combo.combo_enumeration import EnumerationEngine
         import src.ygo_combo.combo_enumeration as ce
 
         original_max_depth = ce.MAX_DEPTH
@@ -548,11 +574,11 @@ class TestActionSequence:
             ce.MAX_DEPTH = 10
             ce.MAX_PATHS = 100
 
-            library = load_locked_library()
+            lib, main_deck, extra_deck = engine_inputs()
             engine = EnumerationEngine(
-                lib=None,
-                main_deck=library["main_deck"],
-                extra_deck=library["extra_deck"],
+                lib=lib,
+                main_deck=main_deck,
+                extra_deck=extra_deck,
                 verbose=False,
             )
             terminals = engine.enumerate_from_hand(hand)
@@ -593,7 +619,7 @@ class TestSumEnumerationProperties:
     @settings(max_examples=100)
     def test_sum_combinations_valid(self, must_cards, can_cards, target):
         """All returned combinations should sum to at least target."""
-        from src.ygo_combo.enumeration.responses import find_valid_sum_combinations
+        from src.ygo_combo.enumeration.sum_utils import find_valid_sum_combinations
 
         # Skip if no cards to select from
         assume(len(must_cards) + len(can_cards) > 0)
@@ -629,7 +655,7 @@ class TestSumEnumerationProperties:
     @settings(max_examples=50)
     def test_exact_match_combinations(self, cards):
         """Exact match combinations should sum to exactly target."""
-        from src.ygo_combo.enumeration.responses import find_valid_sum_combinations
+        from src.ygo_combo.enumeration.sum_utils import find_valid_sum_combinations
 
         target = sum(cards)  # Use sum of all cards as target
 

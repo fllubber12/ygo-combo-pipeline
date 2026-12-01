@@ -116,14 +116,6 @@ def verify_scripts_path() -> bool:
     return True
 
 
-# =============================================================================
-# OUTPUT PATHS
-# =============================================================================
-
-REPORTS_DIR = PROJECT_ROOT / "reports"
-HANDOFFS_DIR = PROJECT_ROOT / "handoffs"
-
-
 if __name__ == "__main__":
     # Quick test of path resolution
     print(f"PROJECT_ROOT: {PROJECT_ROOT}")
