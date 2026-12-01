@@ -4,13 +4,14 @@ Message parsers for combo enumeration.
 Parse binary messages from ygopro-core engine into Python dictionaries.
 """
 import io
+import sqlite3
 import struct
 from typing import Union, Dict, Any, Tuple, List, BinaryIO
 
 try:
-    from ..cards.validator import CardValidator
+    from ..cards.validator import CardValidator, CardNotVerifiedError
 except ImportError:
-    from cards.validator import CardValidator
+    from cards.validator import CardValidator, CardNotVerifiedError
 
 
 # =============================================================================
@@ -301,6 +302,44 @@ def _get_card_validator() -> CardValidator:
     return _card_validator
 
 
+def _level_from_card_db(code: int) -> int:
+    """Level, Rank or Link Rating from cards.cdb (0 if the card is not found)."""
+    # Imported here because the engine package imports this module.
+    try:
+        from ..engine import interface
+    except ImportError:
+        from engine import interface
+
+    db = interface.get_card_db()
+    if db is None:
+        return 0
+    try:
+        row = db.execute("SELECT level FROM datas WHERE id = ?", (code,)).fetchone()
+    except sqlite3.Error:
+        return 0
+    # The low byte is the level; pendulum scales live in the high bytes.
+    return (row[0] or 0) & 0xFF if row else 0
+
+
+def _lookup_level(code: int) -> int:
+    """Level for a card whose MSG_SELECT_SUM entry carried none.
+
+    Verified card data is used when the card has it; every other card falls
+    back to cards.cdb, so this works for any deck.
+
+    Returns:
+        Level, Rank or Link Rating, or 0 if the card is found in neither source.
+    """
+    try:
+        verified = _get_card_validator().get_card(code)
+    except (FileNotFoundError, CardNotVerifiedError):
+        verified = {}
+    for key in ("level", "rank", "link_rating"):
+        if key in verified:
+            return verified[key]
+    return _level_from_card_db(code)
+
+
 def _parse_sum_card_11byte(data: bytes, offset: int, index: int) -> Tuple[dict, int]:
     """Parse a single card entry from MSG_SELECT_SUM (11-byte format).
 
@@ -332,20 +371,9 @@ def _parse_sum_card_11byte(data: bytes, offset: int, index: int) -> Tuple[dict, 
     # Use level1 as primary value; level2 is for variable-level monsters
     effective_level = level1 if 1 <= level1 <= 12 else 0
 
-    # If sum_param is 0 or invalid, try to look up from verified cards
+    # If sum_param carried no usable level, look the card up
     if effective_level == 0:
-        try:
-            validator = _get_card_validator()
-            verified = validator.get_card(code)
-            if verified and 'level' in verified:
-                effective_level = verified['level']
-            elif verified and 'rank' in verified:
-                effective_level = verified['rank']  # For Xyz monsters
-            elif verified and 'link_rating' in verified:
-                effective_level = verified['link_rating']  # For Link monsters
-        except FileNotFoundError:
-            # verified_cards.json not found - use sum_param as-is
-            pass
+        effective_level = _lookup_level(code)
 
     card = {
         'index': index,
@@ -402,20 +430,9 @@ def _parse_sum_card_18byte(data: bytes, offset: int, index: int) -> Tuple[dict, 
     level = sum_param & 0xFFFF
     level2 = (sum_param >> 16) & 0xFFFF
 
-    # If sum_param is 0 or invalid, try to look up from verified cards
+    # If sum_param carried no usable level, look the card up
     if level == 0 or level > 12:
-        try:
-            validator = _get_card_validator()
-            verified = validator.get_card(code)
-            if verified and 'level' in verified:
-                level = verified['level']
-            elif verified and 'rank' in verified:
-                level = verified['rank']  # For Xyz monsters
-            elif verified and 'link_rating' in verified:
-                level = verified['link_rating']  # For Link monsters
-        except FileNotFoundError:
-            # verified_cards.json not found - use sum_param as-is
-            pass
+        level = _lookup_level(code)
 
     card = {
         'index': index,
@@ -463,20 +480,9 @@ def _parse_sum_card_16byte(data: bytes, offset: int, index: int) -> Tuple[dict, 
     level = sum_param & 0xFFFF
     level2 = (sum_param >> 16) & 0xFFFF
 
-    # If sum_param is 0 or invalid, try to look up from verified cards
+    # If sum_param carried no usable level, look the card up
     if level == 0 or level > 12:
-        try:
-            validator = _get_card_validator()
-            verified = validator.get_card(code)
-            if verified and 'level' in verified:
-                level = verified['level']
-            elif verified and 'rank' in verified:
-                level = verified['rank']
-            elif verified and 'link_rating' in verified:
-                level = verified['link_rating']
-        except FileNotFoundError:
-            # verified_cards.json not found - use sum_param as-is
-            pass
+        level = _lookup_level(code)
 
     card = {
         'index': index,
