@@ -31,10 +31,10 @@
 **Symptom:** Enumeration never terminates.
 
 **Solution:**
-1. This usually indicates a backtracking bug
-2. Check if SELECT_SUM_CANCEL is being handled properly
-3. Verify failed choices are being tracked
-4. Enable debug logging to trace the search path
+1. Bound the search with `--max-depth` and `--max-paths`
+2. Run the hand with `--verbose` and look for a message the engine keeps repeating
+   (an `MSG_RETRY` means the last response was rejected)
+3. Check the log for `[OCG ERROR]` lines (see below)
 
 ### Test Import Errors
 
@@ -87,5 +87,5 @@ three pieces together: see [Updating the Engine](UPDATING_ENGINE.md).
 ## Getting Help
 
 1. Check the [Decision Log](../architecture/DECISION_LOG.md) for design rationale
-2. Review [Message Handlers](../reference/MESSAGE_HANDLERS.md) for MSG_* handling
-3. See the [Upstream SELECT_SUM Bug](../bugs/UPSTREAM_SELECT_SUM_BUG.md) write-up for the known engine issue
+2. Message layouts and responses are documented in `src/ygo_combo/enumeration/parsers.py`
+   and `handlers.py`; the authoritative source is ygopro-core's `playerop.cpp`

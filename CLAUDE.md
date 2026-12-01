@@ -104,7 +104,8 @@ validator.validate(60764609, 'level', engine_level, source="SELECT_SUM")
 
 ### Known Issues
 
-- **SELECT_SUM parsing**: Engine shows `level=1` for Engraver (should be 6)
+- None currently. (An earlier note here said the engine sent wrong levels in
+  `MSG_SELECT_SUM`; that was a parsing error on our side, fixed December 2026.)
 - Validated via `compare_cdb_to_verified()` function
 
 ### LOCKED CARD DATA (CRITICAL)

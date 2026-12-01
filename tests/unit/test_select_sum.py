@@ -1,343 +1,184 @@
-#!/usr/bin/env python3
-"""
-Unit tests for MSG_SELECT_SUM handling and sum enumeration.
+"""Unit tests for MSG_SELECT_SUM: message parsing and the engine's selection rules.
 
-Tests:
-1. find_valid_sum_combinations() - Core algorithm
-2. parse_select_sum() - Message parsing  
-3. Response format encoding - Binary protocol
-4. Edge cases - Empty lists, impossible sums, duplicates
-
-Run:
-    python tests/test_select_sum.py
-    pytest tests/test_select_sum.py -v
+The message layout and the rules follow ygopro-core's playerop.cpp
+(field::process(Processors::SelectSum) and select_sum_check1). The two
+CAPTURED_* messages are real engine output, recorded while Ritual Summoning a
+Level 4 monster with Level 3, 2 and 4 monsters available as tributes.
 """
 
-import sys
 import struct
-from pathlib import Path
-from typing import List, Dict
-from itertools import combinations
 
-# Add src to path for imports
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "src" / "ygo_combo"))
+import pytest
+
+from ygo_combo.enumeration.parsers import parse_select_sum
+from ygo_combo.enumeration.sum_utils import (
+    card_sum_values,
+    find_valid_sum_combinations,
+    is_valid_at_least_sum,
+    is_valid_exact_sum,
+)
+
+LOCATION_HAND = 0x02
+LOCATION_MZONE = 0x04
+
+# All three tributes in the hand
+CAPTURED_ALL_IN_HAND = bytes.fromhex(
+    "00 01 04 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 03 00 00 00"
+    " 60 80 00 00 00 02 01 00 00 00 0a 00 00 00 03 00 00 00"
+    " ac 8b 0b 00 00 02 02 00 00 00 0a 00 00 00 02 00 00 00"
+    " 69 62 08 00 00 02 03 00 00 00 0a 00 00 00 04 00 00 00"
+)
+# One tribute already Normal Summoned
+CAPTURED_ONE_ON_FIELD = bytes.fromhex(
+    "00 01 04 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 03 00 00 00"
+    " ac 8b 0b 00 00 02 01 00 00 00 0a 00 00 00 02 00 00 00"
+    " 69 62 08 00 00 02 02 00 00 00 0a 00 00 00 04 00 00 00"
+    " 60 80 00 00 00 04 00 00 00 00 01 00 00 00 03 00 00 00"
+)
 
 
-# =============================================================================
-# STANDALONE IMPLEMENTATION (for testing before patch applied)
-# =============================================================================
-
-def find_valid_sum_combinations(
-    must_select: List[Dict],
-    can_select: List[Dict],
-    target_sum: int,
-    min_select: int = 1,
-    max_select: int = 5,
-) -> List[List[int]]:
-    """Find all valid combinations of cards that sum to target value."""
-    
-    must_sum = sum(card.get("value", 0) for card in must_select)
-    must_count = len(must_select)
-    remaining_sum = target_sum - must_sum
-    remaining_min = max(0, min_select - must_count)
-    remaining_max = max(0, max_select - must_count)
-    
-    valid_combos = []
-    
-    # Handle edge case: must_select already meets target
-    if remaining_sum == 0 and remaining_min == 0:
-        valid_combos.append([])
-    
-    # Try all combination sizes
-    for size in range(max(1, remaining_min), min(remaining_max + 1, len(can_select) + 1)):
-        for combo_indices in combinations(range(len(can_select)), size):
-            combo_sum = sum(can_select[i].get("value", 0) for i in combo_indices)
-            
-            if combo_sum == remaining_sum:
-                valid_combos.append(list(combo_indices))
-    
-    return valid_combos
+def build_message(player, mode, target, minimum, maximum, must, can):
+    """Build a MSG_SELECT_SUM body; cards are (code, location, sequence, sum_param)."""
+    def cards(entries):
+        out = struct.pack("<I", len(entries))
+        for code, location, sequence, sum_param in entries:
+            out += struct.pack("<IBBIII", code, player, location, sequence, 0x1, sum_param)
+        return out
+    return struct.pack("<BBIII", player, mode, target, minimum, maximum) + cards(must) + cards(can)
 
 
 # =============================================================================
-# TEST CASES
+# Parsing
 # =============================================================================
 
-def test_xyz_rank6_two_materials():
-    """Test: Select 2 Level 6 monsters for Rank 6 Xyz (6+6=12)."""
-    must_select = []
-    can_select = [
-        {"code": 35552986, "value": 6, "name": "Token A"},
-        {"code": 2463794, "value": 6, "name": "Requiem"},
-    ]
-    target_sum = 12  # 6 + 6
-    
-    combos = find_valid_sum_combinations(must_select, can_select, target_sum)
-    
-    assert len(combos) == 1, f"Expected 1 combo, got {len(combos)}: {combos}"
-    assert combos[0] == [0, 1], f"Expected [0, 1], got {combos[0]}"
-    
-    print("✅ test_xyz_rank6_two_materials PASSED")
+class TestParseCapturedMessages:
+    """Parse messages recorded from the engine."""
 
+    def test_header(self):
+        result = parse_select_sum(CAPTURED_ALL_IN_HAND)
 
-def test_xyz_rank6_three_options():
-    """Test: Select 2 from 3 Level 6 monsters."""
-    must_select = []
-    can_select = [
-        {"code": 1, "value": 6, "name": "Monster A"},
-        {"code": 2, "value": 6, "name": "Monster B"},
-        {"code": 3, "value": 6, "name": "Monster C"},
-    ]
-    target_sum = 12  # 6 + 6
-    
-    combos = find_valid_sum_combinations(must_select, can_select, target_sum)
-    
-    # Should find 3 combinations: (0,1), (0,2), (1,2)
-    assert len(combos) == 3, f"Expected 3 combos, got {len(combos)}: {combos}"
-    
-    expected = [[0, 1], [0, 2], [1, 2]]
-    assert combos == expected, f"Expected {expected}, got {combos}"
-    
-    print("✅ test_xyz_rank6_three_options PASSED")
-
-
-def test_synchro_level8_tuner_nontuner():
-    """Test: Level 2 Tuner + Level 6 non-tuner = Level 8 Synchro."""
-    must_select = [
-        {"code": 100, "value": 2, "name": "Tuner (Level 2)"},  # Must use this tuner
-    ]
-    can_select = [
-        {"code": 200, "value": 6, "name": "Non-tuner A (Level 6)"},
-        {"code": 201, "value": 4, "name": "Non-tuner B (Level 4)"},
-        {"code": 202, "value": 6, "name": "Non-tuner C (Level 6)"},
-    ]
-    target_sum = 8  # Synchro level
-    
-    combos = find_valid_sum_combinations(must_select, can_select, target_sum)
-    
-    # Remaining sum = 8 - 2 = 6
-    # Valid: index 0 (value 6), index 2 (value 6)
-    assert len(combos) == 2, f"Expected 2 combos, got {len(combos)}: {combos}"
-    assert [0] in combos, f"Expected [0] in combos"
-    assert [2] in combos, f"Expected [2] in combos"
-    
-    print("✅ test_synchro_level8_tuner_nontuner PASSED")
-
-
-def test_no_valid_combinations():
-    """Test: No possible combination reaches target."""
-    must_select = []
-    can_select = [
-        {"code": 1, "value": 3},
-        {"code": 2, "value": 4},
-    ]
-    target_sum = 10  # Can only make 3, 4, or 7 - can't make 10
-    
-    combos = find_valid_sum_combinations(must_select, can_select, target_sum)
-    
-    assert len(combos) == 0, f"Expected 0 combos, got {len(combos)}"
-    
-    print("✅ test_no_valid_combinations PASSED")
-
-
-def test_must_select_completes_sum():
-    """Test: Must-select cards already meet the target."""
-    must_select = [
-        {"code": 1, "value": 6},
-        {"code": 2, "value": 6},
-    ]
-    can_select = [
-        {"code": 3, "value": 6},  # Available but not needed
-    ]
-    target_sum = 12  # Already met by must_select
-    
-    combos = find_valid_sum_combinations(must_select, can_select, target_sum, min_select=2)
-    
-    # Empty list means "select nothing from can_select" (must_select is auto-included)
-    assert [] in combos, f"Expected empty combo in {combos}"
-    
-    print("✅ test_must_select_completes_sum PASSED")
-
-
-def test_empty_can_select():
-    """Test: No optional cards available."""
-    must_select = [
-        {"code": 1, "value": 12},  # Single card meets target
-    ]
-    can_select = []
-    target_sum = 12
-    
-    combos = find_valid_sum_combinations(must_select, can_select, target_sum, min_select=1)
-    
-    assert [] in combos, f"Expected empty combo for must-only selection"
-    
-    print("✅ test_empty_can_select PASSED")
-
-
-def test_large_combination_space():
-    """Test: Many cards with multiple valid combinations."""
-    must_select = []
-    can_select = [
-        {"code": i, "value": 2} for i in range(6)  # 6 Level 2 monsters
-    ]
-    target_sum = 6  # Need 3 Level 2s (2+2+2=6)
-    
-    combos = find_valid_sum_combinations(must_select, can_select, target_sum, max_select=6)
-    
-    # C(6,3) = 20 combinations
-    from math import comb
-    expected_count = comb(6, 3)
-    assert len(combos) == expected_count, f"Expected {expected_count} combos, got {len(combos)}"
-    
-    print("✅ test_large_combination_space PASSED")
-
-
-# =============================================================================
-# RESPONSE FORMAT TESTS
-# =============================================================================
-
-def test_cancel_response_format():
-    """Test: Cancel response is int32(-1)."""
-    response = struct.pack("<i", -1)
-    
-    assert len(response) == 4, f"Cancel should be 4 bytes, got {len(response)}"
-    assert struct.unpack("<i", response)[0] == -1
-    
-    print("✅ test_cancel_response_format PASSED")
-
-
-def test_select_response_format_single():
-    """Test: Single card selection response format."""
-    # type=0, count=1, index=3
-    indices = [3]
-    response = struct.pack("<iI", 0, len(indices))
-    for idx in indices:
-        response += struct.pack("<I", idx)
-    
-    assert len(response) == 12, f"Expected 12 bytes (4+4+4), got {len(response)}"
-    
-    # Verify unpacking
-    offset = 0
-    typ = struct.unpack_from("<i", response, offset)[0]; offset += 4
-    count = struct.unpack_from("<I", response, offset)[0]; offset += 4
-    idx0 = struct.unpack_from("<I", response, offset)[0]; offset += 4
-    
-    assert typ == 0
-    assert count == 1
-    assert idx0 == 3
-    
-    print("✅ test_select_response_format_single PASSED")
-
-
-def test_select_response_format_multiple():
-    """Test: Multi-card selection response format."""
-    indices = [0, 2, 5]
-    response = struct.pack("<iI", 0, len(indices))
-    for idx in indices:
-        response += struct.pack("<I", idx)
-    
-    expected_len = 4 + 4 + 4 * len(indices)  # type + count + indices
-    assert len(response) == expected_len, f"Expected {expected_len} bytes, got {len(response)}"
-    
-    print("✅ test_select_response_format_multiple PASSED")
-
-
-# =============================================================================
-# MESSAGE PARSING TESTS
-# =============================================================================
-
-def test_parse_select_sum_basic():
-    """Test: Parse a basic MSG_SELECT_SUM message."""
-    # Build test message
-    player = 0
-    must_count = 1
-    can_count = 2
-    target_sum = 8
-    
-    msg = struct.pack("<BBB", player, must_count, can_count)
-    msg += struct.pack("<I", target_sum)
-    
-    # Must card: code=100, con=0, loc=4, seq=0, value=2
-    msg += struct.pack("<IBBBI", 100, 0, 4, 0, 2)
-    
-    # Can cards
-    msg += struct.pack("<IBBBI", 200, 0, 4, 1, 6)  # value=6
-    msg += struct.pack("<IBBBI", 201, 0, 4, 2, 4)  # value=4
-    
-    # Try to import the parser
-    try:
-        from combo_enumeration import parse_select_sum
-        result = parse_select_sum(msg)
-        
         assert result["player"] == 0
-        assert result["must_count"] == 1
-        assert result["can_count"] == 2
-        assert result["target_sum"] == 8
-        assert len(result["must_select"]) == 1
-        assert len(result["can_select"]) == 2
-        assert result["must_select"][0]["value"] == 2
-        assert result["can_select"][0]["value"] == 6
-        assert result["can_select"][1]["value"] == 4
-        
-        print("✅ test_parse_select_sum_basic PASSED")
-    except ImportError:
-        print("⚠️  test_parse_select_sum_basic SKIPPED (combo_enumeration not importable)")
+        assert result["select_mode"] == 1      # at least
+        assert result["target_sum"] == 4
+        assert result["min"] == 0
+        assert result["max"] == 0
+        assert result["must_count"] == 0
+        assert result["can_count"] == 3
+        assert "_parse_error" not in result
+
+    def test_cards_carry_their_levels(self):
+        result = parse_select_sum(CAPTURED_ALL_IN_HAND)
+
+        assert [(c["code"], c["value"]) for c in result["can_select"]] == [
+            (32864, 3), (756652, 2), (549481, 4),
+        ]
+        assert all(c["location"] == LOCATION_HAND for c in result["can_select"])
+        assert [c["sequence"] for c in result["can_select"]] == [1, 2, 3]
+        assert [c["index"] for c in result["can_select"]] == [0, 1, 2]
+
+    def test_card_locations(self):
+        result = parse_select_sum(CAPTURED_ONE_ON_FIELD)
+
+        assert [(c["code"], c["location"], c["value"]) for c in result["can_select"]] == [
+            (756652, LOCATION_HAND, 2), (549481, LOCATION_HAND, 4), (32864, LOCATION_MZONE, 3),
+        ]
+
+    def test_whole_message_is_consumed(self):
+        result = parse_select_sum(CAPTURED_ALL_IN_HAND)
+
+        # header 18 + can_count 4 + 3 cards of 18 bytes
+        assert result["_raw_len"] == 18 + 4 + 3 * 18 == len(CAPTURED_ALL_IN_HAND)
+
+    def test_legal_selections_for_the_captured_message(self):
+        """Tribute the Level 4 alone, or the Level 3 and Level 2 together."""
+        result = parse_select_sum(CAPTURED_ALL_IN_HAND)
+
+        combos = find_valid_sum_combinations(
+            result["must_select"], result["can_select"], result["target_sum"],
+            min_select=result["min"], max_select=result["max"], mode=result["select_mode"],
+        )
+
+        assert sorted(combos) == [[0, 1], [2]]
+
+
+class TestParseSyntheticMessages:
+    """Parse messages built to the same layout."""
+
+    def test_exact_mode_with_must_select(self):
+        msg = build_message(0, 0, 8, 1, 2, must=[(900, LOCATION_MZONE, 0, 2)],
+                            can=[(100, LOCATION_HAND, 0, 6), (200, LOCATION_HAND, 1, 4)])
+
+        result = parse_select_sum(msg)
+
+        assert (result["select_mode"], result["target_sum"]) == (0, 8)
+        assert (result["min"], result["max"]) == (1, 2)
+        assert [(c["code"], c["value"]) for c in result["must_select"]] == [(900, 2)]
+        assert [(c["code"], c["value"]) for c in result["can_select"]] == [(100, 6), (200, 4)]
+
+    def test_second_value_is_the_high_half_of_sum_param(self):
+        msg = build_message(0, 0, 6, 1, 1, must=[], can=[(100, LOCATION_HAND, 0, (6 << 16) | 4)])
+
+        card = parse_select_sum(msg)["can_select"][0]
+
+        assert card["value"] == 4
+        assert card["level2"] == 6
+        assert card_sum_values(card) == (4, 6)
+
+    def test_player_one(self):
+        msg = build_message(1, 0, 4, 1, 1, must=[], can=[(100, LOCATION_HAND, 0, 4)])
+
+        assert parse_select_sum(msg)["player"] == 1
+
+    def test_accepts_a_stream(self):
+        import io
+
+        result = parse_select_sum(io.BytesIO(CAPTURED_ALL_IN_HAND))
+
+        assert result["can_count"] == 3
+
+    def test_truncated_message_reports_an_error(self):
+        result = parse_select_sum(CAPTURED_ALL_IN_HAND[:30])
+
+        assert "_parse_error" in result
+        assert result["can_select"] == []
 
 
 # =============================================================================
-# MAIN
+# Selection rules
 # =============================================================================
 
-def run_all_tests():
-    """Run all tests and report results."""
-    tests = [
-        # Core algorithm tests
-        test_xyz_rank6_two_materials,
-        test_xyz_rank6_three_options,
-        test_synchro_level8_tuner_nontuner,
-        test_no_valid_combinations,
-        test_must_select_completes_sum,
-        test_empty_can_select,
-        test_large_combination_space,
-        # Response format tests
-        test_cancel_response_format,
-        test_select_response_format_single,
-        test_select_response_format_multiple,
-        # Message parsing tests
-        test_parse_select_sum_basic,
-    ]
-    
-    print("=" * 60)
-    print("MSG_SELECT_SUM Unit Tests")
-    print("=" * 60)
-    print()
-    
-    passed = 0
-    failed = 0
-    skipped = 0
-    
-    for test in tests:
-        try:
-            test()
-            passed += 1
-        except AssertionError as e:
-            print(f"❌ {test.__name__} FAILED: {e}")
-            failed += 1
-        except Exception as e:
-            if "SKIPPED" in str(e) or "SKIP" in str(e):
-                skipped += 1
-            else:
-                print(f"❌ {test.__name__} ERROR: {e}")
-                failed += 1
-    
-    print()
-    print("=" * 60)
-    print(f"Results: {passed} passed, {failed} failed, {skipped} skipped")
-    print("=" * 60)
-    
-    return failed == 0
+class TestExactSum:
+    """select_sum_check1: values must add up to exactly the target."""
+
+    @pytest.mark.parametrize("values, target, expected", [
+        ([(6, 0), (6, 0)], 12, True),
+        ([(6, 0), (6, 0)], 11, False),
+        ([(4, 0)], 4, True),
+        ([(4, 6)], 6, True),             # second value used
+        ([(2, 4), (6, 0)], 10, True),    # 4 + 6
+        ([(2, 4), (6, 0)], 8, True),     # 2 + 6
+        ([(2, 4), (6, 0)], 9, False),
+        ([], 0, False),                  # nothing selected is never valid
+        ([], 5, False),
+        ([(5, 0), (5, 0)], 5, False),    # the second card would be surplus
+    ])
+    def test_exact(self, values, target, expected):
+        assert is_valid_exact_sum(values, target) is expected
 
 
-if __name__ == "__main__":
-    success = run_all_tests()
-    sys.exit(0 if success else 1)
+class TestAtLeastSum:
+    """Reach the target with no card that could be left out."""
+
+    @pytest.mark.parametrize("values, target, expected", [
+        ([(4, 0)], 4, True),
+        ([(6, 0)], 4, True),             # overshooting with one card is fine
+        ([(3, 0)], 4, False),            # short
+        ([(3, 0), (2, 0)], 4, True),
+        ([(3, 0), (4, 0)], 4, False),    # the 3 is surplus
+        ([(3, 0), (2, 0), (4, 0)], 4, False),
+        ([], 4, False),
+        ([(2, 5)], 4, True),             # counts as 5
+        ([(2, 5), (2, 0)], 4, True),     # 2 + 2, and neither alone is certain to do it
+    ])
+    def test_at_least(self, values, target, expected):
+        assert is_valid_at_least_sum(values, target) is expected

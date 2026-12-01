@@ -1,5 +1,10 @@
 # Missing Message Handler Audit
 
+> **Historical notes (January 2026), kept for context. Some message IDs below are wrong.**
+> In the engine this project uses, `MSG_SELECT_SUM` is 23 and `MSG_SELECT_UNSELECT_CARD` is 26
+> (`ocgapi_constants.h`). The message layouts actually in use are documented in
+> `src/ygo_combo/enumeration/parsers.py`.
+
 ## Problem Identified
 
 The combo enumeration engine stops when it encounters unhandled ygopro-core messages:

@@ -4,11 +4,8 @@ Message parsers for combo enumeration.
 Parse binary messages from ygopro-core engine into Python dictionaries.
 """
 import io
-import sqlite3
 import struct
-from typing import Union, Dict, Any, Tuple, List, BinaryIO
-
-from ..cards.validator import CardValidator, CardNotVerifiedError
+from typing import Union, Dict, Any, Tuple, BinaryIO
 
 
 # =============================================================================
@@ -287,147 +284,25 @@ def find_valid_tribute_combinations(cards: list, min_req: int, max_req: int) -> 
 # SELECT_SUM PARSING
 # =============================================================================
 
-# Global validator instance for level lookup
-_card_validator = None
+def _parse_sum_card(data: bytes, offset: int, index: int) -> Tuple[dict, int]:
+    """Parse one 18-byte card entry of MSG_SELECT_SUM.
 
-
-def _get_card_validator() -> CardValidator:
-    """Get or create the global CardValidator instance."""
-    global _card_validator
-    if _card_validator is None:
-        _card_validator = CardValidator()
-    return _card_validator
-
-
-def _level_from_card_db(code: int) -> int:
-    """Level, Rank or Link Rating from cards.cdb (0 if the card is not found)."""
-    # Imported here because the engine package imports this module.
-    from ..engine import interface
-
-    db = interface.get_card_db()
-    if db is None:
-        return 0
-    try:
-        row = db.execute("SELECT level FROM datas WHERE id = ?", (code,)).fetchone()
-    except sqlite3.Error:
-        return 0
-    # The low byte is the level; pendulum scales live in the high bytes.
-    return (row[0] or 0) & 0xFF if row else 0
-
-
-def _lookup_level(code: int) -> int:
-    """Level for a card whose MSG_SELECT_SUM entry carried none.
-
-    Verified card data is used when the card has it; every other card falls
-    back to cards.cdb, so this works for any deck.
-
-    Returns:
-        Level, Rank or Link Rating, or 0 if the card is found in neither source.
-    """
-    try:
-        verified = _get_card_validator().get_card(code)
-    except (FileNotFoundError, CardNotVerifiedError):
-        verified = {}
-    for key in ("level", "rank", "link_rating"):
-        if key in verified:
-            return verified[key]
-    return _level_from_card_db(code)
-
-
-def _parse_sum_card_11byte(data: bytes, offset: int, index: int) -> Tuple[dict, int]:
-    """Parse a single card entry from MSG_SELECT_SUM (11-byte format).
-
-    Card format per ygopro-core field.cpp:
-    - code: 4 bytes LE (card passcode)
-    - controller: 1 byte
-    - location: 1 byte
-    - sequence: 1 byte
-    - sum_param: 4 bytes LE
-      - Low 16 bits: primary level/value
-      - High 16 bits: secondary level (for variable-level cards like Gagaga)
+    Layout (ygopro-core duel_message::write(loc_info) plus the card's sum_param):
+    - code: u32 (card passcode)
+    - controller: u8
+    - location: u8
+    - sequence: u32
+    - position: u32
+    - sum_param: u32. The low 16 bits are the card's value for the sum; the high
+      16 bits are a second value it may count as instead (0 if it has only one).
 
     Returns:
         Tuple of (card_dict, new_offset)
     """
-    if offset + 11 > len(data):
-        raise ValueError(f"Not enough data for card at offset {offset}")
-
-    code = struct.unpack_from('<I', data, offset)[0]
-    controller = data[offset + 4]
-    location = data[offset + 5]
-    sequence = data[offset + 6]  # 1 byte, NOT 4!
-    sum_param = struct.unpack_from('<I', data, offset + 7)[0]
-
-    # Extract level values from sum_param
-    level1 = sum_param & 0xFFFF
-    level2 = (sum_param >> 16) & 0xFFFF
-
-    # Use level1 as primary value; level2 is for variable-level monsters
-    effective_level = level1 if 1 <= level1 <= 12 else 0
-
-    # If sum_param carried no usable level, look the card up
-    if effective_level == 0:
-        effective_level = _lookup_level(code)
-
-    card = {
-        'index': index,
-        'code': code,
-        'controller': controller,
-        'location': location,
-        'sequence': sequence,
-        'sum_param': sum_param,
-        'value': effective_level,
-        'level': effective_level,
-        'level2': level2 if 1 <= level2 <= 12 else effective_level,
-    }
-
-    return card, offset + 11
-
-
-def _parse_sum_card_18byte(data: bytes, offset: int, index: int) -> Tuple[dict, int]:
-    """Parse a single card entry from MSG_SELECT_SUM (18-byte format).
-
-    Card format (18 bytes) - verified against ygopro-core source (card.h:26-31):
-    - code: 4 bytes LE (card passcode)
-    - controller: 1 byte
-    - location: 1 byte
-    - sequence: 4 bytes LE
-    - position: 4 bytes LE (card position flags)
-    - sum_param: 4 bytes LE (level for sum calculation)
-
-    The loc_info struct in ygopro-core is:
-        struct loc_info {
-            uint8_t controler;   // 1 byte
-            uint8_t location;    // 1 byte
-            uint32_t sequence;   // 4 bytes
-            uint32_t position;   // 4 bytes
-        };
-    Total: code(4) + loc_info(10) + sum_param(4) = 18 bytes
-
-    NOTE: This ygopro-core build may not populate sum_param correctly.
-    We fall back to verified_cards.json for level lookup when sum_param is 0.
-
-    Returns:
-        Tuple of (card_dict, new_offset)
-    """
-    if offset + 18 > len(data):
-        raise ValueError(f"Not enough data for 18-byte card at offset {offset}")
-
-    code = struct.unpack_from('<I', data, offset)[0]
-    controller = data[offset + 4]
-    location = data[offset + 5]
-    sequence = struct.unpack_from('<I', data, offset + 6)[0]
-    position = struct.unpack_from('<I', data, offset + 10)[0]
-    sum_param = struct.unpack_from('<I', data, offset + 14)[0]
-
-    # Extract level from sum_param (low 16 bits = primary level)
-    level = sum_param & 0xFFFF
-    level2 = (sum_param >> 16) & 0xFFFF
-
-    # If sum_param carried no usable level, look the card up
-    if level == 0 or level > 12:
-        level = _lookup_level(code)
-
+    code, controller, location, sequence, position, sum_param = struct.unpack_from(
+        '<IBBIII', data, offset
+    )
+    value = sum_param & 0xFFFF
     card = {
         'index': index,
         'code': code,
@@ -436,126 +311,55 @@ def _parse_sum_card_18byte(data: bytes, offset: int, index: int) -> Tuple[dict, 
         'sequence': sequence,
         'position': position,
         'sum_param': sum_param,
-        'sum_param_raw': sum_param,  # Keep original for debugging
-        'value': level if 1 <= level <= 12 else sum_param,
-        'level': level if 1 <= level <= 12 else sum_param,
-        'level2': level2 if 1 <= level2 <= 12 else 0,
+        'value': value,
+        'level': value,
+        'level2': sum_param >> 16,
     }
-
     return card, offset + 18
 
 
-def _parse_sum_card_16byte(data: bytes, offset: int, index: int) -> Tuple[dict, int]:
-    """Parse a single card entry from MSG_SELECT_SUM (16-byte format).
-
-    Some ygopro-core builds use 16-byte card entries without the position field:
-    - code: 4 bytes LE (card passcode)
-    - controller: 1 byte
-    - location: 1 byte
-    - sequence: 4 bytes LE
-    - sum_param: 4 bytes LE (level for sum calculation)
-    - padding: 2 bytes
-
-    Total: 16 bytes (vs 18 with position field)
-
-    Returns:
-        Tuple of (card_dict, new_offset)
-    """
-    if offset + 16 > len(data):
-        raise ValueError(f"Not enough data for 16-byte card at offset {offset}")
-
-    code = struct.unpack_from('<I', data, offset)[0]
-    controller = data[offset + 4]
-    location = data[offset + 5]
-    sequence = struct.unpack_from('<I', data, offset + 6)[0]
-    sum_param = struct.unpack_from('<I', data, offset + 10)[0]
-
-    # Extract level from sum_param (low 16 bits = primary level)
-    level = sum_param & 0xFFFF
-    level2 = (sum_param >> 16) & 0xFFFF
-
-    # If sum_param carried no usable level, look the card up
-    if level == 0 or level > 12:
-        level = _lookup_level(code)
-
-    card = {
-        'index': index,
-        'code': code,
-        'controller': controller,
-        'location': location,
-        'sequence': sequence,
-        'position': 0,  # Not available in 16-byte format
-        'sum_param': sum_param,
-        'sum_param_raw': sum_param,
-        'value': level if 1 <= level <= 12 else sum_param,
-        'level': level if 1 <= level <= 12 else sum_param,
-        'level2': level2 if 1 <= level2 <= 12 else 0,
-    }
-
-    return card, offset + 16
-
-
 def parse_select_sum(data: Union[bytes, BinaryIO]) -> Dict[str, Any]:
-    """Parse MSG_SELECT_SUM message for material/card selection.
+    """Parse MSG_SELECT_SUM: select cards whose values reach a target.
 
-    CORRECT Format per ygopro-core playerop.cpp:658-685 and yugioh-ai reference:
-
-    Header format:
-    - mode: u8 (0=exact, 1=at_least)
+    Layout written by field::process(Processors::SelectSum) in ygopro-core's
+    playerop.cpp (edo9300 fork):
     - player: u8
-    - target_sum: u32 LE (the ONLY u32 besides code/param!)
-    - min: u8 (NOT u32!)
-    - max: u8 (NOT u32!)
-    - must_count: u8 (NOT u32!)
-    - [11 bytes per must_select card]
-    - can_count: u8 (NOT u32!)
-    - [11 bytes per can_select card]
+    - select_mode: u8 (0 = sum must equal the target, 1 = sum must reach it)
+    - target_sum: u32
+    - min: u32 (fewest cards to select; 0 in mode 1)
+    - max: u32 (most cards to select; 0 in mode 1)
+    - must_count: u32, followed by that many 18-byte cards that are always included
+    - can_count: u32, followed by that many 18-byte cards to choose from
 
-    Card format (11 bytes) - CORRECTED:
-    - code: 4 bytes LE (card passcode)
-    - controller: 1 byte
-    - location: 1 byte
-    - sequence: 1 byte (NOT 4!)
-    - sum_param: 4 bytes LE
-      - Low 16 bits: primary level/value (op1)
-      - High 16 bits: secondary level (op2, for variable-level cards)
+    The engine always supplies each card's value, so no card data lookup is needed.
 
-    Returns dict with parsed data for _handle_select_sum.
+    Returns dict with parsed data for _handle_select_sum. If the message cannot
+    be parsed the dict has empty card lists and a '_parse_error' entry.
     """
     raw_data = data if isinstance(data, bytes) else data.read()
 
     try:
-        offset = 0
+        player, select_mode, target_sum, select_min, select_max, must_count = struct.unpack_from(
+            '<BBIIII', raw_data, 0
+        )
+        offset = 18
 
-        # CORRECT header format per ygopro-core and yugioh-ai:
-        # All fields except target_sum and sum_param are u8!
-        mode = raw_data[offset]; offset += 1                    # u8 mode
-        player = raw_data[offset]; offset += 1                   # u8 player
-        target_sum = struct.unpack_from('<I', raw_data, offset)[0]; offset += 4  # u32 LE
-        select_min = raw_data[offset]; offset += 1               # u8 min (NOT u32!)
-        select_max = raw_data[offset]; offset += 1               # u8 max (NOT u32!)
-        must_count = raw_data[offset]; offset += 1               # u8 must_count (NOT u32!)
-
-        # Parse must-select cards using CORRECT 11-byte format
         must_select = []
         for i in range(must_count):
-            if offset + 11 <= len(raw_data):
-                card, offset = _parse_sum_card_11byte(raw_data, offset, i)
-                must_select.append(card)
+            card, offset = _parse_sum_card(raw_data, offset, i)
+            must_select.append(card)
 
-        # Read can_count - u8 (NOT u32!)
-        can_count = raw_data[offset]; offset += 1
+        can_count = struct.unpack_from('<I', raw_data, offset)[0]
+        offset += 4
 
-        # Parse can_select cards using CORRECT 11-byte format
         can_select = []
         for i in range(can_count):
-            if offset + 11 <= len(raw_data):
-                card, offset = _parse_sum_card_11byte(raw_data, offset, i)
-                can_select.append(card)
+            card, offset = _parse_sum_card(raw_data, offset, i)
+            can_select.append(card)
 
         return {
             'player': player,
-            'select_mode': mode,
+            'select_mode': select_mode,
             'target_sum': target_sum,
             'min': select_min,
             'max': select_max,
@@ -563,12 +367,11 @@ def parse_select_sum(data: Union[bytes, BinaryIO]) -> Dict[str, Any]:
             'must_select': must_select,
             'can_count': can_count,
             'can_select': can_select,
-            '_raw_hex': raw_data.hex(),  # DEBUG: include for analysis
+            '_raw_hex': raw_data.hex(),
             '_raw_len': len(raw_data),
         }
 
-    except Exception as e:
-        # Return error info for debugging
+    except struct.error as e:
         return {
             'player': raw_data[0] if len(raw_data) > 0 else 0,
             'select_mode': 0,

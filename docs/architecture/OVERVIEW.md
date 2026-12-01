@@ -56,7 +56,7 @@ See [Decision Log](DECISION_LOG.md) for detailed rationale.
 
 - **IDDFS over MCTS:** We need complete enumeration, not optimization
 - **Transposition tables:** Avoid re-exploring duplicate states
-- **Failed choice tracking:** Proper backtracking on SELECT_SUM_CANCEL
+- **Failed choice tracking:** Skip choices already known to dead-end from the same context
 - **Zobrist hashing:** O(1) incremental state hashing
 
 ## Module Hierarchy

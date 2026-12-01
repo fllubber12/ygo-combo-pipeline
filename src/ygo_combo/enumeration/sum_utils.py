@@ -1,168 +1,134 @@
 """
-Sum enumeration utilities for Xyz/Synchro/Ritual material selection.
+Sum selection rules for MSG_SELECT_SUM.
 
-These functions enumerate all valid card combinations that sum to a target value,
-used for material selection in various summoning mechanics.
+The engine asks for a set of cards whose values reach a target, for example the
+tributes of a Ritual Summon. Each card carries a value, and optionally a second
+value it may count as instead. These functions enumerate the selections the
+engine accepts; the rules mirror field::process(Processors::SelectSum) and
+select_sum_check1 in ygopro-core's playerop.cpp.
+
+There are two modes:
+    exact (mode 0): the values must add up to exactly the target, and the number
+        of selected cards must be within [min_select, max_select].
+    at least (mode 1): the values must reach the target, and no selected card may
+        be surplus (dropping the smallest one must fall short of the target).
 """
 
-from itertools import combinations, product
-from typing import Dict, List
+from collections.abc import Sequence
+from itertools import combinations
+
+SumValues = tuple[int, int]
+
+# Selections are enumerated by brute force; this bounds the work for huge groups.
+MAX_ENUMERATED_CARDS = 20
+
+
+def card_sum_values(card: dict) -> SumValues:
+    """Return a card's (value, alternative value) for a sum selection.
+
+    The alternative value is 0 when the card has only one value.
+    """
+    value = card.get("value", 0) or card.get("level", 0)
+    alternative = card.get("level2", 0) or 0
+    if alternative == value:
+        alternative = 0
+    return value, alternative
+
+
+def is_valid_exact_sum(values: Sequence[SumValues], target: int) -> bool:
+    """Whether every card can be given one of its values so the total equals target.
+
+    Mirrors select_sum_check1: an empty selection is never valid, and each card
+    must contribute a positive amount that leaves room for the remaining cards.
+    """
+    def check(index: int, remaining: int) -> bool:
+        if remaining == 0 or index == len(values):
+            return False
+        first, second = values[index]
+        if index == len(values) - 1:
+            return remaining in (first, second)
+        return (remaining > first and check(index + 1, remaining - first)) or (
+            second > 0 and remaining > second and check(index + 1, remaining - second)
+        )
+
+    return check(0, target)
+
+
+def is_valid_at_least_sum(values: Sequence[SumValues], target: int) -> bool:
+    """Whether the cards reach the target with no surplus card.
+
+    Mirrors the engine's check: counting each card at its larger value the total
+    must reach the target, and counting each at its smaller value the total
+    without the smallest card must fall short of it.
+    """
+    if not values:
+        return False
+    smaller = [second if second and second < first else first for first, second in values]
+    larger = [max(first, second) for first, second in values]
+    return sum(larger) >= target and sum(smaller) - min(smaller) < target
 
 
 def find_valid_sum_combinations(
-    must_select: List[Dict],
-    can_select: List[Dict],
+    must_select: list[dict],
+    can_select: list[dict],
     target_sum: int,
     min_select: int = 1,
     max_select: int = 5,
     mode: int = 0,
-) -> List[List[int]]:
-    """Find all valid combinations of cards that sum to target value.
-
-    Used for Xyz summon material selection, Synchro tuning, ritual tributes, etc.
+) -> list[list[int]]:
+    """Find every selection from can_select that the engine accepts.
 
     Args:
-        must_select: Cards that MUST be included (from must_select in message)
-        can_select: Cards that CAN be selected (from can_select in message)
-        target_sum: Target sum value (e.g., 12 for 2x Level 6 -> Rank 6)
-        min_select: Minimum total cards to select
-        max_select: Maximum total cards to select
-        mode: 0 = exactly equal, 1 = at least equal
+        must_select: Cards that are always part of the sum.
+        can_select: Cards that may be selected, in message order.
+        target_sum: The value to reach.
+        min_select: Fewest cards that may be selected (exact mode only).
+        max_select: Most cards that may be selected (exact mode only).
+        mode: 0 = exactly equal, 1 = at least equal.
 
     Returns:
-        List of valid index lists. Each inner list contains indices into can_select
-        that form a valid sum when combined with must_select cards.
-
-    Example:
-        For Xyz summon of Rank 6 with two Level 6 monsters available:
-        - must_select = []
-        - can_select = [{"value": 6, ...}, {"value": 6, ...}]
-        - target_sum = 12 (6 + 6)
-        - Returns: [[0, 1]] (select both cards)
+        Lists of indices into can_select. min_select and max_select count the
+        selected cards only, not the must_select cards.
     """
-    # Calculate sum from must_select cards (these are always included)
-    must_sum = sum(card.get("value", 0) for card in must_select)
-    must_count = len(must_select)
+    must_values = [card_sum_values(card) for card in must_select]
+    can_values = [card_sum_values(card) for card in can_select]
+    count = min(len(can_values), MAX_ENUMERATED_CARDS)
 
-    # Remaining sum needed from can_select cards
-    remaining_sum = target_sum - must_sum
+    if mode == 0:
+        sizes = range(max(0, min_select), min(max_select, count) + 1)
+        is_valid = is_valid_exact_sum
+    else:
+        sizes = range(0, count + 1)
+        is_valid = is_valid_at_least_sum
 
-    # Early exit: impossible to reach target with no cards available
-    if not can_select and remaining_sum > 0:
-        return []  # No cards available, can't reach target
-
-    # Early exit: check if sum is achievable
-    if can_select and mode == 0:  # Exact match mode
-        # Get min and max possible values for each card
-        card_values = []
-        for c in can_select:
-            lvl1 = c.get("value", 0) or c.get("level", 0)
-            lvl2 = c.get("level2", lvl1) or lvl1
-            card_values.append((min(lvl1, lvl2) if lvl2 > 0 else lvl1,
-                               max(lvl1, lvl2) if lvl2 > 0 else lvl1))
-
-        max_possible = sum(v[1] for v in card_values)
-        min_single = min(v[0] for v in card_values) if card_values else 0
-
-        if max_possible < remaining_sum:
-            return []  # Even using all cards can't reach target
-        if remaining_sum > 0 and min_single > remaining_sum:
-            return []  # Smallest card exceeds target, impossible to hit exactly
-
-    # Adjust selection bounds for can_select
-    remaining_min = max(0, min_select - must_count)
-    remaining_max = max(0, max_select - must_count)
-
-    valid_combos: List[List[int]] = []
-
-    # Edge case: if must_select already meets target
-    if remaining_sum == 0 and remaining_min == 0:
-        valid_combos.append([])  # Empty selection from can_select is valid
-
-    # Try all combination sizes from remaining_min to remaining_max
-    for size in range(max(1, remaining_min), min(remaining_max + 1, len(can_select) + 1)):
-        for combo_indices in combinations(range(len(can_select)), size):
-            combo_cards = [can_select[i] for i in combo_indices]
-
-            # Handle cards with multiple possible levels (level vs level2)
-            level_choices = []
-            for card in combo_cards:
-                lvl1 = card.get("value", 0) or card.get("level", 0)
-                lvl2 = card.get("level2", lvl1)
-                if lvl2 != lvl1 and lvl2 > 0:
-                    level_choices.append([lvl1, lvl2])
-                else:
-                    level_choices.append([lvl1])
-
-            # Check all possible level combinations
-            for levels in product(*level_choices):
-                total = sum(levels)
-
-                if mode == 0:  # Exactly equal
-                    if total == remaining_sum:
-                        valid_combos.append(list(combo_indices))
-                        break  # Only need one valid level choice per combo
-                else:  # At least equal
-                    if total >= remaining_sum:
-                        valid_combos.append(list(combo_indices))
-                        break
-
-    return valid_combos
+    valid: list[list[int]] = []
+    for size in sizes:
+        for indices in combinations(range(count), size):
+            values = must_values + [can_values[i] for i in indices]
+            if is_valid(values, target_sum):
+                valid.append(list(indices))
+    return valid
 
 
 def find_sum_combinations_flexible(
-    must_select: List[Dict],
-    can_select: List[Dict],
+    must_select: list[dict],
+    can_select: list[dict],
     target_sum: int,
     min_select: int = 1,
     max_select: int = 5,
     exact: bool = True,
-) -> List[List[int]]:
-    """Find combinations with flexible matching (exact or at-least).
-
-    Some Yu-Gi-Oh mechanics require exact sum (Xyz), others require at-least
-    (some ritual tributes). This function supports both modes.
-
-    Args:
-        must_select: Cards that MUST be included
-        can_select: Cards that CAN be selected
-        target_sum: Target sum value
-        min_select: Minimum total cards to select
-        max_select: Maximum total cards to select
-        exact: If True, sum must equal target. If False, sum must be >= target.
-
-    Returns:
-        List of valid index lists into can_select
-    """
-    must_sum = sum(card.get("value", 0) for card in must_select)
-    must_count = len(must_select)
-    remaining_sum = target_sum - must_sum
-    remaining_min = max(0, min_select - must_count)
-    remaining_max = max(0, max_select - must_count)
-
-    valid_combos: List[List[int]] = []
-
-    # Handle edge case
-    if exact and remaining_sum == 0 and remaining_min == 0:
-        valid_combos.append([])
-    elif not exact and remaining_sum <= 0 and remaining_min == 0:
-        valid_combos.append([])
-
-    for size in range(max(1, remaining_min), min(remaining_max + 1, len(can_select) + 1)):
-        for combo_indices in combinations(range(len(can_select)), size):
-            combo_sum = sum(can_select[i].get("value", 0) for i in combo_indices)
-
-            if exact:
-                if combo_sum == remaining_sum:
-                    valid_combos.append(list(combo_indices))
-            else:
-                if combo_sum >= remaining_sum:
-                    valid_combos.append(list(combo_indices))
-
-    return valid_combos
+) -> list[list[int]]:
+    """find_valid_sum_combinations with the mode given as a boolean."""
+    return find_valid_sum_combinations(
+        must_select, can_select, target_sum,
+        min_select=min_select, max_select=max_select, mode=0 if exact else 1,
+    )
 
 
 __all__ = [
+    'card_sum_values',
+    'is_valid_exact_sum',
+    'is_valid_at_least_sum',
     'find_valid_sum_combinations',
     'find_sum_combinations_flexible',
 ]

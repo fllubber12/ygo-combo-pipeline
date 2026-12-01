@@ -42,10 +42,8 @@ Step-by-step instructions for common tasks.
 ### Reference
 Technical reference documentation.
 - [Game Rules](reference/GAME_RULES.md) - YGO rules reference
-- [Message Handlers](reference/MESSAGE_HANDLERS.md) - MSG_* handler documentation
 - [Card Data](reference/CARD_DATA.md) - Card data format reference
 - [Audit History](reference/AUDIT_HISTORY.md) - Past audits and implementation milestones
-- [Upstream SELECT_SUM Bug](bugs/UPSTREAM_SELECT_SUM_BUG.md) - Known engine issue
 
 ### Research
 Background research and analysis.
@@ -54,6 +52,7 @@ Background research and analysis.
 - [Fiendsmith Audit](research/FIENDSMITH_AUDIT.md) - Card audit for test deck
 - [CFFI Plan](research/CFFI_PLAN.md) - CFFI binding design (historical)
 - [Research Log](research/RESEARCH_LOG.md) - Running research notes
+- [Message Handler Audit](research/MESSAGE_HANDLERS.md) - January 2026 investigation of unhandled messages (historical)
 - [Pipeline Audit](research/PIPELINE_AUDIT.md), [Full Library Audit](research/FULL_LIBRARY_AUDIT.md), [Minimal Engraver Test Plan](research/MINIMAL_ENGRAVER_TEST_PLAN.md) - Point-in-time audits (historical)
 
 ### API Reference

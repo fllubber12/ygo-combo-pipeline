@@ -46,12 +46,20 @@ class TestFindValidSumCombinations:
         assert [0, 1] in result
 
     def test_at_least_mode_single_card_meets(self):
-        """Mode=1: single card >= target."""
+        """Mode=1: a single card that reaches the target is enough."""
         can_select = [{"value": 3}, {"value": 6}]
         result = find_valid_sum_combinations([], can_select, target_sum=5, mode=1)
-        # 6 >= 5, and 3+6=9 >= 5
-        assert [1] in result
-        assert [0, 1] in result
+        assert result == [[1]]
+
+    def test_at_least_mode_rejects_surplus_card(self):
+        """Mode=1: the engine rejects a selection containing a card it does not need.
+
+        3+6 reaches 5, but dropping the 3 still reaches it, so the engine answers
+        MSG_RETRY (playerop.cpp: sum - smallest >= target).
+        """
+        can_select = [{"value": 3}, {"value": 6}]
+        result = find_valid_sum_combinations([], can_select, target_sum=5, mode=1)
+        assert [0, 1] not in result
 
     # =========================================================================
     # Edge Cases
@@ -60,14 +68,20 @@ class TestFindValidSumCombinations:
     def test_empty_can_select_must_meets_target(self):
         """Must-select alone meets target, no can_select needed."""
         must_select = [{"value": 12}]
-        result = find_valid_sum_combinations(must_select, [], target_sum=12, min_select=1)
+        result = find_valid_sum_combinations(must_select, [], target_sum=12, min_select=0)
         assert [] in result
+
+    def test_min_select_counts_selected_cards_only(self):
+        """min_select is compared with the selected cards, not the forced ones."""
+        must_select = [{"value": 12}]
+        result = find_valid_sum_combinations(must_select, [], target_sum=12, min_select=1)
+        assert result == []
 
     def test_must_select_completes_target(self):
         """Two must-select cards complete the target sum."""
         must_select = [{"value": 6}, {"value": 6}]
         can_select = [{"value": 6}]  # Available but not needed
-        result = find_valid_sum_combinations(must_select, can_select, target_sum=12, min_select=2)
+        result = find_valid_sum_combinations(must_select, can_select, target_sum=12, min_select=0)
         assert [] in result
 
     def test_no_valid_combinations(self):
@@ -95,9 +109,9 @@ class TestFindValidSumCombinations:
         assert result == []
 
     def test_empty_both_lists_min_select_zero(self):
-        """Both lists empty but min_select=0 allows empty selection."""
+        """With no cards at all nothing is valid, as in the engine's check."""
         result = find_valid_sum_combinations([], [], target_sum=0, min_select=0)
-        assert result == [[]]  # Empty selection valid when min_select=0
+        assert result == []
 
     def test_empty_can_select_must_not_enough(self):
         """Must-select doesn't meet target, no can_select available."""
@@ -158,12 +172,13 @@ class TestFindValidSumCombinations:
         assert len(result) == comb(6, 3)
 
     def test_min_max_with_must_select(self):
-        """min/max selection counts include must_select cards."""
-        must_select = [{"value": 2}]  # 1 card already
+        """min/max count the selected cards; must_select cards only add to the sum."""
+        must_select = [{"value": 2}]
         can_select = [{"value": 4}]
-        # min_select=2 means total must be 2. must_count=1, so need 1 from can_select
-        result = find_valid_sum_combinations(must_select, can_select, target_sum=6, min_select=2)
-        assert result == [[0]]  # 2 + 4 = 6, total 2 cards
+        result = find_valid_sum_combinations(must_select, can_select, target_sum=6, min_select=1)
+        assert result == [[0]]  # 2 + 4 = 6 with one selected card
+        too_many = find_valid_sum_combinations(must_select, can_select, target_sum=6, min_select=2)
+        assert too_many == []  # only one card can be selected
 
 
 class TestFindSumCombinationsFlexible:

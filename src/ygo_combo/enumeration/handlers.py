@@ -424,163 +424,48 @@ class MessageHandlerMixin:
             self._recurse(action_history + [action])
 
     def _handle_select_sum(self, duel, action_history, msg_data):
-        """Handle MSG_SELECT_SUM - select cards whose levels sum to target.
+        """Handle MSG_SELECT_SUM - select cards whose values reach a target.
 
-        Used for Xyz summon material selection, Synchro tuning, and similar mechanics.
-        This handler enumerates ALL valid sum combinations.
+        Used by the Ritual Summon procedure and by card effects that tribute or
+        send cards "whose total Levels equal/exceed" a number. Every selection
+        the engine accepts is explored. The selection cannot be cancelled.
         """
         depth = len(action_history)
 
         must_select = msg_data.get("must_select", [])
         can_select = msg_data.get("can_select", [])
         target_sum = msg_data.get("target_sum", 0)
-
         select_mode = msg_data.get("select_mode", 0)
-        min_cards = msg_data.get("min", 1)
-        max_cards = msg_data.get("max", len(can_select) if can_select else 2)
+        min_cards = msg_data.get("min", 0)
+        max_cards = msg_data.get("max", 0)
+
         mode_str = "exact" if select_mode == 0 else "at_least"
         self.log(f"SELECT_SUM: target={target_sum} ({mode_str}), select {min_cards}-{max_cards} cards", depth)
-
-        # === DEBUG: Show what triggered this SELECT_SUM ===
-        if action_history:
-            last_action = action_history[-1]
-            self.log(f"  TRIGGERED BY: {last_action.action_type} - {last_action.description}", depth)
-
-        # === DEBUG: Always show raw bytes for SELECT_SUM ===
-        raw_hex = msg_data.get('_raw_hex', '')
-        raw_len = msg_data.get('_raw_len', 0)
-        if raw_hex:
-            self.log(f"  RAW BYTES ({raw_len} bytes):", depth)
-            # Show first 40 bytes in readable chunks
-            for i in range(0, min(80, len(raw_hex)), 16):
-                chunk = raw_hex[i:i+16]
-                byte_offset = i // 2
-                self.log(f"    [{byte_offset:3d}]: {chunk}", depth)
-
-            # Parse manually to verify
-            if raw_len >= 9:
-                raw_bytes = bytes.fromhex(raw_hex)
-                mode_byte = raw_bytes[0]
-                player_byte = raw_bytes[1]
-                target_bytes = raw_bytes[2:6]
-                target_u32 = int.from_bytes(target_bytes, 'little')
-                min_byte = raw_bytes[6]
-                max_byte = raw_bytes[7]
-                must_count_byte = raw_bytes[8]
-                self.log(f"  MANUAL PARSE: mode={mode_byte} player={player_byte} target={target_u32} (0x{target_u32:08x})", depth)
-                self.log(f"               min={min_byte} max={max_byte} must_count={must_count_byte}", depth)
-
-        # === DEBUG: Check if target_sum is suspiciously encoded ===
-        if target_sum > 0:
-            self.log(f"  TARGET ANALYSIS: {target_sum} = 0x{target_sum:04x} = binary {target_sum:016b}", depth)
-
         if "_parse_error" in msg_data:
-            self.log(f"  PARSE ERROR: {msg_data['_parse_error']}", depth)
-
-        # === DEBUG: Always show card info for SELECT_SUM ===
-        self.log(f"  MUST_SELECT ({len(must_select)} cards):", depth)
-        for i, card in enumerate(must_select):
-            name = get_card_name(card.get("code", 0))
-            self.log(f"    [{i}]: {name} (code={card.get('code',0)}) level={card.get('level',0)} value={card.get('value',0)} sum_param=0x{card.get('sum_param',0):08x}", depth)
-
-        self.log(f"  CAN_SELECT ({len(can_select)} cards):", depth)
-        for i, card in enumerate(can_select):
-            name = get_card_name(card.get("code", 0))
-            self.log(f"    [{i}]: {name} (code={card.get('code',0)}) level={card.get('level',0)} value={card.get('value',0)} sum_param=0x{card.get('sum_param',0):08x}", depth)
-
-        # === DEBUG: Show sum of all available card values ===
-        all_values = [c.get('value', 0) for c in can_select]
-        self.log(f"  ALL VALUES: {all_values} (sum={sum(all_values)})", depth)
-
-        # Branch 1: Cancel the selection
-        # Mark the preceding SELECT_CARD choice as failed at its context
-        last_select_card = None
-        for action in reversed(action_history):
-            if action.action_type == "SELECT_CARD" and action.card_code is not None:
-                last_select_card = action
-                break
-
-        if last_select_card and last_select_card.context_hash is not None:
-            self._mark_card_failed_at_context(
-                last_select_card.context_hash,
-                last_select_card.card_code
-            )
-            self.log(f"  Marked {last_select_card.card_name} as failed at context {last_select_card.context_hash}", depth)
-
-        cancel_response = struct.pack("<i", -1)
-        cancel_action = Action(
-            action_type="SELECT_SUM_CANCEL",
-            message_type=MSG_SELECT_SUM,
-            response_value=-1,
-            response_bytes=cancel_response,
-            description="Cancel sum selection",
-        )
-        self.log(f"Branch: Cancel sum selection", depth)
-        self._recurse(action_history + [cancel_action])
-
-        # Branch 2+: Find and explore all valid sum combinations
-        actual_target = target_sum
-        if can_select and target_sum > 0:
-            first_card_value = can_select[0].get("value", 0)
-            if target_sum <= len(can_select) and first_card_value > 0:
-                expected_sum = first_card_value * target_sum
-                actual_target = expected_sum
-                self.log(f"  Adjusted target: {target_sum} -> {actual_target} (card_value={first_card_value})", depth)
-
-        # === DEBUG: Show what we're asking find_valid_sum_combinations ===
-        self.log(f"  CALLING find_valid_sum_combinations:", depth)
-        self.log(f"    actual_target={actual_target}, min={min_cards}, max={max_cards}, mode={select_mode}", depth)
-        self.log(f"    can_select values: {[c.get('value',0) for c in can_select]}", depth)
+            self.log(f"  PARSE ERROR: {msg_data['_parse_error']} raw={msg_data.get('_raw_hex', '')}", depth)
+        self.log(f"  must: {[c.get('value', 0) for c in must_select]} can: {[c.get('value', 0) for c in can_select]}", depth)
 
         valid_combos = find_valid_sum_combinations(
             must_select=must_select,
             can_select=can_select,
-            target_sum=actual_target,
+            target_sum=target_sum,
             min_select=min_cards,
             max_select=max_cards,
             mode=select_mode,
         )
-
         self.log(f"  Found {len(valid_combos)} valid sum combinations", depth)
 
-        # === DEBUG: If no combos found, explain why ===
-        if len(valid_combos) == 0:
-            from itertools import combinations
-            values = [c.get('value', 0) for c in can_select]
-            self.log(f"  DEBUG: Why no combos? Checking all combinations...", depth)
-            for n in range(min_cards, min(max_cards + 1, len(can_select) + 1)):
-                for combo in combinations(range(len(values)), n):
-                    combo_values = [values[i] for i in combo]
-                    combo_sum = sum(combo_values)
-                    if combo_sum == actual_target or (select_mode == 1 and combo_sum >= actual_target):
-                        self.log(f"    MISSED: indices={combo} values={combo_values} sum={combo_sum}", depth)
-                    if n == min_cards and len(list(combinations(range(len(values)), n))) <= 10:
-                        self.log(f"    combo={combo} values={combo_values} sum={combo_sum} (target={actual_target})", depth)
-
-        # Deduplicate combinations by card codes
+        # Selections of the same cards by name lead to the same game state
         seen_code_combos = set()
 
         for combo_indices in valid_combos:
             combo_codes = tuple(sorted(can_select[i].get("code", 0) for i in combo_indices))
-
             if combo_codes in seen_code_combos:
                 continue
             seen_code_combos.add(combo_codes)
 
-            full_indices = list(combo_indices)
-            # CORRECT SELECT_SUM response format per ygopro-core playerop.cpp:694-712:
-            # Raw u8 bytes: [total_count] + [must_indices] + [selected_indices]
-            # NO type prefix! All values are u8 (single bytes).
-            # total_count = must_count + selected_count
-            # must_indices are typically all 0 (indices 0..must_count-1)
-            must_count = len(must_select)
-            total_count = must_count + len(full_indices)
-            response = bytes([total_count] + [0] * must_count + full_indices)
-
-            if self.verbose:
-                hex_resp = response.hex()
-                self.log(f"  SELECT_SUM response ({len(response)} bytes): {hex_resp}", depth)
-                self.log(f"  Indices: {full_indices} (can_select has {len(can_select)} cards)", depth)
+            # Same response format as MSG_SELECT_CARD: indices into can_select
+            indices, response = build_select_card_response(list(combo_indices))
 
             card_names = [get_card_name(can_select[i].get("code", 0)) for i in combo_indices]
             total_sum = sum(can_select[i].get("value", 0) for i in combo_indices)
@@ -589,29 +474,13 @@ class MessageHandlerMixin:
             action = Action(
                 action_type="SELECT_SUM",
                 message_type=MSG_SELECT_SUM,
-                response_value=full_indices,
+                response_value=indices,
                 response_bytes=response,
                 description=desc,
             )
 
             self.log(f"Branch: {desc}", depth)
             self._recurse(action_history + [action])
-
-        # Fallback if no valid combinations found
-        if not valid_combos and can_select:
-            self.log(f"  No valid combos, trying fallback (index 0)", depth)
-            # CORRECT SELECT_SUM response format: raw u8 bytes, NO type prefix
-            # Format: [total_count] + [must_indices] + [selected_indices]
-            must_count = len(must_select)
-            fallback_response = bytes([must_count + 1] + [0] * must_count + [0])
-            fallback_action = Action(
-                action_type="SELECT_SUM_FALLBACK",
-                message_type=MSG_SELECT_SUM,
-                response_value=[0],
-                response_bytes=fallback_response,
-                description="Sum select fallback: card 0",
-            )
-            self._recurse(action_history + [fallback_action])
 
     def _handle_select_tribute(self, duel, action_history, msg_data):
         """Handle MSG_SELECT_TRIBUTE - enumerate all valid tribute combinations."""
