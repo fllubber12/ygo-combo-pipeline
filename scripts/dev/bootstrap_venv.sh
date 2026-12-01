@@ -14,7 +14,6 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 
 echo ""
-echo "Note: lxml is required for spot-check parsing."
 echo "Venv ready. Next:"
 echo "  source .venv/bin/activate"
-echo "  python scripts/qa/run_qa.py"
+echo "  python -m pytest tests/unit"
