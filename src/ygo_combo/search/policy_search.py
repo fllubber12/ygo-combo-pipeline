@@ -703,7 +703,8 @@ class PolicySearch:
 
     def worst_interruption(self, line: Line, iterations: Sequence[int] = (20, 10),
                            card: Optional[int] = None, screen: Optional[Sequence[int]] = None,
-                           keep: int = 3, most: Optional[int] = None) -> Optional[Line]:
+                           keep: int = 3, most: Optional[int] = None,
+                           helpers: Sequence["PolicySearch"] = ()) -> Optional[Line]:
         """The opponent uses a hand trap at the worst point of this line.
 
         Every point where the engine offered the hand trap is tried, and every
@@ -721,6 +722,11 @@ class PolicySearch:
             keep: Points the full search is run on after a screen.
             most: At most this many points are tried, evenly spread over the line
                 with the first and last always in (default: all of them).
+            helpers: Other searches of the same hand (other known lines to steer
+                by). Each also searches for the player's answer at every point, and
+                the player takes the best answer any of them finds. Without them the
+                answer is steered only by the line that was hit, which can miss a
+                second line the hand still has.
 
         Returns:
             The interrupted line worth least to the player (see worth), or None if
@@ -735,12 +741,18 @@ class PolicySearch:
             spread = sorted({round(i * (len(offers) - 1) / (most - 1)) for i in range(most)}) if most > 1 else [0]
             offers = [offers[i] for i in spread]
 
+        def answered(offer: Interruption, choice: int, lines: Sequence[int]) -> Optional[Line]:
+            """The player's best answer at one point, over every search asked."""
+            answers = [found for found in (search.answer(line, offer, choice, lines)
+                                           for search in (self, *helpers)) if found is not None]
+            return max(answers, key=self.worth) if answers else None
+
         def tried(lines: Sequence[int]) -> List[Tuple[Interruption, int, Line]]:
             results = []
             for offer in offers:
                 choice, choices = 0, 1
                 while choice < choices:
-                    found = self.answer(line, offer, choice, lines)
+                    found = answered(offer, choice, lines)
                     if found is None:
                         break
                     choices = found.interruptions[-1].choices
@@ -753,7 +765,7 @@ class PolicySearch:
         else:
             first = sorted(tried(screen), key=lambda result: self.worth(result[2]))[:keep]
             results = [(offer, choice, found) for offer, choice, found in (
-                (offer, choice, self.answer(line, offer, choice, iterations)) for offer, choice, _ in first)
+                (offer, choice, answered(offer, choice, iterations)) for offer, choice, _ in first)
                 if found is not None]
             # A point's cheaper search may have found something its full search did not
             results += first

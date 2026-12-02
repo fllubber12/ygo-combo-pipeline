@@ -122,6 +122,38 @@ class TestOpponentsTarget:
         assert worst is not None and worst.board_score <= best.board_score
 
 
+class TestOtherSearchesAnswer:
+    """The player's answer at each point is the best any search asked can find."""
+
+    def lines(self, deck):
+        """The same search twice over, so both start the answers from the same place."""
+        alone, helped = (search_for(deck, RABBIT_HAND, ASH) for _ in range(2))
+        best = alone.best_line(iterations=(15, 6))
+        assert helped.best_line(iterations=(15, 6)).descriptions() == best.descriptions()
+        return alone, helped, best
+
+    def test_a_second_search_never_leaves_the_player_worse_off(self, deck):
+        alone, helped, best = self.lines(deck)
+        other = search_for(deck, RABBIT_HAND, ASH)
+        other.rng.seed(7)
+
+        without = alone.worst_interruption(best, iterations=(6, 3))
+        with_other = helped.worst_interruption(best, iterations=(6, 3), helpers=[other])
+
+        assert with_other is not None and without is not None
+        assert helped.worth(with_other) >= alone.worth(without)
+        assert [used.card for used in with_other.interruptions] == [ASH]
+
+    def test_the_other_search_plays_some_of_the_answers(self, deck):
+        _, helped, best = self.lines(deck)
+        other = search_for(deck, RABBIT_HAND, ASH)
+        played = other.player.lines_played
+
+        helped.worst_interruption(best, iterations=(6, 3), helpers=[other])
+
+        assert other.player.lines_played > played
+
+
 class TestMulcharmyFuwalos:
     def fuwalos_first(self, search):
         best = search.best_line(iterations=(15, 6))

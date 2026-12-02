@@ -1105,20 +1105,64 @@ answer, but its comparison hands with Nightmare Apprentice are exposed.
 386 and 335 without, 214 for the Fuwalos hands (three prices, two cards). 73 hands in
 71 minutes on eight workers.
 
-**Proposed next (2026-12-02, not signed off by Zach).** No scoring until he rules.
+**Extenders (Zach, 2026-12-02, on reading the run).** "it looks like we need more
+extenders, cards like multiple copies of chimera fusion, one for one, terraforming,
+apprentice, etc., have we been considering all of these options? Thats the poitn of
+this analysis is to look at ideal deck building". And, on the point that a fetcher
+stopped by the same hand trap is worth less than a card another hand trap has to
+answer: "not all extenders are equal, thats part of what this is looking ofr".
+
+Where each stands:
+
+| Card | Copies the build space allows | Imported list | 14-non-engine list | Against the eight hand traps |
+|---|---|---|---|---|
+| Chimera Fusion | 1 to 3 | 1 | 1 | Two copies tested (`g1_fusion`): helps, held with two monsters. Three not tested |
+| Nightmare Apprentice | 0 to 3 | 0 | 3 | In `g3_second_line`, where the answer search fell short on it. Not measured |
+| Rainbow Bridge Bifrost | 0 to 3 | 2 | 0 | Tested (`g2_fetchers`): a small second line |
+| Terraforming | 0 or 1 (Limited) | 1 | 0 | Tested (`g2_fetchers`): a small second line |
+| One for One | 0 or 1 (Limited) | 1 | 0 | Not tested |
+| Toon Bookmark, Toon Table of Contents | 1 each (Limited) | 1 each | 1 each | Tested (`g2_fetchers`): a small second line |
+
+All of them were in the build space the climb searched, but the climb ranked builds
+against one Ash Blossom a third of the time, where a card that is only a second play
+looks like a wasted slot. It cut Terraforming, One for One and Bifrost from its leading
+lists on that basis. Under the eight hand traps that basis is gone, so those cuts are
+not findings. No card from outside the build space has been considered; any would have
+to be named by Zach and looked up, not recalled.
+
+**Droll & Lock Bird (Zach, 2026-12-02).** "I wouldn't dwell too much on droll it's at
+1x in decks and kind of a silver bullet for this deck, I think we should probably just
+acknoweldge we can't play around it in a lot of scenarios which is fine." So Droll
+stays in the opponent's deck at one copy and what it does is counted, but no card and
+no list is judged on how it fares against Droll.
+
+**Built for the next step, nothing scored with it** (2026-12-02).
+`PolicySearch.worst_interruption` takes `helpers`: the hand's other searches also look
+for the player's answer at every point, and the player takes the best answer found.
+`scripts/score_hand_traps.py --answer-with all` uses it, and every hand's result now
+records how its answers were searched. The default is unchanged, so earlier results
+are reproduced by the same commands.
+
+**Proposed next (2026-12-02; the direction is Zach's, the runs are not signed off).**
+No scoring until he rules.
 
 1. Test the answer search: the seven hands of `g3_second_line` whose second card does
    not need the Normal Summon and one that does, against Ash, Veiler and Ghost Ogre,
-   with the answer given the opening's 1,800 lines and tried under every known line.
-   About 20 minutes; to be timed on one hand first. If the boards after a hit rise,
-   the second-line and fetcher results above are replaced; if not, they stand.
-2. With no engine: count, for each candidate list, how often it opens each kind of
-   hand (one starter; two that share the Normal Summon; a second card that does not;
-   Chimera Fusion with two monsters; a starter with a fetcher) against how many hand
-   traps the opponent holds. With the hand scores in hand that is a first ranking of
-   lists under the eight hand traps, and it says which kinds of hand are worth
-   scoring more of.
-3. Fuwalos again at a derived price, on the same five hands. About five minutes.
+   with the answer given the opening's 1,800 lines and searched under every known line
+   (`--trap-iterations 30,60 --answer-with all`). About 20 minutes; to be timed on one
+   hand first. If the boards after a hit rise, the second-line and fetcher results
+   above are replaced; if not, they stand. Extenders are exactly what a short answer
+   search undervalues, so this comes first.
+2. The extenders not yet measured, with whichever answer search step 1 supports: One
+   for One and Nightmare Apprentice beside each starter, and the hands a third Chimera
+   Fusion adds. About 20 to 30 minutes.
+3. With no engine: count, for each candidate list, how often it opens each kind of
+   hand (one starter; two that share the Normal Summon; a starter with each kind of
+   extender; Chimera Fusion with two monsters) against how many hand traps the
+   opponent holds, across one to three Chimera Fusion, none to three Apprentice and
+   Bifrost, and Terraforming and One for One at none or one. With the hand scores in
+   hand that is a first ranking of lists under the eight hand traps.
+4. Fuwalos again at a derived price, on the same five hands. About five minutes.
 
 Not proposed: the 205 one- and two-card hands. The run answered its questions on 73.
 

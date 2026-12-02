@@ -7,6 +7,11 @@ on the target that leaves the player worst off after their best answer
 (PolicySearch.worst_interruption). The opponent holds one copy of every card throughout,
 so the lines are found once and every card is tried on the same lines.
 
+The answer is searched far less than the opening by default (--trap-iterations 20,10
+against --iterations 30,60) and only by the search that found the line hit, so the
+scores after a hand trap are lower bounds. --answer-with all and a larger
+--trap-iterations tighten them at a cost in time.
+
 Two numbers come out for each card:
 
 - blind: the hand's best line, hit by the card. The player did not know it was coming.
@@ -110,6 +115,13 @@ def score_hand(hand: list) -> dict:
         distinct.setdefault(tuple(line.descriptions()), (guide, search, line))
     best_guide = max(found, key=lambda guide: found[guide][1].board_score)
     record["best_line"] = best_guide
+    record["answers"] = {"iterations": list(ENGINE["trap_iterations"]), "with": SETTINGS["answer_with"]}
+
+    def others(search: PolicySearch) -> list:
+        """The hand's other searches, when the answer to a hand trap is looked for under every known line."""
+        if SETTINGS["answer_with"] != "all":
+            return []
+        return [other for other, _ in found.values() if other is not search]
 
     hit = {}        # (card, guide) -> the line after that card alone, or the line itself if it was never offered
     for card in cards:
@@ -137,7 +149,7 @@ def score_hand(hand: list) -> dict:
                 offers = [offer for offer in line.offers if offer.card == card]
                 worst = search.worst_interruption(line, ENGINE["trap_iterations"], card=card,
                                                   screen=SETTINGS["screen"], keep=SETTINGS["keep"],
-                                                  most=SETTINGS["most"])
+                                                  most=SETTINGS["most"], helpers=others(search))
                 hit[(card, guide)] = line if worst is None else worst
                 entry["against"][guide] = {"offers": len(offers), "before": line.board_score} if worst is None else {
                     **summary(worst, search), "offers": len(offers), "before": line.board_score,
@@ -161,7 +173,7 @@ def score_hand(hand: list) -> dict:
                 after_one = hit.get((one, guide), line)
                 after_both = search.worst_interruption(
                     after_one, ENGINE["trap_iterations"], card=other, screen=SETTINGS["screen"],
-                    keep=SETTINGS["keep"], most=SETTINGS["most"]) or after_one
+                    keep=SETTINGS["keep"], most=SETTINGS["most"], helpers=others(search)) or after_one
                 if worst is None or search.worth(after_both) < search.worth(worst):
                     worst = after_both
             entry["against"][guide] = {
@@ -193,6 +205,11 @@ def main() -> int:
     parser.add_argument("--screen", default="6,4",
                         help="Lines per level for the first pass over every point a hand trap could be used "
                              "(default: 6,4); 'none' runs the full search on every point")
+    parser.add_argument("--answer-with", choices=("own", "all"), default="own",
+                        help="Which searches look for the player's answer to a hand trap: 'own', the one that "
+                             "found the line hit (default), or 'all', every known line's search, the player "
+                             "taking the best answer. 'all' finds a second line the hand still has; it costs "
+                             "as many times more as there are known lines")
     parser.add_argument("--keep", type=int, default=3, help="Points given the full search after the screen (default: 3)")
     parser.add_argument("--most", type=int, default=40,
                         help="At most this many points tried for one card on one line (default: 40)")
@@ -217,7 +234,7 @@ def main() -> int:
                 "pairs": [tuple(resolve_card(name.strip()) for name in pair.split("+"))
                           for pair in args.pairs.split(";") if pair.strip()],
                 "screen": None if args.screen == "none" else tuple(int(n) for n in args.screen.split(",")),
-                "keep": args.keep, "most": args.most,
+                "keep": args.keep, "most": args.most, "answer_with": args.answer_with,
                 "draw_prices": [float(price) for price in args.draw_prices.split(",")]}
     hands = [[resolve_card(name) for name in split_names(row)]
              for row in Path(args.hands).read_text().splitlines() if row.strip() and not row.startswith("#")]
