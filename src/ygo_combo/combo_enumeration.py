@@ -562,6 +562,12 @@ class EnumerationEngine(MessageHandlerMixin):
                     "code": struct.unpack_from("<I", msg_body, 0)[0],
                     "player": msg_body[14],
                 }))
+            elif msg_type == MSG_DRAW and len(msg_body) >= 5:
+                # Informational; parsed so a caller can count the cards a player drew
+                messages.append((MSG_DRAW, {
+                    "player": msg_body[0],
+                    "count": struct.unpack_from("<I", msg_body, 1)[0],
+                }))
             else:
                 # Unhandled message type
                 messages.append((msg_type, None))

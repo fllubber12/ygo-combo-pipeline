@@ -779,6 +779,94 @@ with Rabbit, with both).
 - Skull Meister's own effect on the opponent's turn is not played; it scores 25 in
   hand like any other non-engine card. The two Kuribohs were not tested.
 
+## The opponent's eight hand traps (opened 2026-12-02)
+
+Zach, 2026-12-02, widened the question from one Ash Blossom to "all of the major
+handtraps people are using": "3x mulcharmy fuwalos, 1x droll, 3x ghost ogre, 2x each
+of skull meister, veiler, and infinite impermanence", Ash Blossom still in, Nibiru
+added, tested as "opponent hands of 0-4 handtraps of different combinations", with the
+opponent interacting "at the best moment". On Fuwalos: "our goal will be as few draws
+as possible, and with each charmy draw we should assume there's a 50% chance to draw
+another hand trap". The lists go "back to the drawing board": the 14-non-engine list
+above was chosen against one Ash and is one candidate, not the answer. He signed off
+two stages only: build, and a pilot. "I don't want to run the full investigation until
+we sign off since there are way too many variables to do things the full exhaustive
+way".
+
+**Checked in the engine** (`tests/integration/test_hand_trap_interactions.py`, 23
+checks against the card texts): our Ash Blossom negates their Fuwalos; Fuwalos draws
+for a summon from the Deck or the Extra Deck and not for a Normal Summon; Ghost Ogre on
+Toon World's search destroys it and the search is lost, unless Toon Bookmark is
+banished from the Graveyard in its place; Ghost Ogre is not offered when Toon World is
+activated from the hand; Ghost Ogre on Gazelle destroys it and the search still
+resolves; Veiler and Impermanence negate a monster, are not offered against Chimera
+Fusion fused from the hand, and are dodged through Toon World's banish; Droll, Skull
+Meister and Nibiru (after the fifth summon) as written; Mind Scan naming Ash Blossom
+lets a search through it.
+
+**Built** (`src/ygo_combo/search/policy_search.py`, `scripts/score_hand_traps.py`,
+`tests/integration/test_hand_trap_search.py`):
+
+- The opponent can hold several hand traps. Each one offered at each of their chances
+  to respond is an offer; a line can take several, one per chance to respond.
+- The opponent's own choices are theirs: the search tries every target a card could
+  pick and keeps the one that leaves us worst off.
+- While an opponent's card is on the Chain, our chances to respond are decisions of
+  the line (our Ash Blossom against their Fuwalos, Coatl against a targeting card).
+- A card name the engine asks us to declare (Mind Scan) is chosen from the hand traps
+  the opponent still holds; before, such a line was dropped.
+- Cards the opponent draws are counted, and the search can be charged for each.
+- Scores against one hand trap can differ from earlier runs for these reasons.
+
+**The pilot** (12 hands on the 14-non-engine list's deck, every card alone, three
+seeds per search; 18 minutes on four workers). Results:
+[hand_trap_pilot_2026-12-02.txt](hand_trap_pilot_2026-12-02.txt), raw
+[hand_trap_pilot_2026-12-02.json](hand_trap_pilot_2026-12-02.json). Scores are board
+plus kept cards. "Blind": the hand's best line, hit by the card at its worst point.
+"Aware": the best of the hand's three lines after each is hit, as if the player knew
+the card and picked the line that stands up to it.
+
+| Card | Mean score lost, blind | Aware | Chances to use it per line |
+|---|---|---|---|
+| Ash Blossom | 199 | 195 | 9 |
+| Effect Veiler | 189 | 181 | 29 |
+| Infinite Impermanence | 188 | 180 | 30 |
+| Nibiru | 186 | 129 | 16 |
+| Ghost Ogre | 169 | 152 | 8 |
+| Droll & Lock Bird | 165 | 138 | 5 |
+| Skull Meister | 82 | 47 | 1 |
+
+(Mean over the 12 hands, from a mean of 298 with no hand trap.)
+
+- **Every card but Skull Meister takes most of the board from a one- or two-card
+  hand.** Ash, Veiler and Impermanence land on the starter and there is no second line
+  to choose; Nibiru, Droll and Ghost Ogre leave more when the player picks another
+  line.
+- **Veiler and Impermanence did the same thing**: the same result on 10 of the 12
+  hands and within 10 points on the other two.
+- **Chimera Fusion in hand did not dodge anything here.** With Swordknight and Chimera
+  Fusion the opponent negates Gazelle when it arrives and there is no second monster
+  to fuse with. The dodge needs two monsters as well as the Spell, which is a
+  three-card hand; none was in the pilot.
+- **Fuwalos.** A full line gives 3 to 6 draws. Holding an Ash Blossom, the player
+  spends it and keeps the line (0 draws in 9 of the 10 hands that held one). Without
+  one, Rabbit alone stopped at 175 with no draws, against 290 and 6 draws when draws
+  were free.
+- **One search of a hand cannot be trusted.** The same search from three seeds, same
+  hand and deck, differed by a median of 33 points and up to 135 (Rabbit with its own
+  line: 205, 290, 225). Taking the best of three raised the hand's score by 20 points
+  on average over the first seed alone.
+
+**Not captured.** Playing around is only the choice among three lines found without
+knowing the card. Mind Scan naming a hand trap on purpose, or sequencing a line to bait
+a card, is not searched for. Combinations of cards were not run. The Fuwalos price per
+draw (25 here) is a placeholder, not yet derived from the damage of an extra hand trap.
+
+**Cost.** 318 seconds of one process per hand as run: the lines from three seeds 104,
+Veiler and Impermanence 110, Fuwalos 68, the other five cards 36. The 205 one- and
+two-card hands would take about 4.5 hours on four workers as run, and about 2.8 hours
+with Veiler and Impermanence scored once and Fuwalos at one price.
+
 ## Open problems, in order
 
 1. **Decide how hands are searched.** The one-card hands have now been run both ways

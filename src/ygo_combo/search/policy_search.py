@@ -11,24 +11,32 @@ The policy is a table of weights, keyed by what the choice is and what it is for
 (see LinePlayer.key). It carries over between hands of the same deck, so what was
 learned on one hand speeds up the next.
 
-An opponent hand trap can be included: the opponent holds the card and uses it at
-one chosen opportunity. PolicySearch.worst_interruption plays the best line, lets
-the opponent use the card at each point where the engine offers it, and searches for
-the best continuation from there.
+Opponent hand traps can be included: the opponent holds the cards and uses each at a
+chosen opportunity (LinePlayer.play, interrupt_at). PolicySearch.worst_interruption
+plays the best line, lets the opponent use a card at each point where the engine
+offers it and at each target it could pick, and searches for the best continuation
+from there. Once the opponent has activated a card, our own chances to respond to it
+(an Ash Blossom of ours against their Mulcharmy, a negate against their target) are
+decisions of the line like any other, and a card name the engine asks us to declare
+(Mind Scan) is chosen from the hand traps the opponent still holds.
 """
 
 import json
 import logging
 import math
 import random
+import struct
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 from ..combo_enumeration import (
     DECLARATION_MESSAGES, INFORMATIONAL_MESSAGES, EnumerationEngine,
 )
-from ..engine.bindings import MSG_CHAINING, MSG_NEW_TURN, MSG_RETRY, MSG_SELECT_CHAIN
+from ..engine.bindings import (
+    MSG_ANNOUNCE_CARD, MSG_CHAIN_END, MSG_CHAINING, MSG_DRAW, MSG_NEW_TURN, MSG_RETRY, MSG_SELECT_CARD,
+    MSG_SELECT_CHAIN,
+)
 from ..engine.board_capture import capture_board_state
 from ..engine.board_types import BoardState
 from ..engine.duel_factory import create_duel
@@ -43,6 +51,9 @@ from ..types import Action
 logger = logging.getLogger(__name__)
 
 PolicyKey = Tuple[Any, ...]
+# The hand traps the opponent uses in a line: (offer index, which of their options) for each
+Plan = Tuple[Tuple[int, int], ...]
+OPPONENT_STARTING_HAND = 5      # filler cards the opponent draws before the turn (duel_factory)
 
 # Actions taken from an open game state. Everything else answers a prompt that a
 # card effect or a summon raised.
@@ -86,14 +97,31 @@ class _Point:
 
 @dataclass
 class Interruption:
-    """A point at which the engine offered the opponent their hand trap."""
+    """A point at which the engine offered the opponent one of their hand traps."""
     index: int                  # 0 for the first offer in the line, 1 for the next, ...
     step: int                   # number of our decisions made before the offer
     code: int                   # passcode of the card whose effect it would respond to
+    card: int = 0               # passcode of the hand trap offered
+    choice: int = 0             # which of the opponent's options (targets) they took
+    choices: int = 1            # how many options they had
+    window: int = 0             # which of the opponent's chances to respond this was, counted from 0
 
     @property
     def name(self) -> str:
         return get_card_name(self.code)
+
+    @property
+    def card_name(self) -> str:
+        return get_card_name(self.card)
+
+
+def as_plan(interrupt_at: Union[None, int, Sequence[Tuple[int, int]]]) -> Plan:
+    """interrupt_at as a plan: nothing, one offer index, or (offer index, option) pairs."""
+    if interrupt_at is None:
+        return ()
+    if isinstance(interrupt_at, int):
+        return ((interrupt_at, 0),)
+    return tuple((int(offer), int(choice)) for offer, choice in interrupt_at)
 
 
 @dataclass
@@ -104,8 +132,10 @@ class Line:
     board: Optional[BoardState] = None
     evaluation: Dict[str, Any] = field(default_factory=dict)
     offers: List[Interruption] = field(default_factory=list)
-    interrupted: Optional[Interruption] = None
+    interrupted: Optional[Interruption] = None      # the last hand trap used, if any
+    interruptions: List[Interruption] = field(default_factory=list)     # every hand trap used, in order
     cards_out: int = 0          # cards in hand, on the field, in the GY or banished at the end
+    opponent_draws: int = 0     # cards the opponent drew during the turn (Mulcharmy)
 
     @property
     def valid(self) -> bool:
@@ -253,23 +283,40 @@ class LinePlayer(EnumerationEngine):
         main_deck: Main deck passcodes left after dealing the hand, one per copy.
         extra_deck: Extra deck passcodes.
         hand: The five-card starting hand.
-        hand_trap: Passcode of a card the opponent holds and may use once, or None.
+        hand_trap: Passcodes of the hand traps the opponent holds (one passcode for a
+            single card), or None. Each can be used once.
         remember: Keep the memory described above (False: every line starts a duel).
     """
 
     def __init__(self, lib, main_deck: List[int], extra_deck: List[int], hand: Sequence[int],
-                 hand_trap: Optional[int] = None, remember: bool = True):
+                 hand_trap: Union[None, int, Sequence[int]] = None, remember: bool = True):
         super().__init__(lib, main_deck, extra_deck, verbose=False, dedupe_boards=False,
                          dedupe_intermediate=False, pad_main_deck=False)
         self._starting_hand = list(hand)
-        self.hand_trap = hand_trap
+        self.hand_traps: List[int] = ([] if hand_trap is None else [hand_trap] if isinstance(hand_trap, int)
+                                      else list(hand_trap))
         self._collected: List[Action] = []
         self.lines_played = 0       # lines asked for
         self.duels_played = 0       # of those, the ones that needed the engine
         self.remember = remember
-        # (interrupt_at, max_steps) -> first decision point, or the Line if there is none
-        self.memory: Dict[Tuple[Optional[int], int], Any] = {}
+        # (plan, max_steps) -> first decision point, or the Line if there is none
+        self.memory: Dict[Tuple[Plan, int], Any] = {}
         self._points = 0
+
+    def declarations(self, used: Sequence[int]) -> List[Action]:
+        """The card names worth declaring: each hand trap the opponent still holds.
+
+        Mind Scan keeps the opponent's hand revealed, so the player knows them. With
+        nothing left to name there is no option, and the line is dropped as before.
+        """
+        left = list(self.hand_traps)
+        for code in used:
+            if code in left:
+                left.remove(code)
+        return [Action(action_type="DECLARE", message_type=MSG_ANNOUNCE_CARD, response_value=code,
+                       response_bytes=struct.pack("<I", code), description=f"Declare {get_card_name(code)}",
+                       card_code=code, card_name=get_card_name(code))
+                for code in dict.fromkeys(left)]
 
     # The handlers call these once per option
     def _recurse(self, action_history: List[Action]) -> None:
@@ -302,7 +349,7 @@ class LinePlayer(EnumerationEngine):
         return (source, action.message_type, occurrence, action.action_type, action.description)
 
     def play(self, policy: Policy, rng: random.Random, forced: Sequence[Step] = (),
-             interrupt_at: Optional[int] = None, max_steps: int = 400,
+             interrupt_at: Union[None, int, Sequence[Tuple[int, int]]] = None, max_steps: int = 400,
              waypoints: Sequence[str] = (), then_pass: bool = False) -> Line:
         """Play one line to its end.
 
@@ -310,8 +357,9 @@ class LinePlayer(EnumerationEngine):
             policy: Weights to choose by.
             rng: Source of randomness.
             forced: Steps to repeat exactly before the policy takes over.
-            interrupt_at: Index of the offer at which the opponent uses their hand
-                trap (None: never).
+            interrupt_at: The offer at which the opponent uses a hand trap (None:
+                never), or for several hand traps or a choice of target, a plan:
+                (offer index, which of the opponent's options) for each one used.
             max_steps: Lines longer than this are abandoned.
             waypoints: Plays of a known line, in order. The option that is the
                 next waypoint is made much more likely (not certain: the same
@@ -332,10 +380,16 @@ class LinePlayer(EnumerationEngine):
         history: List[Action] = []
         counts: Dict[Tuple, int] = {}
         offers: List[Interruption] = []
-        interrupted: Optional[Interruption] = None
+        interruptions: List[Interruption] = []
+        plan = as_plan(interrupt_at)
+        planned = dict(plan)
+        choosing: Optional[Interruption] = None     # the hand trap whose target is still to be picked
+        answering = False           # the opponent's hand trap is on the Chain: our responses are decisions
+        opponent_drawn = 0
+        windows = 0                 # chances to respond the opponent has had
         last_activated = 0
         passed = False              # the turn has been ended; playing out the End Phase
-        memory_key = (interrupt_at, max_steps)
+        memory_key = (plan, max_steps)
         path: List[int] = []        # index of the option chosen at each decision so far
         parent: Optional[_Point] = None     # the decision point path[-1] was chosen at
 
@@ -400,7 +454,10 @@ class LinePlayer(EnumerationEngine):
             return known            # this exact line has been played to its end before
 
         def finish(reason: str, duel=None) -> Line:
-            line = Line(steps=steps, reason=reason, offers=offers, interrupted=interrupted)
+            line = Line(steps=steps, reason=reason, offers=offers,
+                        interrupted=interruptions[-1] if interruptions else None,
+                        interruptions=interruptions,
+                        opponent_draws=max(0, opponent_drawn - OPPONENT_STARTING_HAND))
             if duel is not None:
                 line.board = capture_board_state(self.lib, duel)
                 p0 = line.board.player0
@@ -420,7 +477,7 @@ class LinePlayer(EnumerationEngine):
         decisions = 0               # decisions the duel has asked for so far
         duel = create_duel(self.lib, self.main_deck, self.extra_deck,
                            starting_hand=self._starting_hand, pad_main_deck=False,
-                           opponent_hand=[self.hand_trap] if self.hand_trap else None)
+                           opponent_hand=self.hand_traps or None)
         try:
             self.lib.OCG_StartDuel(duel)
             while True:
@@ -432,20 +489,56 @@ class LinePlayer(EnumerationEngine):
                         continue
                     if msg_type == MSG_NEW_TURN and passed:
                         return finish("PASS", duel)     # the opponent's turn has begun
+                    if msg_type == MSG_DRAW and msg_data and msg_data["player"] == 1:
+                        opponent_drawn += msg_data["count"]
+                        continue
+                    if msg_type == MSG_CHAIN_END:
+                        answering = False
+                        continue
                     if msg_type in INFORMATIONAL_MESSAGES:
                         continue
 
-                    if msg_type == MSG_SELECT_CHAIN and not is_trigger_choice(msg_data):
+                    opponents = bool(msg_data) and msg_data.get("player") == 1
+                    if msg_type == MSG_SELECT_CHAIN and opponents:
+                        # The opponent's chance to respond: each hand trap offered is an offer
                         response = automatic_chain_response(msg_data)
-                        if msg_data.get("player") == 1 and self.hand_trap:
-                            entries = [i for i, c in enumerate(msg_data["chains"])
-                                       if c["code"] == self.hand_trap]
-                            if entries and interrupted is None:
-                                offer = Interruption(len(offers), decisions, last_activated)
-                                offers.append(offer)
-                                if interrupt_at == offer.index:
-                                    interrupted = offer
-                                    response = build_chain_response(entries[0])[1]
+                        seen = set()
+                        for entry, card in enumerate(msg_data["chains"]):
+                            if card["code"] not in self.hand_traps or card["code"] in seen:
+                                continue
+                            seen.add(card["code"])
+                            offer = Interruption(len(offers), decisions, last_activated, card["code"],
+                                                 window=windows)
+                            offers.append(offer)
+                            if offer.index in planned and choosing is None:
+                                offer.choice = planned[offer.index]
+                                interruptions.append(offer)
+                                choosing, answering = offer, True
+                                response = build_chain_response(entry)[1]
+                        windows += 1
+                        self.lib.OCG_DuelSetResponse(duel, response, len(response))
+                        responded = True
+                        break
+
+                    if opponents:
+                        # Another prompt of the opponent's: where their card goes, or what it targets
+                        theirs = self.options(duel, history, msg_type, msg_data)
+                        if not theirs:
+                            return finish("UNHANDLED")
+                        pick = 0
+                        if msg_type == MSG_SELECT_CARD and choosing is not None:
+                            choosing.choices = len(theirs)
+                            pick = min(choosing.choice, len(theirs) - 1)
+                            choosing = None
+                        self.lib.OCG_DuelSetResponse(duel, theirs[pick].response_bytes,
+                                                     len(theirs[pick].response_bytes))
+                        responded = True
+                        break
+                    choosing = None
+
+                    if (msg_type == MSG_SELECT_CHAIN and not is_trigger_choice(msg_data)
+                            and not (answering and msg_data.get("chains"))):
+                        response = automatic_chain_response(msg_data)
                         self.lib.OCG_DuelSetResponse(duel, response, len(response))
                         responded = True
                         break
@@ -463,14 +556,16 @@ class LinePlayer(EnumerationEngine):
                             return self.play(policy, rng, forced, interrupt_at, max_steps, waypoints,
                                              then_pass)
                     else:
-                        if msg_type in DECLARATION_MESSAGES:
-                            return finish("DECLARATION")
                         if msg_type == MSG_RETRY:
                             return finish("RETRY")
-
-                        options = self.options(duel, history, msg_type, msg_data)
+                        if msg_type == MSG_ANNOUNCE_CARD:
+                            options = self.declarations([used.card for used in interruptions])
+                        elif msg_type in DECLARATION_MESSAGES:
+                            options = []
+                        else:
+                            options = self.options(duel, history, msg_type, msg_data)
                         if not options:
-                            return finish("UNHANDLED")
+                            return finish("DECLARATION" if msg_type in DECLARATION_MESSAGES else "UNHANDLED")
                         keys = tuple(self.key(action, history, counts) for action in options)
                         point = _Point(options, keys)
                         learn(point)
@@ -516,29 +611,37 @@ class PolicySearch:
             search is rewarded for each one it passes, so it only has to work out
             the prompts in between. Used to teach the policy a line that is known
             from a player or a deck primer; leave empty to search unaided.
+        draw_price: Points a line loses for each card the opponent draws during the
+            turn (Mulcharmy). Like progress_weight it steers the search and decides
+            which interruption is worst; Line.board_score is unaffected.
     """
 
     def __init__(self, player: LinePlayer, policy: Optional[Policy] = None, seed: int = 0,
                  alpha: float = 1.0, progress_weight: float = 0.0,
-                 waypoints: Sequence[str] = ()):
+                 waypoints: Sequence[str] = (), draw_price: float = 0.0):
         self.waypoints = list(waypoints)
         self.player = player
         self.policy = policy or Policy()
         self.rng = random.Random(seed)
         self.alpha = alpha
         self.progress_weight = progress_weight
+        self.draw_price = draw_price
+
+    def worth(self, line: Line) -> float:
+        """A finished line's board score, less the price of the cards it gave the opponent."""
+        return line.board_score - self.draw_price * line.opponent_draws
 
     def objective(self, line: Line) -> float:
         """What the search maximises."""
         if not line.valid:
             return INVALID_SCORE
-        value = line.score + self.progress_weight * line.cards_out
+        value = line.score + self.progress_weight * line.cards_out - self.draw_price * line.opponent_draws
         if self.waypoints:
             value += WAYPOINT_SCORE * waypoints_reached(self.waypoints, line.descriptions())
         return value
 
     def _nested(self, level: int, policy: Policy, iterations: Sequence[int],
-                forced: Sequence[Step], interrupt_at: Optional[int]) -> Tuple[Line, Policy]:
+                forced: Sequence[Step], interrupt_at: Any) -> Tuple[Line, Policy]:
         if level == 0:
             return self.player.play(policy, self.rng, forced, interrupt_at,
                                     waypoints=self.waypoints), policy
@@ -553,14 +656,15 @@ class PolicySearch:
         return best, policy
 
     def best_line(self, iterations: Sequence[int] = (30, 30), forced: Sequence[Step] = (),
-                  interrupt_at: Optional[int] = None, learn: bool = True) -> Line:
+                  interrupt_at: Union[None, int, Sequence[Tuple[int, int]]] = None, learn: bool = True) -> Line:
         """Search for the best line.
 
         Args:
             iterations: Lines per level, innermost first: (30, 30) plays 30 batches
                 of 30 lines, adapting the policy after each batch.
             forced: Steps to repeat exactly before searching.
-            interrupt_at: Offer at which the opponent uses their hand trap.
+            interrupt_at: Offer at which the opponent uses their hand trap, or a
+                plan of several (see LinePlayer.play).
             learn: Keep what was learned in self.policy for later searches.
 
         Returns:
@@ -571,40 +675,102 @@ class PolicySearch:
             self.policy = policy
         return best
 
-    def worst_interruption(self, line: Line, iterations: Sequence[int] = (20, 10)) -> Optional[Line]:
-        """The opponent uses their hand trap at the worst point of this line.
+    def answer(self, line: Line, offer: Interruption, choice: int = 0,
+               iterations: Sequence[int] = (20, 10)) -> Optional[Line]:
+        """The best continuation found when the opponent uses a hand trap at this offer.
 
-        For each point of the line where the engine offered the hand trap, the line
-        is replayed up to that point, the hand trap is used, and the best
-        continuation is searched for. The player is assumed not to know about the
-        hand trap until it is used.
-
-        Args:
-            line: The line the player is following (found without an interruption).
-            iterations: Lines per level for each continuation search.
+        The line is replayed up to the offer with the hand traps it already took,
+        the hand trap is used (on the opponent's option number `choice`, if it has
+        a target to pick), and the best continuation is searched for.
 
         Returns:
-            The interrupted line with the lowest score, or None if the engine never
-            offered the hand trap during the line. It is always a line that was
-            played to its end.
+            A line played to its end, or None if the hand trap could not be used
+            there after all.
         """
+        plan = tuple((used.index, used.choice) for used in line.interruptions
+                     if used.window < offer.window) + ((offer.index, choice),)
+        forced = line.steps[:offer.step]
+        found = self.best_line(iterations, forced=forced, interrupt_at=plan, learn=False)
+        if len(found.interruptions) == len(plan) and not found.valid:
+            # None of the continuations tried could be played to the end (the
+            # engine refused a response). That is the search failing, not the
+            # hand: ending the turn where the hand trap landed is always open
+            # to the player, so the offer is scored as that.
+            found = self.player.play(self.policy, self.rng, forced=forced, interrupt_at=plan, then_pass=True)
+        if len(found.interruptions) != len(plan) or not found.valid:
+            return None
+        return found
+
+    def worst_interruption(self, line: Line, iterations: Sequence[int] = (20, 10),
+                           card: Optional[int] = None, screen: Optional[Sequence[int]] = None,
+                           keep: int = 3, most: Optional[int] = None) -> Optional[Line]:
+        """The opponent uses a hand trap at the worst point of this line.
+
+        Every point where the engine offered the hand trap is tried, and every
+        option the opponent has there (which monster to target). The player is
+        assumed not to know about the hand trap until it is used.
+
+        Args:
+            line: The line the player is following. It may already hold hand traps
+                the opponent has used; the next one is added after them.
+            iterations: Lines per level for each continuation search.
+            card: Only this hand trap of the opponent's (default: any they hold).
+            screen: Lines per level for a first, cheaper pass over every point; the
+                full search is then run only on the `keep` points that came out
+                worst. Default: the full search everywhere.
+            keep: Points the full search is run on after a screen.
+            most: At most this many points are tried, evenly spread over the line
+                with the first and last always in (default: all of them).
+
+        Returns:
+            The interrupted line worth least to the player (see worth), or None if
+            the engine never offered the hand trap during the line. It is always a
+            line that was played to its end.
+        """
+        # One card answers one activation: a later hand trap needs a later chance to respond
+        last = max((taken.window for taken in line.interruptions), default=-1)
+        offers = [offer for offer in line.offers
+                  if offer.window > last and (card is None or offer.card == card)]
+        if most is not None and len(offers) > most:
+            spread = sorted({round(i * (len(offers) - 1) / (most - 1)) for i in range(most)}) if most > 1 else [0]
+            offers = [offers[i] for i in spread]
+
+        def tried(lines: Sequence[int]) -> List[Tuple[Interruption, int, Line]]:
+            results = []
+            for offer in offers:
+                choice, choices = 0, 1
+                while choice < choices:
+                    found = self.answer(line, offer, choice, lines)
+                    if found is None:
+                        break
+                    choices = found.interruptions[-1].choices
+                    results.append((offer, choice, found))
+                    choice += 1
+            return results
+
+        if screen is None:
+            results = tried(iterations)
+        else:
+            first = sorted(tried(screen), key=lambda result: self.worth(result[2]))[:keep]
+            results = [(offer, choice, found) for offer, choice, found in (
+                (offer, choice, self.answer(line, offer, choice, iterations)) for offer, choice, _ in first)
+                if found is not None]
+            # A point's cheaper search may have found something its full search did not
+            results += first
         worst: Optional[Line] = None
-        for offer in line.offers:
-            answer = self.best_line(iterations, forced=line.steps[:offer.step],
-                                    interrupt_at=offer.index, learn=False)
-            if answer.interrupted is not None and not answer.valid:
-                # None of the continuations tried could be played to the end (the
-                # engine refused a response). That is the search failing, not the
-                # hand: ending the turn where the hand trap landed is always open
-                # to the player, so the offer is scored as that.
-                answer = self.player.play(self.policy, self.rng, forced=line.steps[:offer.step],
-                                          interrupt_at=offer.index, then_pass=True)
-            if answer.interrupted is None or not answer.valid:
-                continue
-            if worst is None or answer.board_score < worst.board_score:
-                worst = answer
+        by_point: Dict[Tuple[int, int], Line] = {}
+        for offer, choice, found in results:
+            best = by_point.get((offer.index, choice))
+            if best is None or self.worth(found) > self.worth(best):
+                by_point[(offer.index, choice)] = found     # the player takes their best answer
+        if screen is not None:
+            full = {(offer.index, choice) for offer, choice, _ in results[:len(results) - len(first)]}
+            by_point = {point: found for point, found in by_point.items() if point in full} or by_point
+        for found in by_point.values():
+            if worst is None or self.worth(found) < self.worth(worst):
+                worst = found
         return worst
 
 
-__all__ = ["Interruption", "Line", "LinePlayer", "Policy", "PolicySearch", "Step",
-           "load_steps", "waypoints_reached"]
+__all__ = ["Interruption", "Line", "LinePlayer", "Plan", "Policy", "PolicySearch", "Step",
+           "as_plan", "load_steps", "waypoints_reached"]

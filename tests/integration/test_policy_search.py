@@ -188,7 +188,7 @@ class TestOpponentHandTrap:
 
         search = PolicySearch(player_for(deck, HAND, hand_trap=ASH_BLOSSOM), seed=0)
         best = search.best_line(iterations=(15, 6))
-        unplayable = Line(steps=[], reason="RETRY", interrupted=best.offers[0])
+        unplayable = Line(steps=[], reason="RETRY", interrupted=best.offers[0], interruptions=[best.offers[0]])
         monkeypatch.setattr(search, "best_line", lambda *args, **kwargs: unplayable)
 
         worst = search.worst_interruption(best, iterations=(8, 3))
