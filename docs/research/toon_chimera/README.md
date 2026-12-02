@@ -208,7 +208,9 @@ by pair, by taking the higher score.
    and each way wins somewhere. Options: run the two-card hands both ways and keep the
    higher score for each (twice the time); or add to each hand one search that starts
    from the policy carried between hands (a third more time). Until then the "Best
-   known" column above is the one-card result to use.
+   known" column above is the one-card result to use. Zach, 2026-12-01, on running the
+   pairs a second time: "For now we'll say no". So the two-card scores stay
+   single-run lower bounds until that is revisited.
 2. **Separate "the search fell short" from "the hand is weaker"** for the hands that
    find Toon World instead of Rabbit (finding 5). The search has no line to follow
    there. The first run's better scores for Toon Table of Contents, Toon World and
