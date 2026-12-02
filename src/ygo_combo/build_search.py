@@ -26,6 +26,13 @@ build's own context is valued from the nearest context it was scored in, and fai
 that from the hands inside it; build_metrics reports how much of a build's deals was
 valued each way, so an estimate resting on little measurement shows.
 
+A hand has two numbers: its board, and its score, which is the board plus the points
+for the non-engine cards it still holds at the end of the turn. Builds are ranked on
+one number, their value (build_value): the average score of their opening hands, with
+the opponent's hand trap held a given share of the time. Deck size and non-engine
+count need no weight of their own there: a larger deck or a larger engine opens fewer
+non-engine cards, and the score counts them.
+
 No engine is needed here.
 """
 
@@ -158,12 +165,14 @@ def hands_of(build: Build) -> List[Tuple[Hand, int]]:
 
 
 class Measures(NamedTuple):
-    """What one scored hand did. The two after_trap numbers are None when the hand
-    was scored without an opponent's hand trap."""
+    """What one scored hand did. The after_trap numbers are None when the hand was
+    scored without an opponent's hand trap; a score left as None is the board."""
     board: float                # board score without the points for cards kept in hand
     brick: bool
     board_after_trap: Optional[float]
     brick_after_trap: Optional[bool]
+    score: Optional[float] = None               # board plus the points for cards kept in hand
+    score_after_trap: Optional[float] = None
 
 
 class Value(NamedTuple):
@@ -173,12 +182,40 @@ class Value(NamedTuple):
     board_after_trap: Optional[float]
     brick_after_trap: Optional[bool]
     source: int
+    score: float = 0.0
+    score_after_trap: Optional[float] = None
+
+
+def _best(numbers: Sequence[Optional[float]]) -> Optional[float]:
+    """The highest of the numbers that are known, or None if none is."""
+    known = [number for number in numbers if number is not None]
+    return max(known) if known else None
+
+
+def _scores(measures: Measures, lost: float = 0.0) -> Tuple[float, Optional[float]]:
+    """A scored hand's score and score after the hand trap, less kept-card points lost.
+
+    Neither goes below its board: a hand cannot lose points for more cards than it kept.
+    """
+    score = measures.board if measures.score is None else max(measures.board, measures.score - lost)
+    if measures.board_after_trap is None:
+        return score, None
+    if measures.score_after_trap is None:
+        return score, measures.board_after_trap
+    return score, max(measures.board_after_trap, measures.score_after_trap - lost)
 
 
 class HandTable:
     """Every scored hand, by hand and deck context."""
 
-    def __init__(self) -> None:
+    def __init__(self, kept_weight: float = 0.0) -> None:
+        """
+        Args:
+            kept_weight: Points a hand's score holds for each non-engine card kept in
+                hand. Only used to value a hand from a hand inside it, whose score
+                counts cards this hand does not hold.
+        """
+        self.kept_weight = kept_weight
         self.entries: Dict[Tuple[Hand, Context], Measures] = {}
         self.contexts: Dict[Hand, List[Context]] = {}
         # Hands the engine gave no result for; not to be asked for again
@@ -204,7 +241,9 @@ class HandTable:
             after = [m.board_after_trap for m in (known, measures) if m.board_after_trap is not None]
             brick_after = [m.brick_after_trap for m in (known, measures) if m.brick_after_trap is not None]
             measures = Measures(max(known.board, measures.board), known.brick and measures.brick,
-                                max(after) if after else None, all(brick_after) if brick_after else None)
+                                max(after) if after else None, all(brick_after) if brick_after else None,
+                                _best([known.score, measures.score]),
+                                _best([known.score_after_trap, measures.score_after_trap]))
             if measures == known:
                 return
         self.entries[key] = measures
@@ -253,10 +292,16 @@ class HandTable:
         return inside
 
     def value(self, space: Space, hand: Hand, context: Context) -> Value:
-        """A hand's value: the best known of it and of every hand inside it."""
+        """A hand's value: the best known of it and of every hand inside it.
+
+        A hand inside it held a blank where this hand holds an engine card, so its
+        score may count a kept card this hand does not have: each card swapped takes
+        one kept card's points off that score.
+        """
         own, own_exact = self.nearest(hand, context)
         source = UNKNOWN if own is None else (MEASURED if own_exact else OTHER_DECK)
         found = [] if own is None else [own]
+        scores = [] if own is None else [_scores(own)]
         caps = space.caps
         for part, swapped in self._hands_inside(hand, space.blank):
             # The cards swapped for blanks are back in the Deck
@@ -267,6 +312,7 @@ class HandTable:
             inside, _ = self.nearest(part, tuple(behind))
             if inside is not None:
                 found.append(inside)
+                scores.append(_scores(inside, self.kept_weight * len(swapped)))
         if not found:
             return Value(0.0, True, None, None, UNKNOWN)
         if source == UNKNOWN:
@@ -274,7 +320,8 @@ class HandTable:
         after = [m.board_after_trap for m in found if m.board_after_trap is not None]
         brick_after = [m.brick_after_trap for m in found if m.brick_after_trap is not None]
         return Value(max(m.board for m in found), all(m.brick for m in found),
-                     max(after) if after else None, all(brick_after) if brick_after else None, source)
+                     max(after) if after else None, all(brick_after) if brick_after else None, source,
+                     max(score for score, _ in scores), _best([score for _, score in scores]))
 
     def _value_dealt(self, space: Space, base: Tuple[int, ...], hand: Hand,
                      held: Tuple[Tuple[int, int], ...]) -> Value:
@@ -298,14 +345,16 @@ def build_metrics(space: Space, build: Build, table: HandTable) -> Dict[str, flo
     """A build's numbers over every hand it can open, each weighted by its exact chance.
 
     Returns:
-        deck_size, non_engine; brick_rate and board (average board score, bricks
-        included); board_after_trap and brick_rate_after_trap when the hands were
-        scored against a hand trap (hands with no such score count as their plain
-        numbers there); and the share of deals valued each way: measured (scored in
-        this build's own deck context), other_deck, from_part, unknown.
+        deck_size, non_engine; brick_rate, board (average board score, bricks
+        included) and score (average board plus kept-card points); board_after_trap,
+        brick_rate_after_trap and score_after_trap when the hands were scored against
+        a hand trap (hands with no such score count as their plain numbers there);
+        and the share of deals valued each way: measured (scored in this build's own
+        deck context), other_deck, from_part, unknown.
     """
     total = math.comb(sum(build), HAND_SIZE)
-    sums = {"brick_rate": 0.0, "board": 0.0, "board_after_trap": 0.0, "brick_rate_after_trap": 0.0}
+    sums = {"brick_rate": 0.0, "board": 0.0, "score": 0.0, "board_after_trap": 0.0,
+            "brick_rate_after_trap": 0.0, "score_after_trap": 0.0}
     shares = [0.0] * len(SOURCES)
     with_trap = False
     base = tuple(min(n, cap) for n, cap in zip(build, space.caps))
@@ -314,6 +363,9 @@ def build_metrics(space: Space, build: Build, table: HandTable) -> Dict[str, flo
         chance = ways / total
         sums["brick_rate"] += chance * value.brick
         sums["board"] += chance * value.board
+        sums["score"] += chance * value.score
+        sums["score_after_trap"] += chance * (value.score if value.score_after_trap is None
+                                              else value.score_after_trap)
         with_trap = with_trap or value.board_after_trap is not None
         sums["board_after_trap"] += chance * (value.board if value.board_after_trap is None
                                               else value.board_after_trap)
@@ -321,9 +373,36 @@ def build_metrics(space: Space, build: Build, table: HandTable) -> Dict[str, flo
                                                    else value.brick_after_trap)
         shares[value.source] += chance
     if not with_trap:
-        del sums["board_after_trap"], sums["brick_rate_after_trap"]
+        del sums["board_after_trap"], sums["brick_rate_after_trap"], sums["score_after_trap"]
     return {"deck_size": sum(build), "non_engine": build[space.blank], **sums,
             **dict(zip(SOURCES, shares))}
+
+
+def build_value(numbers: Mapping[str, float], trap_chance: float) -> float:
+    """One number for a build: its average score, the hand trap held trap_chance of the time.
+
+    Args:
+        numbers: A build's numbers from build_metrics.
+        trap_chance: How often the opponent holds the hand trap, 0 to 1.
+    """
+    after = numbers.get("score_after_trap", numbers["score"])
+    return (1 - trap_chance) * numbers["score"] + trap_chance * after
+
+
+def best_by_value(metrics: Mapping[Build, Mapping[str, float]], trap_chance: float, limit: int) -> List[Build]:
+    """The best build of each deck size and non-engine count, the best of them first.
+
+    Equal values go to the build that bricks less. One build per size and count keeps
+    the builds followed spread over the counts the value is flat across, where the
+    estimates cannot yet tell them apart.
+    """
+    def order(build: Build) -> tuple:
+        return (-build_value(metrics[build], trap_chance), metrics[build]["brick_rate"], build)
+
+    cells: Dict[Tuple[float, float], Build] = {}
+    for build in sorted(metrics, key=order):
+        cells.setdefault((metrics[build]["deck_size"], metrics[build]["non_engine"]), build)
+    return sorted(cells.values(), key=order)[:limit]
 
 
 def unmeasured_hands(space: Space, build: Build, table: HandTable) -> Iterator[Tuple[float, Hand, Context]]:
@@ -357,5 +436,5 @@ def neighbours(space: Space, build: Build) -> List[Build]:
 
 
 __all__ = ["BLANK", "FROM_PART", "HAND_SIZE", "MEASURED", "OTHER_DECK", "SOURCES", "UNKNOWN", "Build",
-           "Context", "Hand", "HandTable", "Measures", "Space", "Value", "build_metrics", "hands_of",
-           "neighbours", "unmeasured_hands"]
+           "Context", "Hand", "HandTable", "Measures", "Space", "Value", "best_by_value", "build_metrics",
+           "build_value", "hands_of", "neighbours", "unmeasured_hands"]

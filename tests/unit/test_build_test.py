@@ -4,7 +4,7 @@ import pytest
 
 from ygo_combo.build_test import (
     board_without_kept_cards, build_deck, check_build, deal_positions, dealt_hand_name, hand_at,
-    paired_difference, summarize,
+    paired_difference, scored_hand, summarize,
 )
 
 BASE = [1, 1, 2, 3, 3, 3, 4, 5, 6, 7]
@@ -170,3 +170,38 @@ class TestSummary:
         assert difference["differing"] == 1
         assert difference["board"][0] == pytest.approx(90)
         assert difference["brick"][0] == pytest.approx(-0.5)
+
+
+class TestScoredHand:
+    """A result-file record as the climb's table keeps it."""
+
+    RECORD = {"board_score": 290.0, "brick": False, "kept_card_weight": 15,
+              "evaluation": {"non_engine_in_hand": 2}}
+
+    def test_kept_cards_count_at_the_weight_given_whatever_the_hand_was_scored_with(self):
+        measures = scored_hand(self.RECORD, kept_weight=25)
+
+        assert (measures.board, measures.score) == (260, 310)
+
+    def test_a_hand_scored_without_a_hand_trap_has_no_numbers_after_it(self):
+        measures = scored_hand(self.RECORD, kept_weight=25)
+
+        assert (measures.board_after_trap, measures.brick_after_trap, measures.score_after_trap) == \
+            (None, None, None)
+
+    def test_after_the_hand_trap_the_cards_kept_then_are_the_ones_counted(self):
+        record = {**self.RECORD, "hand_trap": "Ash", "against_hand_trap": {
+            "board_score": 85.0, "brick": False, "evaluation": {"non_engine_in_hand": 3}}}
+
+        measures = scored_hand(record, kept_weight=25)
+
+        assert (measures.board_after_trap, measures.brick_after_trap, measures.score_after_trap) == \
+            (40, False, 115)
+
+    def test_a_hand_the_hand_trap_was_never_used_on_ends_as_it_did(self):
+        record = {**self.RECORD, "hand_trap": "Ash", "against_hand_trap": None}
+
+        measures = scored_hand(record, kept_weight=25)
+
+        assert (measures.board_after_trap, measures.brick_after_trap, measures.score_after_trap) == \
+            (260, False, 310)

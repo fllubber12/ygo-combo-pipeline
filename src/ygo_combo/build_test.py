@@ -28,6 +28,8 @@ import random
 from collections import Counter
 from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
+from ygo_combo.build_search import Measures
+
 HAND_SIZE = 5
 
 
@@ -167,6 +169,29 @@ def hand_measures(record: Mapping) -> Dict[str, float]:
     return measures
 
 
+def scored_hand(record: Mapping, kept_weight: float) -> Measures:
+    """One scored hand as the climb's table keeps it (build_search.HandTable).
+
+    Its score is its board plus kept_weight for each non-engine card kept in hand,
+    whatever weight the hand was scored with, so that hands scored under different
+    weights are comparable. After a hand trap, the cards counted are the ones kept
+    in that line.
+
+    Args:
+        record: One hand's entry in a result file from scripts/evaluate_hands.py.
+        kept_weight: Points for each non-engine card kept in hand.
+    """
+    numbers = hand_measures(record)
+    score = numbers["board"] + kept_weight * numbers["kept"]
+    if "board_after_hand_trap" not in numbers:
+        return Measures(numbers["board"], bool(numbers["brick"]), None, None, score, None)
+    against = record.get("against_hand_trap")
+    kept_after = numbers["kept"] if against is None else against.get("evaluation", {}).get("non_engine_in_hand", 0)
+    after = numbers["board_after_hand_trap"]
+    return Measures(numbers["board"], bool(numbers["brick"]), after, bool(numbers["brick_after_hand_trap"]),
+                    score, after + kept_weight * kept_after)
+
+
 def summarize(labels: Sequence[str], results: Mapping[str, Mapping]) -> Dict[str, object]:
     """A build over its dealt hands, counting each deal once (a repeated hand counts twice).
 
@@ -209,4 +234,4 @@ def paired_difference(labels: Sequence[str], results: Mapping[str, Mapping],
 
 
 __all__ = ["HAND_SIZE", "board_without_kept_cards", "build_deck", "check_build", "deal_positions",
-           "dealt_hand_name", "hand_at", "hand_measures", "paired_difference", "summarize"]
+           "dealt_hand_name", "hand_at", "hand_measures", "paired_difference", "scored_hand", "summarize"]
