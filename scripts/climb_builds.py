@@ -297,6 +297,10 @@ def main() -> int:
                         help="Only builds of these sizes, e.g. 40-40 (default: the build space's)")
     parser.add_argument("--non-engine", metavar="MIN-MAX",
                         help="Only builds with this many non-engine cards, e.g. 14-17 (default: the build space's)")
+    parser.add_argument("--base-hands", type=int, default=0,
+                        help="Hands of each round kept for the base decklist's own unscored hands, so the "
+                             "list everything is compared with is measured as well as the leaders "
+                             "(default: 0)")
     parser.add_argument("--rounds", type=int, default=0, help="Stop after this many rounds (default: no limit)")
     parser.add_argument("--workers", type=int, default=4, help="Engine processes (default: 4)")
     parser.add_argument("--stop-at", help="Clock time (HH:MM) after which no new round is started")
@@ -401,17 +405,25 @@ def main() -> int:
             say(f"  stopping: {directory / 'STOP'} exists")
             return 0
         weighted = [(build, 1.0) for build in leaders] + [(build, 0.3) for build in challengers]
-        chosen = pick_hands(space, table, weighted, args.round_hands)
-        if not chosen:
+        for_base = pick_hands(space, table, [(base, 1.0)], args.base_hands) if args.base_hands else []
+        taken = {(hand, context) for _, hand, context, _ in for_base}
+        chosen = [pick for pick in pick_hands(space, table, weighted, args.round_hands)
+                  if (pick[1], pick[2]) not in taken][:max(0, args.round_hands - len(for_base))]
+        if not chosen and not for_base:
             say("  stopping: every hand of every leader and challenger is scored; nothing left to measure")
             return 0
         round_number += 1
         rounds_run += 1
-        say(f"  round {round_number}: scoring {len(chosen)} hands for "
-            f"{len({build for *_, build in chosen})} builds; the most important is in "
-            f"{100 * chosen[0][0] / len(weighted):.2f}% of their deals, the least in "
-            f"{100 * chosen[-1][0] / len(weighted):.3f}%")
-        score_hands(space, chosen, directory / "rounds" / f"r{round_number:03d}", fill, extra_deck, args)
+        if chosen:
+            say(f"  round {round_number}: scoring {len(chosen)} hands for "
+                f"{len({build for *_, build in chosen})} builds; the most important is in "
+                f"{100 * chosen[0][0] / len(weighted):.2f}% of their deals, the least in "
+                f"{100 * chosen[-1][0] / len(weighted):.3f}%")
+        if for_base:
+            say(f"  round {round_number}: and {len(for_base)} hands of the base list, together "
+                f"{100 * sum(pick[0] for pick in for_base):.1f}% of its deals")
+        score_hands(space, for_base + chosen, directory / "rounds" / f"r{round_number:03d}", fill,
+                    extra_deck, args)
 
 
 if __name__ == "__main__":
