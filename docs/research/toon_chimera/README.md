@@ -2,8 +2,8 @@
 
 Started 2026-12-01. Status: tooling built and tested; one-card hands scored twice with
 different settings, neither of which is best on every hand; two-card hands scored once
-(2026-12-01), with most pairs scoring below what their better card reaches alone; no
-hand scored against the Ash; no builds compared.
+(2026-12-01), with most pairs scoring below what their better card reaches alone; one
+provisional build comparison run from those scores; no hand scored against the Ash.
 
 ## The question
 
@@ -49,7 +49,7 @@ to 1; nothing else in the pool is on the list. The copies allowed per card are i
 | Zach's two lines, as waypoints and as stored actions | `config/lines/toon_chimera_{rabbit,swordknight}.{txt,actions.json}` | Replayed exactly in `tests/integration/test_policy_search.py` |
 | Scoring: board after the End Phase, kept hand traps, conditions for interaction | `config/toon_chimera_evaluation.json`, `engine/state.py` | Weights are first guesses except the hand-trap weight (Zach: "closer to equal") |
 | Many hands at once | `scripts/evaluate_hands.py` | Works; defaults changed after the first run below. `--resume` continues an interrupted run, `--workers N` scores N hands at once with identical results, and each hand records what every one of its searches reached |
-| Build comparison | `src/ygo_combo/build_analysis.py`, `scripts/compare_builds.py`, `config/toon_chimera_build_space.json` | Unit-tested; dry-run only, no real result |
+| Build comparison | `src/ygo_combo/build_analysis.py`, `scripts/compare_builds.py`, `config/toon_chimera_build_space.json` | Unit-tested; one provisional result (below) |
 
 How to run each is in [Running Enumeration](../../guides/RUNNING_ENUMERATION.md).
 
@@ -246,6 +246,57 @@ as "these two cards together are weak".
 
 **Time.** The first 51 pairs took 5,408 seconds in one process (106 a pair); the other
 124 took 3,647 seconds with four (29 a pair).
+
+## First build comparison (2026-12-01, provisional)
+
+`compare_builds.py` on all three sets of hand scores (both one-card runs and the
+two-card run; it keeps the highest score for each combination), 20,000 opening hands a
+build, 3,282 builds tried. Raw output: [builds_2026-12-01.json](builds_2026-12-01.json).
+Board is the average board score without the hand-trap bonus; a brick is a hand whose
+best one- or two-card combination is a brick.
+
+```bash
+python scripts/compare_builds.py --deck config/toon_chimera_deck.json \
+    --space config/toon_chimera_build_space.json --evaluation config/toon_chimera_evaluation.json \
+    --results docs/research/toon_chimera/one_card_run_2026-12-01.json \
+    --results docs/research/toon_chimera/one_card_rerun_2026-12-01.json \
+    --results docs/research/toon_chimera/two_card_run_2026-12-01.json \
+    --output results/toon_chimera_builds.json
+```
+
+| Build (changes from the imported list) | Cards | Bricks | Board | Non-engine |
+|---|---|---|---|---|
+| The imported list | 40 | 4% | 210 | 17 |
+| +3 Nightmare Apprentice, +1 Skull Meister, -2 Bifrost, -1 Terraforming, -1 Infinite Impermanence | 40 | 3% | 230 | 17 |
+| +2 Nightmare Apprentice, +1 Cornfield Coatl, +2 Skull Meister, -2 Bifrost, -1 Terraforming, -2 Infinite Impermanence | 40 | 3% | 230 | 17 |
+| +3 Nightmare Apprentice, +1 Cornfield Coatl, +1 Mirror Swordknight, -2 Bifrost, -1 Terraforming, -2 Infinite Impermanence | 40 | 2% | 245 | 15 |
+| +3 Nightmare Apprentice, +2 Cornfield Coatl, -1 Bifrost, -1 Effect Veiler, -1 Ghost Ogre, -2 Infinite Impermanence | 40 | 1% | 250 | 13 |
+
+55 builds were not beaten: 14 of 40 cards, 39 of 41 and 2 of 42. Among them Nightmare
+Apprentice is added in 35, Cornfield Coatl in 27 and a second Mirror Swordknight in 23;
+Bifrost is cut in 44 and Terraforming in 24. Nothing above 42 cards survived.
+
+**What it suggests.** A larger Chimera engine scores better here than the imported
+list: the first two rows keep all 17 non-engine cards and still brick less and end on a
+better board, and each further Chimera card bought with a non-engine card moves the
+same way. That is the direction of an answer to the question, not the answer.
+
+**Why it is provisional.**
+
+- The cards it cuts are the ones the search is known to undervalue. Bifrost and
+  Terraforming fetch Toon World, and those hands have no line to follow (finding 5,
+  open problem 2); their scores are the most likely to be the search falling short.
+  "Cut Bifrost" is not established.
+- Skull Meister and the two Kuribohs have no hand scores, so here they are worth
+  exactly what any other non-engine card is worth. Their place in these builds is
+  arbitrary; any non-engine card could stand there. Their use as Chimera Fusion
+  material has not been measured.
+- Nightmare Apprentice was scored as one copy added to the imported list. Two or
+  three copies, and second copies of Coatl and Swordknight, are assumed to be worth in
+  hand what the first copy is, and never to be a dead second draw.
+- No Ash Blossom. Resistance to disruption is not in the comparison yet.
+- Everything in open problems 1 and 5: single-run lower bounds for pairs, fetch targets
+  in the Deck, Normal Summon contention.
 
 ## Open problems, in order
 
