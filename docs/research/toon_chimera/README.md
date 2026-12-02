@@ -408,6 +408,69 @@ left on the field and scores 30 without its conditions.)
 - A search answer that the engine refused to play to the end used to be scored as a
   brick at -1; `worst_interruption` now scores such an offer as ending the turn there.
 
+## The climb (built 2026-12-01)
+
+Zach, 2026-12-01, on a plan to deal a few hundred hands from four hand-picked builds:
+"WE need the run to be much more thorough the whole point is to matehamatically
+determine the best list, not test just a few different builds", and "we don't need to
+run everything, we can for example run those 3 builds then adjust them to slowly move
+things in the right direction". Asked whether the run should choose its own next
+builds: "unattended, with the log".
+
+**How it works** (`scripts/climb_builds.py`, `src/ygo_combo/build_search.py`):
+
+1. Hands are scored, not builds. Each distinct hand is scored once in the engine. A
+   build's brick rate and boards are then computed exactly: every hand it can open,
+   weighted by its exact chance. Nothing is sampled, and a hand scored for one build
+   counts for every build that can open it with the same cards left in the Deck.
+2. Each round, every build one change away from the leading builds is computed from
+   the hands scored so far, and the builds no other beats are kept (brick rate, board,
+   board after one Ash, non-engine count, deck size). The run then scores the unscored
+   hands those builds, and the best builds one change from them, are most likely to
+   open, and starts the next round.
+3. `climb.log` records every round: the leaders, how much of each one's deals has been
+   measured in its own deck, and which builds entered and dropped.
+
+Every non-engine card is the same card here (Zach's ruling above), played as Ash
+Blossom or Ghost Ogre in a hand as in the one- and two-card runs.
+
+**What a number in the log means.** A hand not yet scored for a build is valued from
+the same hand scored with another deck behind it, or from the best scored hand inside
+it. So a build's numbers are estimates until "measured" is high, and an early leader
+can be a guess: at the start, cutting Funny Dark Rabbit looks free because no hand has
+been scored with fewer Rabbits in the Deck.
+
+**Measured before the first run** (2026-12-01, four workers):
+
+| | |
+|---|---|
+| Twenty real five-card hands, Chimera-heavy build | 254 s (12.7 s a hand) |
+| Twenty real five-card hands, imported list | 205 s (10.3 s a hand) |
+| The Chimera-heavy twenty against one Ash | 288 s (14.4 s a hand) |
+| Distinct hands in the whole build space | 36,164 (1 with no engine card, 19, 186, 1,254, 6,546 and 28,158 with one to five) |
+| Distinct hands covering 80% / 90% of one 40-card build's deals | 1,200 to 1,700 / 2,400 to 3,200 |
+| Six pairs of the two-card run rescored with the changed `evaluate_hands.py` | identical in every field |
+
+So a night of 8.75 hours scores roughly 2,200 to 2,600 hands: about what it takes to
+measure 90% of one build's deals, with neighbouring builds sharing most of them.
+
+**Scope of the first run** (Zach, 2026-12-01: "go with that"): 40-card builds only, 14
+to 17 non-engine cards, one Ash Blossom against every hand.
+
+**Not checked, not covered.**
+
+- How many copies left in the Deck matter to a hand is an assumption from the card
+  texts (`deck_copies` in `config/toon_chimera_build_space.json`): one for most cards,
+  two for Funny Dark Rabbit, none for Terraforming, One for One and Bifrost. It has
+  not been checked by scoring the same hands with more copies behind them.
+- Skull Meister and the two Kuribohs are not in the search; they are non-engine cards
+  that are not interchangeable with the rest.
+- Real non-engine cards in hand (Fuwalos, Purulia, Droll, Veiler, Impermanence) are
+  not played; `scripts/deal_build_hands.py` and `scripts/run_build_test.py` deal real
+  hands from chosen builds and compare them deal by deal, for checking the builds the
+  climb ends on.
+- Everything under "Open problems" still applies to each hand's score.
+
 ## Open problems, in order
 
 1. **Decide how hands are searched.** The one-card hands have now been run both ways

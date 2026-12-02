@@ -1,0 +1,38 @@
+{
+  "_about": "Builds of the Toon Chimera deck to test directly, each written as copies added to (+) or cut from (-) the base decklist. scripts/deal_build_hands.py turns each into a deck file and a file of dealt opening hands; scripts/run_build_test.py scores them. Every build must fit config/toon_chimera_build_space.json. The three candidates are the ones proposed on 2026-12-01 from the first, provisional build comparison (docs/research/toon_chimera/README.md).",
+  "base": "config/toon_chimera_deck.json",
+  "space": "config/toon_chimera_build_space.json",
+  "builds": {
+    "imported": {
+      "about": "The imported list: 17 non-engine cards.",
+      "changes": {}
+    },
+    "apprentice": {
+      "about": "Same 17 non-engine cards; Nightmare Apprentice in for Bifrost and Terraforming.",
+      "changes": {
+        "Nightmare Apprentice": 3,
+        "Rainbow Bridge Bifrost": -2,
+        "Terraforming": -1
+      }
+    },
+    "chimera_heavy": {
+      "about": "15 non-engine cards; as 'apprentice', plus a Coatl and a second Swordknight for both Infinite Impermanence.",
+      "changes": {
+        "Nightmare Apprentice": 3,
+        "Cornfield Coatl": 1,
+        "Mirror Swordknight": 1,
+        "Rainbow Bridge Bifrost": -2,
+        "Terraforming": -1,
+        "Infinite Impermanence": -2
+      }
+    },
+    "apprentice_keep_fetchers": {
+      "about": "14 non-engine cards; keeps Bifrost and Terraforming and pays for Nightmare Apprentice with non-engine cards. Against 'apprentice' it tests whether cutting Bifrost and Terraforming is right.",
+      "changes": {
+        "Nightmare Apprentice": 3,
+        "Infinite Impermanence": -2,
+        "Effect Veiler": -1
+      }
+    }
+  }
+}

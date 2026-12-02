@@ -1,0 +1,322 @@
+"""Find the best builds of a deck from scored hands, with exact probabilities.
+
+A build is how many copies of each card it runs. What a build does is decided by its
+opening hands, so the work is split in two:
+
+- Hands are scored in the engine (scripts/evaluate_hands.py), each distinct hand
+  once. That is the expensive part.
+- A build's numbers are then arithmetic: every hand it can open, weighted by its
+  exact chance of being dealt (build_metrics). No hands are sampled, so two builds
+  never differ by the luck of the deal, and a hand scored for one build counts for
+  every other build that can open it.
+
+Every non-engine card is the same card here (BLANK): a hand is its engine cards and
+a number of blanks.
+
+What a hand can do also depends on what is left in the Deck to fetch, so a score
+belongs to a hand and a deck context together: for each engine card, how many copies
+are left in the Deck after the hand is dealt, counted only up to the number that can
+matter (Space.caps: 1 for a card a line fetches once, 0 for a card nothing fetches).
+Two builds share a hand's score exactly when they leave the same context behind it.
+
+A hand's value is the best score known for it or for any hand inside it (the same
+hand with some engine cards swapped for blanks): holding more cannot make a hand
+worse, and the search often falls short on the larger hand. A hand not scored in a
+build's own context is valued from the nearest context it was scored in, and failing
+that from the hands inside it; build_metrics reports how much of a build's deals was
+valued each way, so an estimate resting on little measurement shows.
+
+No engine is needed here.
+"""
+
+import itertools
+import math
+from dataclasses import dataclass
+from typing import Dict, Iterator, List, Mapping, NamedTuple, Optional, Sequence, Set, Tuple
+
+BLANK = "(non-engine)"
+HAND_SIZE = 5
+
+Build = Tuple[int, ...]         # copies of each of Space.types
+Hand = Tuple[int, ...]          # five indices into Space.types, ascending
+Context = Tuple[int, ...]       # copies left in the Deck of each engine card, capped
+
+# How a hand's value was arrived at, best first
+MEASURED, OTHER_DECK, FROM_PART, UNKNOWN = range(4)
+SOURCES = ("measured", "other_deck", "from_part", "unknown")
+
+
+@dataclass(frozen=True)
+class Space:
+    """The builds allowed, and how much of the Deck matters to a hand.
+
+    types: engine card names, then BLANK last.
+    low, high: fewest and most copies of each type.
+    caps: for each type, the copies left in the Deck that can matter to a hand.
+    """
+    types: Tuple[str, ...]
+    low: Tuple[int, ...]
+    high: Tuple[int, ...]
+    caps: Tuple[int, ...]
+    min_size: int
+    max_size: int
+
+    @classmethod
+    def from_file(cls, data: Mapping) -> "Space":
+        """From a build-space file (config/*_build_space.json).
+
+        Cards in the group "non-engine" together make BLANK. Cards in any other
+        group starting "non-engine" (candidates that are not blanks, such as
+        Fusion material) are left out. "deck_copies" gives caps by card name, with
+        "_default" for the rest.
+        """
+        cards = data["cards"]
+        engine = [name for name, card in cards.items() if not card["group"].startswith("non-engine")]
+        blanks = [card for card in cards.values() if card["group"] == "non-engine"]
+        copies = data.get("deck_copies", {})
+        default = copies.get("_default", 1)
+        return cls(
+            types=(*engine, BLANK),
+            low=(*(cards[name]["min"] for name in engine), sum(card["min"] for card in blanks)),
+            high=(*(cards[name]["max"] for name in engine), sum(card["max"] for card in blanks)),
+            caps=(*(copies.get(name, default) for name in engine), 0),
+            min_size=data["deck_size"]["min"], max_size=data["deck_size"]["max"],
+        )
+
+    @property
+    def blank(self) -> int:
+        """Index of BLANK in types."""
+        return len(self.types) - 1
+
+    def build(self, copies: Mapping[str, int]) -> Build:
+        """A build from card name -> copies (BLANK for the non-engine count)."""
+        unknown = set(copies) - set(self.types)
+        if unknown:
+            raise ValueError(f"Not in the build space: {sorted(unknown)}")
+        return tuple(copies.get(name, 0) for name in self.types)
+
+    def allowed(self, build: Build) -> bool:
+        """Whether the build is inside every limit."""
+        return (self.min_size <= sum(build) <= self.max_size
+                and all(low <= n <= high for low, n, high in zip(self.low, build, self.high)))
+
+    def context(self, build: Build, hand: Hand) -> Context:
+        """What a build leaves in the Deck behind a hand, as far as it matters."""
+        left = list(build[:-1])
+        for card in hand:
+            if card != self.blank:
+                left[card] -= 1
+        return tuple(max(0, min(n, cap)) for n, cap in zip(left, self.caps))
+
+    def hand(self, names: Sequence[str]) -> Hand:
+        """A hand from card names; any name that is not an engine card is a blank."""
+        index = {name: i for i, name in enumerate(self.types)}
+        return tuple(sorted(index.get(name, self.blank) for name in names))
+
+    def describe(self, build: Build, base: Optional[Build] = None) -> str:
+        """A build as changes from a base build, or in full without one."""
+        if base is None:
+            return ", ".join(f"{n} {name}" for name, n in zip(self.types, build) if n)
+        changes = [f"{n - b:+d} {name}" for name, n, b in zip(self.types, build, base) if n != b]
+        return ", ".join(changes) or "no changes"
+
+
+def hands_of(build: Build) -> List[Tuple[Hand, int]]:
+    """Every distinct opening hand of a build, with the number of ways to be dealt it.
+
+    The ways of all hands add up to C(deck size, 5).
+    """
+    present = [(card, copies) for card, copies in enumerate(build) if copies]
+    # Cards still to come after each position, to drop branches that cannot fill a hand
+    to_come = list(itertools.accumulate((copies for _, copies in reversed(present)), initial=0))[::-1]
+    found: List[Tuple[Hand, int]] = []
+
+    def deal(at: int, left: int, hand: Hand, ways: int) -> None:
+        if left == 0:
+            found.append((hand, ways))
+            return
+        if to_come[at] < left:
+            return
+        card, copies = present[at]
+        for take in range(min(copies, left) + 1):
+            deal(at + 1, left - take, hand + (card,) * take, ways * math.comb(copies, take))
+
+    deal(0, HAND_SIZE, (), 1)
+    return found
+
+
+class Measures(NamedTuple):
+    """What one scored hand did. The two after_trap numbers are None when the hand
+    was scored without an opponent's hand trap."""
+    board: float                # board score without the points for cards kept in hand
+    brick: bool
+    board_after_trap: Optional[float]
+    brick_after_trap: Optional[bool]
+
+
+class Value(NamedTuple):
+    """A hand's value in a build, and how it was arrived at (MEASURED ... UNKNOWN)."""
+    board: float
+    brick: bool
+    board_after_trap: Optional[float]
+    brick_after_trap: Optional[bool]
+    source: int
+
+
+class HandTable:
+    """Every scored hand, by hand and deck context."""
+
+    def __init__(self) -> None:
+        self.entries: Dict[Tuple[Hand, Context], Measures] = {}
+        self.contexts: Dict[Hand, List[Context]] = {}
+        # Hands the engine gave no result for; not to be asked for again
+        self.gave_up: Set[Tuple[Hand, Context]] = set()
+        self._values: Dict[tuple, Value] = {}
+
+    def __len__(self) -> int:
+        return len(self.entries)
+
+    def add(self, hand: Hand, context: Context, measures: Measures) -> None:
+        """Record a scored hand. Scored more than once, the best of each number is kept:
+        every score is a board the engine reached, so the higher one stands, and a
+        hand is a brick only if every run found it one. A run without a hand trap
+        leaves the after-trap numbers of an earlier run as they were."""
+        key = (hand, context)
+        known = self.entries.get(key)
+        if known is None:
+            self.contexts.setdefault(hand, []).append(context)
+        else:
+            after = [m.board_after_trap for m in (known, measures) if m.board_after_trap is not None]
+            brick_after = [m.brick_after_trap for m in (known, measures) if m.brick_after_trap is not None]
+            measures = Measures(max(known.board, measures.board), known.brick and measures.brick,
+                                max(after) if after else None, all(brick_after) if brick_after else None)
+            if measures == known:
+                return
+        self.entries[key] = measures
+        self._values.clear()
+
+    def known(self, hand: Hand, context: Context) -> bool:
+        """Whether this hand has been scored, or given up on, in this context."""
+        return (hand, context) in self.entries or (hand, context) in self.gave_up
+
+    def nearest(self, hand: Hand, context: Context) -> Tuple[Optional[Measures], bool]:
+        """The hand's score in this context, or else in the context closest to it.
+
+        Returns:
+            (measures, exact): measures is None if the hand was never scored.
+        """
+        exact = self.entries.get((hand, context))
+        if exact is not None:
+            return exact, True
+        scored = self.contexts.get(hand)
+        if not scored:
+            return None, False
+        closest = min(scored, key=lambda other: (sum(abs(a - b) for a, b in zip(context, other)), other))
+        return self.entries[(hand, closest)], False
+
+    def value(self, space: Space, hand: Hand, context: Context) -> Value:
+        """A hand's value: the best known of it and of every hand inside it."""
+        blank = space.blank
+        engine_places = [place for place, card in enumerate(hand) if card != blank]
+        own, own_exact = self.nearest(hand, context)
+        source = UNKNOWN if own is None else (MEASURED if own_exact else OTHER_DECK)
+        found = [] if own is None else [own]
+        seen = {hand}
+        for size in range(1, len(engine_places) + 1):
+            for blanked in itertools.combinations(engine_places, size):
+                part = tuple(sorted(blank if place in blanked else card for place, card in enumerate(hand)))
+                if part in seen:
+                    continue
+                seen.add(part)
+                # The cards swapped for blanks are back in the Deck
+                behind = list(context)
+                for place in blanked:
+                    behind[hand[place]] = min(behind[hand[place]] + 1, space.caps[hand[place]])
+                inside, _ = self.nearest(part, tuple(behind))
+                if inside is not None:
+                    found.append(inside)
+        if not found:
+            return Value(0.0, True, None, None, UNKNOWN)
+        if source == UNKNOWN:
+            source = FROM_PART
+        after = [m.board_after_trap for m in found if m.board_after_trap is not None]
+        brick_after = [m.brick_after_trap for m in found if m.brick_after_trap is not None]
+        return Value(max(m.board for m in found), all(m.brick for m in found),
+                     max(after) if after else None, all(brick_after) if brick_after else None, source)
+
+    def value_in(self, space: Space, build: Build, hand: Hand) -> Value:
+        """A hand's value in a build (the same as value() with the build's context)."""
+        base = tuple(min(n, cap) for n, cap in zip(build, space.caps))
+        held = tuple((card, min(build[card] - hand.count(card), space.caps[card]))
+                     for card in sorted(set(hand)))
+        key = (base, hand, held)
+        value = self._values.get(key)
+        if value is None:
+            value = self._values[key] = self.value(space, hand, space.context(build, hand))
+        return value
+
+
+def build_metrics(space: Space, build: Build, table: HandTable) -> Dict[str, float]:
+    """A build's numbers over every hand it can open, each weighted by its exact chance.
+
+    Returns:
+        deck_size, non_engine; brick_rate and board (average board score, bricks
+        included); board_after_trap and brick_rate_after_trap when the hands were
+        scored against a hand trap (hands with no such score count as their plain
+        numbers there); and the share of deals valued each way: measured (scored in
+        this build's own deck context), other_deck, from_part, unknown.
+    """
+    total = math.comb(sum(build), HAND_SIZE)
+    sums = {"brick_rate": 0.0, "board": 0.0, "board_after_trap": 0.0, "brick_rate_after_trap": 0.0}
+    shares = [0.0] * len(SOURCES)
+    with_trap = False
+    for hand, ways in hands_of(build):
+        value = table.value_in(space, build, hand)
+        chance = ways / total
+        sums["brick_rate"] += chance * value.brick
+        sums["board"] += chance * value.board
+        with_trap = with_trap or value.board_after_trap is not None
+        sums["board_after_trap"] += chance * (value.board if value.board_after_trap is None
+                                              else value.board_after_trap)
+        sums["brick_rate_after_trap"] += chance * (value.brick if value.brick_after_trap is None
+                                                   else value.brick_after_trap)
+        shares[value.source] += chance
+    if not with_trap:
+        del sums["board_after_trap"], sums["brick_rate_after_trap"]
+    return {"deck_size": sum(build), "non_engine": build[space.blank], **sums,
+            **dict(zip(SOURCES, shares))}
+
+
+def unmeasured_hands(space: Space, build: Build, table: HandTable) -> Iterator[Tuple[float, Hand, Context]]:
+    """The hands of a build not yet scored in its own context: (chance, hand, context)."""
+    total = math.comb(sum(build), HAND_SIZE)
+    for hand, ways in hands_of(build):
+        context = space.context(build, hand)
+        if not table.known(hand, context):
+            yield ways / total, hand, context
+
+
+def neighbours(space: Space, build: Build) -> List[Build]:
+    """Every allowed build one change away: a copy added, a copy cut, or one swapped for another."""
+    size = sum(build)
+    can_add = [card for card, n in enumerate(build) if n < space.high[card]]
+    can_cut = [card for card, n in enumerate(build) if n > space.low[card]]
+
+    def changed(*changes: Tuple[int, int]) -> Build:
+        copies = list(build)
+        for card, change in changes:
+            copies[card] += change
+        return tuple(copies)
+
+    found = []
+    if size < space.max_size:
+        found += [changed((card, 1)) for card in can_add]
+    if size > space.min_size:
+        found += [changed((card, -1)) for card in can_cut]
+    found += [changed((cut, -1), (add, 1)) for cut in can_cut for add in can_add if cut != add]
+    return found
+
+
+__all__ = ["BLANK", "FROM_PART", "HAND_SIZE", "MEASURED", "OTHER_DECK", "SOURCES", "UNKNOWN", "Build",
+           "Context", "Hand", "HandTable", "Measures", "Space", "Value", "build_metrics", "hands_of",
+           "neighbours", "unmeasured_hands"]

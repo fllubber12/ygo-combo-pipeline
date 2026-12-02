@@ -4,6 +4,25 @@
     "min": 40,
     "max": 60
   },
+  "_about_deck_copies": "For scripts/climb_builds.py: how many copies of a card left in the Deck can matter to a hand (src/ygo_combo/build_search.py). From the card texts in cards.cdb: 0 for cards no effect in the deck takes from the Deck (Terraforming, One for One and Rainbow Bridge Bifrost are Normal Spells that are not Toon cards and mention none); 3 for Toon World, which Funny Dark Rabbit places from the Deck and whose copies the recorded lines use up; 2 for Funny Dark Rabbit, an assumption from Zach's Rabbit line, where Comic Cat brings a second Rabbit from the Deck; 1 for everything else, which some effect fetches. The 1s and the 2 are assumptions until checked by scoring the same hands with more copies behind them.",
+  "deck_copies": {
+    "_default": 1,
+    "Toon World the Perfect World": 3,
+    "Funny Dark Rabbit": 2,
+    "Terraforming": 0,
+    "One for One": 0,
+    "Rainbow Bridge Bifrost": 0
+  },
+  "_about_non_engine_fill": "For scripts/climb_builds.py, where every non-engine card is the same card: the order in which a build's non-engine slots are filled with real cards. The required copies come first.",
+  "non_engine_fill": [
+    "Mulcharmy Fuwalos", "Mulcharmy Fuwalos", "Mulcharmy Fuwalos",
+    "Ash Blossom & Joyous Spring", "Ash Blossom & Joyous Spring", "Ash Blossom & Joyous Spring",
+    "Droll & Lock Bird",
+    "Ghost Ogre & Snow Rabbit", "Ghost Ogre & Snow Rabbit", "Ghost Ogre & Snow Rabbit",
+    "Mulcharmy Purulia", "Mulcharmy Purulia", "Mulcharmy Purulia",
+    "Effect Veiler", "Effect Veiler", "Effect Veiler",
+    "Infinite Impermanence", "Infinite Impermanence", "Infinite Impermanence"
+  ],
   "cards": {
     "Toon World the Perfect World": {
       "min": 3,

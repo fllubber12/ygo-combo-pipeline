@@ -167,7 +167,36 @@ on its own (`--one-card`), every pair (`--two-card`) or a file of hands. Each ha
 searched unaided and once per known line, and the best board is kept. Every score is
 a board the engine reached, so it is a lower bound: a hand reported as weak may only
 not have been solved yet. `scripts/compare_builds.py` then compares builds from those
-scores. The Toon Chimera investigation that these tools were built for, with its
+scores.
+
+To test builds directly, list them in a build-test file as changes from a decklist
+(`config/toon_chimera_build_test.json`), then:
+
+```bash
+# A deck file and 2,000 dealt five-card hands for each build
+python scripts/deal_build_hands.py --builds config/toon_chimera_build_test.json \
+    --deals 2000 --output-dir results/toon_chimera_build_test
+
+# Score them, 50 deals of every build in turn, until the hands run out or 07:30
+YGOPRO_SCRIPTS_PATH=$HOME/ygopro-scripts nice -n 19 caffeinate -i \
+    python -u scripts/run_build_test.py --dir results/toon_chimera_build_test \
+    --evaluation config/toon_chimera_evaluation.json \
+    --guide config/lines/toon_chimera_rabbit.txt --guide config/lines/toon_chimera_swordknight.txt \
+    --hand-trap "Ash Blossom & Joyous Spring" --workers 4 --stop-at 07:30
+
+# The builds side by side, at any time
+python scripts/summarize_build_test.py --dir results/toon_chimera_build_test
+```
+
+Each hand is dealt from the build's own deck and searched with the rest of that
+deck behind it, so this measures what the table of one- and two-card scores cannot:
+what is left to fetch, dead second copies, starters competing for the Normal Summon,
+three cards together. Builds of the same size are dealt from the same places in
+their lists, so deal N differs between two builds only in the cards they changed,
+and the builds are compared deal by deal. The run can be stopped and started again
+with the same command.
+
+The Toon Chimera investigation that these tools were built for, with its
 results and open problems, is written up in
 [docs/research/toon_chimera](../research/toon_chimera/README.md).
 

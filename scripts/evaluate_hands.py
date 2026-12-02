@@ -39,15 +39,21 @@ Usage:
 """
 
 import argparse
+import collections
 import itertools
 import json
 import multiprocessing
+import os
+import queue
+import signal
 import sys
+import threading
 import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from ygo_combo.build_test import dealt_hand_name  # noqa: E402
 from ygo_combo.engine import state  # noqa: E402
 from ygo_combo.engine.duel_factory import load_deck_file, remove_hand_from_deck  # noqa: E402
 from ygo_combo.engine.interface import (  # noqa: E402
@@ -156,11 +162,110 @@ def score_hand(hand: list, policy: Policy, seed: int) -> tuple:
     return record, best
 
 
-def score_hand_in_worker(task: tuple) -> tuple:
-    """One hand in a --workers process: (number, label, record). The line stays behind."""
-    number, hand, policy, seed = task
-    record, _ = score_hand(hand, policy, seed)
-    return number, hand_label(hand), record
+def dealt_hand_label(hand: list) -> str:
+    """The name in the results of a hand from --hands: all of its cards, in name order.
+
+    A dealt hand can hold any number of the filler cards, so leaving them out would
+    give two different hands the same name.
+    """
+    return dealt_hand_name(get_card_name(code) for code in hand)
+
+
+def worker_loop(conn, engine_setup: tuple) -> None:
+    """A --workers process: score the hands it is sent until it is sent None."""
+    load_engine(*engine_setup)
+    while True:
+        try:
+            task = conn.recv()
+        except EOFError:
+            return
+        if task is None:
+            return
+        number, hand, policy, seed = task
+        record, _ = score_hand(hand, policy, seed)
+        conn.send((number, record))
+
+
+def score_in_processes(tasks: list, workers: int, engine_setup: tuple, timeout: float | None,
+                       recycle: int, loop=worker_loop):
+    """Score hands in several engine processes, surviving one that dies or hangs.
+
+    Each process is fed one hand at a time by its own thread, so a process that
+    crashes (the engine is C and Lua) or gives no result in time costs exactly the
+    hand it was on: that hand is reported with an error, the process is replaced,
+    and the rest go on. A process is also replaced after `recycle` hands, so nothing
+    the engine leaks can build up over a long run.
+
+    Args:
+        tasks: (number, hand, policy, seed) for each hand.
+        workers: Engine processes to run at once.
+        engine_setup: Arguments of load_engine for each process.
+        timeout: Seconds to wait for one hand, or None to wait for ever.
+        recycle: Hands a process scores before it is replaced (0: never).
+        loop: What each process runs, called as loop(connection, engine_setup);
+            it answers each task it receives with (number, record).
+
+    Yields:
+        (number, record, error) as hands finish; record is None when error is set
+        or when no search finished a line.
+    """
+    context = multiprocessing.get_context("spawn")
+    pending = collections.deque(tasks)
+    finished: queue.Queue = queue.Queue()
+    lock = threading.Lock()
+
+    def start() -> tuple:
+        ours, theirs = context.Pipe()
+        process = context.Process(target=loop, args=(theirs, engine_setup), daemon=True)
+        process.start()
+        theirs.close()      # so that the process dying shows here as end-of-file
+        return process, ours
+
+    def stop(process, conn) -> None:
+        conn.close()
+        process.kill()
+        process.join()
+
+    def lane() -> None:
+        process, conn = start()
+        scored, errors_in_a_row = 0, 0
+        try:
+            while True:
+                with lock:
+                    # Three hands lost one after another is the setup failing, not the hands
+                    if not pending or errors_in_a_row >= 3:
+                        return
+                    task = pending.popleft()
+                error, record = None, None
+                try:
+                    conn.send(task)
+                    if conn.poll(timeout):
+                        _, record = conn.recv()
+                    else:
+                        error = f"no result after {timeout:.0f} s"
+                except (EOFError, OSError):
+                    process.join(5)
+                    error = f"the engine process died (exit code {process.exitcode})"
+                finished.put((task[0], record, error))
+                scored += 1
+                errors_in_a_row = errors_in_a_row + 1 if error else 0
+                if error or (recycle and scored % recycle == 0):
+                    stop(process, conn)
+                    process, conn = start()
+        finally:
+            stop(process, conn)
+            finished.put(None)
+
+    threads = [threading.Thread(target=lane, daemon=True) for _ in range(workers)]
+    for thread in threads:
+        thread.start()
+    running = len(threads)
+    while running:
+        item = finished.get()
+        if item is None:
+            running -= 1
+        else:
+            yield item
 
 
 def main() -> int:
@@ -195,6 +300,18 @@ def main() -> int:
     parser.add_argument("--workers", type=int, default=1,
                         help="Hands scored at once, one engine process each (default: 1). The scores are "
                              "the same as with one; only the order hands finish in changes. Not with --teach")
+    parser.add_argument("--first", type=int, default=0,
+                        help="Score only the first N hands of the list (default: all). With --resume, "
+                             "a larger N later carries on from where the smaller one stopped")
+    parser.add_argument("--hand-timeout", type=float, default=1800,
+                        help="With --workers: seconds to wait for one hand before giving it up and "
+                             "replacing its engine process (default: 1800; 0 waits for ever)")
+    parser.add_argument("--recycle", type=int, default=25,
+                        help="With --workers: hands an engine process scores before it is replaced "
+                             "(default: 25; 0 never)")
+    parser.add_argument("--save-every", type=float, default=30,
+                        help="Seconds between rewrites of --output (default: 30). It is always written "
+                             "when the run ends or is interrupted")
     args = parser.parse_args()
 
     if args.workers > 1 and args.teach:
@@ -220,26 +337,60 @@ def main() -> int:
     if args.two_card:
         hands += [[a, b] + filler[:3] for a, b in itertools.combinations_with_replacement(engine, 2)
                   if a != b or (main_deck + extra_cards).count(a) >= 2 or a in extra_cards]
+    labels = [hand_label(hand) for hand in hands]
     if args.hands:
-        hands += [[resolve_card(name) for name in row.split(",")]
-                  for row in Path(args.hands).read_text().splitlines() if row.strip()]
+        dealt = [[resolve_card(name) for name in row.split(",")]
+                 for row in Path(args.hands).read_text().splitlines() if row.strip()]
+        hands += dealt
+        labels += [dealt_hand_label(hand) for hand in dealt]
     if not hands:
         raise SystemExit("No hands: use --one-card, --two-card or --hands")
+    if args.first:
+        hands, labels = hands[:args.first], labels[:args.first]
+    # The same hand dealt twice is scored once: it would get the same result
+    numbered, label_of = [], {}
+    for number, (hand, label) in enumerate(zip(hands, labels), 1):
+        if label not in label_of.values():
+            numbered.append((number, hand, label))
+            label_of[number] = label
 
     policy_path = Path(args.policy) if args.policy else None
     policy = Policy.load(policy_path) if policy_path and policy_path.exists() else Policy()
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
+    # Hands that gave no result (their engine process died or timed out, or no search
+    # finished a line), so that --resume does not walk into the same one again
+    failed_path = output.with_name(output.stem + ".failed.json")
 
     results = json.loads(output.read_text()) if args.resume and output.exists() else {}
-    already_scored = set(results)
+    failures = json.loads(failed_path.read_text()) if args.resume and failed_path.exists() else {}
+    already_scored = set(results) | set(failures)
     if already_scored:
-        print(f"resuming: {len(already_scored)} hands already in {output}", flush=True)
+        print(f"resuming: {len(results)} hands already in {output}"
+              + (f", {len(failures)} given up on in {failed_path}" if failures else ""), flush=True)
     started = time.time()
+    saved = [time.time()]
+
+    def save(force: bool = False) -> None:
+        """Rewrite the result file, whole or not at all, at most every --save-every seconds."""
+        if not force and time.time() - saved[0] < args.save_every:
+            return
+        scratch = output.with_name(output.name + ".tmp")
+        scratch.write_text(json.dumps(results, indent=1))
+        os.replace(scratch, output)
+        saved[0] = time.time()
+
+    def give_up(number: int, error: str) -> None:
+        """Record a hand that gave no result: its process died or timed out, or no line finished."""
+        failures[label_of[number]] = error
+        print(f"GAVE UP {number:3d}/{len(hands)} {label_of[number]}: {error}", flush=True)
+        failed_path.write_text(json.dumps(failures, indent=1))
 
     def keep(pass_number: int, number: int, label: str, record: dict | None) -> None:
         """Put one hand's result in the file and print its row."""
         if record is None:
+            if label not in failures:
+                give_up(number, "no search finished a line")
             return
         previous = results.get(label)
         if previous is None or record["board_score"] > previous["board_score"]:
@@ -252,32 +403,34 @@ def main() -> int:
         print(f"pass {pass_number} {number:3d}/{len(hands)} {label:55s} {results[label]['board_score']:5.0f} "
               f"{'BRICK' if results[label]['brick'] else '     '} via {results[label]['found_by']:22s} "
               f"[{time.time() - started:5.0f}s]{trap_text}", flush=True)
-        output.write_text(json.dumps(results, indent=1))
+        save()
 
-    pool = (multiprocessing.get_context("spawn").Pool(args.workers, load_engine, engine_setup)
-            if args.workers > 1 else None)
+    # Stopped from outside (kill, or run_build_test.py passing a stop on): leave through
+    # the finally below, so the results so far are written and the engine processes end
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     try:
         for pass_number in range(1, args.passes + 1):
-            todo = [(number, hand) for number, hand in enumerate(hands, 1)
-                    if not (pass_number == 1 and hand_label(hand) in already_scored)]
+            todo = [(number, hand) for number, hand, label in numbered
+                    if not (pass_number == 1 and label in already_scored)]
             seed = args.seed + pass_number
-            if pool is not None:
+            if args.workers > 1:
                 tasks = [(number, hand, policy, seed) for number, hand in todo]
-                for number, label, record in pool.imap_unordered(score_hand_in_worker, tasks):
-                    keep(pass_number, number, label, record)
+                for number, record, error in score_in_processes(
+                        tasks, args.workers, engine_setup, args.hand_timeout or None, args.recycle):
+                    if error:
+                        give_up(number, error)
+                    keep(pass_number, number, label_of[number], record)
                 continue
             for number, hand in todo:
                 record, best = score_hand(hand, policy, seed)
-                keep(pass_number, number, hand_label(hand), record)
+                keep(pass_number, number, label_of[number], record)
                 if best is not None and not best.is_brick:
                     for _ in range(args.teach):
                         policy = policy.adapted(best, 1.0)
                 if policy_path and args.teach:
                     policy.save(policy_path)
     finally:
-        if pool is not None:
-            pool.terminate()
-            pool.join()
+        save(force=True)
     return 0
 
 
