@@ -10,7 +10,8 @@ The Ash result is not yet part of the build comparison.
 Since then (2026-12-02): a climb over the whole build space ran one night ("The
 climb"), and "best list" has a rule: one number per build ("What best list means").
 On it the Chimera package and 40 cards lead; the non-engine count between 7 and 14 is
-not decided. A second climb on a short list is planned.
+not decided, and follows from the weight given a non-engine card kept in hand, not
+from more scoring ("Why no second climb was run").
 
 ## The question
 
@@ -646,31 +647,90 @@ Best build of each deck size (any non-engine count):
 - **Going first only** (ruled 2026-12-01), which is where non-engine cards are worth
   least.
 
-### The second climb (planned, 2026-12-02)
+### Why no second climb was run (2026-12-02)
 
-A short list instead of the whole space: 40 cards, 7 to 16 non-engine, the best build
-by value at each count (ten builds) and the best three builds one change from each.
-40 of each round's 150 hands go to the imported list's own hands. The aim is to raise
-"measured" on those ten until the value curve over the non-engine count can be read.
+A second climb on a short list (40 cards, the best build at each non-engine count from
+7 to 16) was prepared and offered as a 21-hour run. Zach, 2026-12-02: "I don't think
+we need 21 hours of analysis here, we should run a deeper investigation on how to
+spend less compute based on all of hte informatio nwe know, I don't want to waste
+compute on things we know are not going to be informative". What follows is that
+investigation. It scored nothing: `scripts/climb_information.py` reads the 1,844 hands
+already scored, and its output is
+[climb_information_2026-12-02.txt](climb_information_2026-12-02.txt). The fourteen
+lists it compares are in [climb_best_2026-12-02.json](climb_best_2026-12-02.json).
 
-```
-D=results/toon_chimera_climb
-YGOPRO_SCRIPTS_PATH=$HOME/ygopro-scripts nice -n 19 caffeinate -i \
-    .venv/bin/python -u scripts/climb_builds.py --dir $D \
-    --builds config/toon_chimera_build_test.json --evaluation config/toon_chimera_evaluation.json \
-    --guide config/lines/toon_chimera_rabbit.txt --guide config/lines/toon_chimera_swordknight.txt \
-    --hand-trap "Ash Blossom & Joyous Spring" \
-    --known docs/research/toon_chimera/ash_run_2026-12-01.json=config/toon_chimera_deck.json \
-    --known docs/research/toon_chimera/two_card_run_2026-12-01.json=config/toon_chimera_deck.json \
-    --known docs/research/toon_chimera/one_card_run_2026-12-01.json=config/toon_chimera_deck.json \
-    --known docs/research/toon_chimera/one_card_rerun_2026-12-01.json=config/toon_chimera_deck.json \
-    --deck-size 40-40 --non-engine 7-16 --trap-chance 0.3376 --leaders 10 \
-    --round-hands 150 --base-hands 40 --workers 4 --stop-at 07:30
-scripts/watch_run.sh $D $D/climb.pid 4
-```
+**1. Scoring the hands that are left would add about one point.** If every unscored
+hand gained what scored hands with as many engine cards gained on average:
 
-All four `--known` files are needed every time; the first climb was started with all
-four, and with only the Ash run the imported list's board reads 191 instead of 212.
+| List | Deals not yet scored | Hands not yet scored | Value added by scoring all of them | By the 1,500 likeliest (one night) |
+|---|---|---|---|---|
+| Imported | 53% | 15,186 | 2.7 | 2.3 |
+| 17 non-engine | 43% | 9,259 | 2.0 | 1.8 |
+| 14 non-engine | 36% | 9,802 | 0.9 | 0.8 |
+| 11 non-engine | 49% | 14,350 | 1.1 | 0.8 |
+| 7 non-engine | 68% | 15,510 | 1.0 | 0.4 |
+
+"Measured 50%" read as if half the answer were missing. It is not: an unscored hand is
+already valued from the hands inside it, and scoring it rarely adds much.
+
+**2. Hands with four or five engine cards told us almost nothing.** A scored hand
+against the best of the hands inside it:
+
+| Engine cards in hand | Hands scored | Beat the hands inside it | Mean gain | Scored below them |
+|---|---|---|---|---|
+| 2 | 445 | 51% | 11.0 | 34% |
+| 3 | 974 | 46% | 8.1 | 50% |
+| 4 | 352 | 24% | 2.9 | 70% |
+| 5 | 6 | 0% | 0.0 | 100% |
+
+The 358 hands with four or five were 22% of the first climb and its slowest. Leaving
+them all out changes no list's lead over the imported list by more than 1.6 points.
+Leaving out the three-card hands as well does change it (the lead at 14 non-engine
+falls from 20.6 to 13.7, at 7 from 19.9 to 6.2), so hands of up to three engine cards
+are the ones worth scoring.
+
+**3. The search is the limit, not the number of hands.** The same hand scored twice,
+with two different decks behind it, lands a median of 15 points apart with three
+engine cards (7 with two, 19 with four); some of that is the deck, the rest the
+search. Half of the three-card hands scored below what their own two-card hands had
+already reached. A three-card hand that gained 26 points over the hands inside it
+gained 7 the second time. A list's deals are valued at few hands: 164 scored hands
+decide half of every list's deals and 536 decide 80%, and a 15-point error in each of
+them shows as 1 to 2 points in a list's value. Differences of a point or two between
+lists are therefore below what this search can tell apart, however many hands it
+scores.
+
+**4. The non-engine count is set by the weight, not by measurement.** The best 40-card
+list at each value of a non-engine card kept in hand:
+
+| Points for a kept card | Best non-engine count | Within 1 point of it | Lead over the imported list |
+|---|---|---|---|
+| 15 | 7 (the fewest allowed) | 7 to 9 | 30.0 |
+| 25 (as ruled) | 11 | 9 to 14 | 21.6 |
+| 35 | 14 | 13 to 15 | 18.1 |
+| 50 (a boss monster) | 17 | 17 | 18.0 |
+| 75 | 19 (the most searched) | 19 | 22.0 |
+
+The imported list's 17 is what the rule picks when a hand trap in hand is worth as
+much as a boss monster on board.
+
+**What is decided, on the hands already scored:** the Chimera package (Swordknight
+and Coatl at three, Nightmare Apprentice in, Terraforming and One for One cut) leads
+the imported list by 18 to 30 points at every weight tried; 40 cards.
+**What is not, and is not a question for more scoring:** the non-engine count, which
+follows from the weight Zach gives a card kept in hand.
+
+**If more is scored, what would be worth it.** Not new hands. Scoring the 164 hands
+that decide half of every list's deals a second time with another seed (about 50
+minutes at the first climb's 19 seconds a hand) would measure the search's scatter
+directly on the hands that matter. Hands with four or more engine cards should not
+be scored at all.
+
+**A limit found on the way.** A hand's score and its score after the Ash are each the
+best known for that hand, and may come from two different lines (`HandTable.value`).
+A player picks one line without knowing whether the Ash is coming, so every list's
+value is somewhat optimistic. Not measured how much; it has been so since the first
+climb.
 
 ## Open problems, in order
 
