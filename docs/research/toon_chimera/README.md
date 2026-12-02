@@ -1,8 +1,9 @@
 # Toon Chimera: deck-building investigation
 
 Started 2026-12-01. Status: tooling built and tested; one-card hands scored twice with
-different settings, neither of which is best on every hand; two-card run started
-2026-12-01 15:20 and not yet finished; no builds compared.
+different settings, neither of which is best on every hand; two-card hands scored once
+(2026-12-01), with most pairs scoring below what their better card reaches alone; no
+hand scored against the Ash; no builds compared.
 
 ## The question
 
@@ -181,7 +182,7 @@ Neither setting can be called the right one from these 19 hands. Because every s
 a board the engine reached, the two runs combine: a hand's best known score is the
 higher of the two, which is the "Best known" column. The same holds for any later run.
 
-## The two-card run (started 2026-12-01 15:20)
+## The two-card run of 2026-12-01
 
 175 pairs (every two different engine cards, and two copies of the four cards that can
 be drawn twice), each with two Ash Blossom and one Ghost Ogre, on the rerun's settings.
@@ -199,10 +200,52 @@ YGOPRO_SCRIPTS_PATH=~/ygopro-scripts nice -n 19 caffeinate -i .venv/bin/python -
     --output results/toon_chimera_two_card.json --resume --workers 4 >> results/toon_chimera_two_card.log 2>&1
 ```
 
-Given the one-card comparison, expect its scores to fall short of what a run that
-carries a policy between hands would find on a good share of the pairs. It is still
-worth having: a second run on the first run's settings can be combined with it, pair
-by pair, by taking the higher score.
+It finished at 17:52. Raw output: [two_card_run_2026-12-01.json](two_card_run_2026-12-01.json).
+Scores include 25 for each hand trap kept, of which a pair can keep at most three.
+
+| | |
+|---|---|
+| Pairs scored | 175 |
+| Scores | 75 to 350, median 235 |
+| Bricks | 8 |
+| Best line found by | Rabbit waypoints 76, unaided 51, Swordknight waypoints 48 |
+| Guided search passed every waypoint | Rabbit line 13 of 175 pairs, Swordknight line 25 of 175 |
+
+**Most pairs fell short of their better card.** A pair holds everything its better card
+needs plus three of the four hand traps, so it should reach at least that card's
+one-card score less 25. (Nearly always: a one-card line that used both Ghost Ogres has
+only one in a pair.) Against the best known one-card scores:
+
+| Pair against its better card alone, less 25 | Pairs |
+|---|---|
+| Higher | 39 |
+| Equal | 28 |
+| Lower | 108 |
+
+Against the rerun's own one-card scores, which used the same settings as this run, 30
+pairs are lower. The largest gaps are 95 points (One for One with Bifrost or with Toon
+World: 180, where One for One alone reached 300). So for 108 pairs this run says nothing
+the one-card table does not already say better, and a pair's score here cannot be read
+as "these two cards together are weak".
+
+**What the run does show.**
+
+- Pairs that do more than either card alone. The clearest is Gazelle + Fleeting Phantom
+  Mask Master: 325, where Gazelle alone reaches 145 and Mask Master alone is a brick.
+  Gazelle also gains 50 to 60 with Big-Winged Berfomet, Faceless Mage, Chimera Fusion
+  or Evil Box. Toon World, Terraforming, Toon Bookmark and Comic Cat each gain 30 to 45
+  with Big-Winged Berfomet, and Bifrost + Toon Bookmark reaches 300 against 280 for
+  Bookmark alone.
+- The top of the range is Chimera cards together or with a Toon searcher: Swordknight +
+  Nightmare Apprentice, Coatl + Mind Scan and Coatl + Toon Bookmark at 350.
+- Which pairs of bricks stay bricks. Of the ten pairs made from the five one-card
+  bricks, eight are bricks. Evil Box + Chimera Fusion and Big-Winged Berfomet + Chimera
+  Fusion avoid it only by fusing two hand traps into Guardian Chimera, for 90 against a
+  brick's 75; that is the scoring preferring a boss monster to two hand traps, not a
+  play anyone would make.
+
+**Time.** The first 51 pairs took 5,408 seconds in one process (106 a pair); the other
+124 took 3,647 seconds with four (29 a pair).
 
 ## Open problems, in order
 
@@ -217,8 +260,9 @@ by pair, by taking the higher score.
    find Toon World instead of Rabbit (finding 5). The search has no line to follow
    there. The first run's better scores for Toon Table of Contents, Toon World and
    Terraforming show the rerun did fall short on them.
-3. **Finish the two-card hands** (section above). Fiend non-engine cards as Chimera
-   Fusion material are not covered by pairs of engine cards.
+3. **Two-card hands the pairs do not cover.** Fiend non-engine cards as Chimera Fusion
+   material are not covered by pairs of engine cards. The scoring also lets a search
+   fuse two hand traps into Guardian Chimera for a net gain (two-card run above).
 4. **Ash Blossom.** `worst_interruption` exists and is tested but no hand has been
    scored with it. The player is assumed to follow their best line without knowing about
    the Ash and to recover from wherever it lands.
