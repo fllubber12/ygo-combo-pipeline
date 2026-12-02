@@ -1143,8 +1143,14 @@ for the player's answer at every point, and the player takes the best answer fou
 records how its answers were searched. The default is unchanged, so earlier results
 are reproduced by the same commands.
 
-**Proposed next (2026-12-02; the direction is Zach's, the runs are not signed off).**
-No scoring until he rules.
+**Next (2026-12-02).** Zach signed off steps 1 and 2: "go ahead with steps 1 and 2
+after we handoff and do in a fresh session and save all of our work and analysis".
+Steps 3 and 4 are proposed and not ruled. Neither run has started. Decks, hands and
+the launcher for both are in
+[hand_trap_next_inputs_2026-12-02.tar.gz](hand_trap_next_inputs_2026-12-02.tar.gz)
+and unpacked in `results/toon_chimera_hand_traps/` (`run_2026-12-02b.sh 1`, then
+`run_2026-12-02b.sh 2 "<answer options>"` once step 1 says which answer search to
+use).
 
 1. Test the answer search: the seven hands of `g3_second_line` whose second card does
    not need the Normal Summon and one that does, against Ash, Veiler and Ghost Ogre,
@@ -1153,9 +1159,14 @@ No scoring until he rules.
    hand first. If the boards after a hit rise, the second-line and fetcher results
    above are replaced; if not, they stand. Extenders are exactly what a short answer
    search undervalues, so this comes first.
-2. The extenders not yet measured, with whichever answer search step 1 supports: One
-   for One and Nightmare Apprentice beside each starter, and the hands a third Chimera
-   Fusion adds. About 20 to 30 minutes.
+2. The extenders not yet measured, with whichever answer search step 1 supports, 21
+   hands: One for One alone and beside Rabbit, Swordknight, Coatl, Apprentice and Toon
+   World (14-non-engine list with One for One in place of Effect Veiler); those five
+   alone, and Apprentice beside Coatl and Toon World (step 1 covers it beside Rabbit
+   and Swordknight); four pairs of monsters with two Chimera Fusion and with one
+   (14-non-engine list with three Chimera Fusion). About 20 to 30 minutes at the
+   default answer search. If step 1 says the answer needs the full search, the time is
+   not known and is to be measured and put to Zach before step 2 starts.
 3. With no engine: count, for each candidate list, how often it opens each kind of
    hand (one starter; two that share the Normal Summon; a starter with each kind of
    extender; Chimera Fusion with two monsters) against how many hand traps the
