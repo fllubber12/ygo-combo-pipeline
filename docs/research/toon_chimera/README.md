@@ -462,6 +462,92 @@ everything is on the table". When there are more unbeaten builds than a round ca
 follow (`--leaders`), the deck sizes and non-engine counts followed are drawn at
 random each round, so none is favoured.
 
+### The first climb (2026-12-01 22:48 to 2026-12-02 07:33)
+
+Eleven rounds, 1,650 hands scored, none given up on; with the 194 one- and two-card
+hands that makes 1,844 in the table. Raw results:
+[climb_rounds_2026-12-02.tar.gz](climb_rounds_2026-12-02.tar.gz) (every hand's record
+and the deck it was scored on), [climb_log_2026-12-02.txt](climb_log_2026-12-02.txt)
+(every round), [climb_leaders_2026-12-02.json](climb_leaders_2026-12-02.json) (the 471
+unbeaten builds at the end, in full). Code at `287dd06` for rounds 1 to 8 and `0867a3f`
+for rounds 9 to 11.
+
+**These are estimates, not a result.** The unbeaten builds are 23 to 75% measured
+(median 56%); the rest of each build's deals is valued from hands scored with another
+deck behind them or from the hands inside them. The imported list is 47% measured.
+Boards are without the points for cards kept in hand.
+
+The best board found at each non-engine count, 40 cards:
+
+| Non-engine | Bricks | Board | After one Ash | Measured | Changes from the imported list |
+|---|---|---|---|---|---|
+| 17 (imported list) | 3.7% | 212 | 50 | 47% | none |
+| 19 | 6.0% | 211 | 44 | 55% | +1 Swordknight, -1 Terraforming, -2 Bifrost |
+| 18 | 4.7% | 220 | 47 | 50% | +2 Swordknight, -1 Terraforming, -2 Bifrost |
+| 17 | 3.7% | 226 | 49 | 50% | +2 Swordknight, +1 Coatl, -1 Terraforming, -2 Bifrost |
+| 16 | 2.8% | 232 | 55 | 59% | +2 Swordknight, +2 Coatl, +2 Nightmare Apprentice, -1 Rabbit, -1 Terraforming, -1 One for One, -2 Bifrost |
+| 15 | 2.1% | 239 | 58 | 57% | as 16, with the third Nightmare Apprentice |
+| 14 | 1.6% | 243 | 66 | 64% | +2 Swordknight, +2 Coatl, +3 Nightmare Apprentice, -1 Terraforming, -1 One for One, -2 Bifrost |
+| 13 | 1.5% | 249 | 65 | 58% | as 14, +1 Big-Winged Berfomet |
+| 12 | 1.1% | 253 | 64 | 54% | as 13, +1 Comic Cat |
+| 10 | 0.5% | 258 | 72 | 48% | +2 Swordknight, +2 Coatl, +3 Nightmare Apprentice, +1 Berfomet, +1 Comic Cat, -1 Terraforming, -1 One for One |
+| 7 | 0.2% | 265 | 78 | 32% | the same direction, +2 Comic Cat, +2 Berfomet, +1 Bifrost |
+
+What the 471 unbeaten builds have in common, against the imported list:
+
+| Card | In the unbeaten builds |
+|---|---|
+| Cornfield Coatl | three copies in 444, two in 14 |
+| Mirror Swordknight | three copies in 419, two in 37 |
+| Nightmare Apprentice | three copies in 452, none in 10 |
+| One for One | cut in 370 |
+| Terraforming | cut in 263 |
+| Funny Dark Rabbit | all three kept in 446 |
+| Comic Cat | a second or third copy in 270 |
+| Big-Winged Berfomet | a second or third copy in 207 |
+| Faceless Mage | a second or third copy in 155 |
+| Rainbow Bridge Bifrost | cut to none in 76, raised to three in 300 (the larger decks) |
+| Evil Box, Toon Terror, Fleeting Phantom Mask Master | never more than one |
+| Chimera Fusion, Gazelle, Mind Scan | a second copy in 1, 25 and 41 |
+
+**What it suggests.** The direction of the first, provisional comparison holds up
+under direct scoring: more Chimera cards (Swordknight and Coatl to three, Nightmare
+Apprentice at three) end on a better board than the imported list at every non-engine
+count from 18 down, and brick less from 16 down. At the imported list's own 17
+non-engine cards the gain is 14 points of
+board with the same bricks and the same board after an Ash, and that build runs no
+Nightmare Apprentice: with 17 non-engine cards kept, there is no room for it. Most of
+the gain comes with giving up non-engine cards: from 17 down to 12, each one given up
+is worth 4 to 7 points of board and 0.1 to 0.9 points of brick rate. Against one Ash
+everything is still low (44 to 78 of board).
+
+**Deck size is not settled, and the measure is why.** At the same non-engine count a
+larger deck scores better here (17 non-engine: board 226 at 40 cards, 236 at 43, 241
+at 47, with fewer bricks), so 420 of the 471 unbeaten builds are above 40 cards. But
+"non-engine cards in the deck" does not fall when the deck grows, while the chance of
+opening them does: 17 in 40 is 2.1 a hand, 17 in 47 is 1.8. A larger deck is being
+credited for engine cards it added without being charged for the non-engine cards it
+dilutes. Comparing deck sizes needs non-engine cards per opening hand as the measure.
+
+**What the run was like.** Four workers at low priority for 8.75 hours. Memory
+pressure stayed normal, swap at zero, no heat throttling, the engine processes
+together never above 1.3 GB ([climb_monitor_2026-12-02.txt](climb_monitor_2026-12-02.txt));
+the monitor never had to slow it down. A hand took 13 seconds at the start and about
+22 by round 8, as the hands left to score held more engine cards: 1,650 hands, not the
+2,200 to 2,600 estimated. The run was stopped once at a round boundary (05:07) to
+give 40 of each round's 150 hands to the imported list, which had stayed at 34%
+measured because none of its own hands were a leader's.
+
+**Problems the run showed.**
+
+- The unbeaten set grows (126 before the first round, 471 at the end). With five
+  measures and every deck size allowed, builds that trade a point of one measure for a
+  point of another are all unbeaten. The run gives a direction and a frontier, not one
+  list; one list needs a rule for weighing the measures.
+- Which builds are followed is drawn at random from the unbeaten set each round, so
+  measurement is spread over many builds and no build is finished. A later round's
+  hands were each in about 0.01% of the followed builds' deals.
+
 **Not checked, not covered.**
 
 - How many copies left in the Deck matter to a hand is an assumption from the card
