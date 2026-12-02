@@ -32,6 +32,10 @@ Usage:
 
     # Several hands at once, one engine process each (not with --teach)
     python scripts/evaluate_hands.py ... --two-card --output results/toon_chimera_two_card.json --workers 4
+
+    # Also score each hand's best line against one Ash Blossom from the opponent
+    python scripts/evaluate_hands.py ... --one-card --hand-trap "Ash Blossom & Joyous Spring" \\
+        --output results/toon_chimera_one_card_ash.json
 """
 
 import argparse
@@ -74,7 +78,8 @@ def read_waypoints(path: str) -> list:
 ENGINE: dict = {}
 
 
-def load_engine(deck_path: str, evaluation_path: str, filler: list, guides: dict, iterations: list) -> None:
+def load_engine(deck_path: str, evaluation_path: str, filler: list, guides: dict, iterations: list,
+                hand_trap: int | None = None, trap_iterations: tuple = ()) -> None:
     """Load the engine, card database, deck and scoring into this process.
 
     Every process that plays duels needs its own, so this is also the worker
@@ -87,7 +92,8 @@ def load_engine(deck_path: str, evaluation_path: str, filler: list, guides: dict
     state.use_evaluation_config(evaluation_path)
     main_deck, extra_deck = load_deck_file(deck_path)
     ENGINE.update(lib=lib, main_deck=main_deck, extra_deck=extra_deck, filler=filler,
-                  guides=guides, iterations=iterations)
+                  guides=guides, iterations=iterations, hand_trap=hand_trap,
+                  trap_iterations=list(trap_iterations))
 
 
 def hand_label(hand: list) -> str:
@@ -99,6 +105,12 @@ def hand_label(hand: list) -> str:
 def score_hand(hand: list, policy: Policy, seed: int) -> tuple:
     """Search one hand unaided and once per known line.
 
+    With an opponent's hand trap, the best line is then scored again with the hand
+    trap used at the point that hurts most ("against_hand_trap" in the record, null
+    if the engine never offered the hand trap during the line). The player follows
+    their best line without knowing about the hand trap and recovers from wherever
+    it lands (PolicySearch.worst_interruption).
+
     Returns:
         (record, line): the result-file entry of the best board and the line that
         reached it, or (None, None) if no search finished a line.
@@ -106,12 +118,13 @@ def score_hand(hand: list, policy: Policy, seed: int) -> tuple:
     lib, extra_deck = ENGINE["lib"], ENGINE["extra_deck"]
     # A deck holding fewer copies than the hand needs still gets the hand it was asked for
     deck = remove_hand_from_deck(ENGINE["main_deck"], hand)
-    best, best_guide = None, None
+    hand_trap = ENGINE["hand_trap"]
+    best, best_guide, best_search = None, None, None
     # What each search reached, so a tie or a guided search that fell short of its
     # line can be told from the result file. On a tie the earlier search is kept.
     searches = {}
     for guide, waypoints in ENGINE["guides"].items():
-        search = PolicySearch(LinePlayer(lib, deck, extra_deck, hand), policy.copy(),
+        search = PolicySearch(LinePlayer(lib, deck, extra_deck, hand, hand_trap), policy.copy(),
                               seed=seed, waypoints=waypoints)
         line = search.best_line(ENGINE["iterations"])
         searches[guide] = {
@@ -120,7 +133,7 @@ def score_hand(hand: list, policy: Policy, seed: int) -> tuple:
             "waypoints": len(waypoints),
         }
         if line.valid and (best is None or line.board_score > best.board_score):
-            best, best_guide = line, guide
+            best, best_guide, best_search = line, guide, search
     if best is None:
         return None, None
     record = {
@@ -129,6 +142,15 @@ def score_hand(hand: list, policy: Policy, seed: int) -> tuple:
         "evaluation": best.evaluation, "end_board": best.end_board(), "plays": best.plays(),
         "kept_card_weight": state.get_score_weight("non_engine_in_hand"),
     }
+    if hand_trap is not None:
+        record["hand_trap"] = get_card_name(hand_trap)
+        record["hand_trap_offers"] = [offer.name for offer in best.offers]
+        worst = best_search.worst_interruption(best, ENGINE["trap_iterations"])
+        record["against_hand_trap"] = None if worst is None else {
+            "board_score": worst.board_score, "brick": worst.is_brick,
+            "used_against": worst.interrupted.name, "after_actions": worst.interrupted.step,
+            "evaluation": worst.evaluation, "end_board": worst.end_board(), "plays": worst.plays(),
+        }
     return record, best
 
 
@@ -164,6 +186,10 @@ def main() -> int:
                         help="Keep the hands already in --output and score only the rest: for a long run "
                              "that was interrupted. Without --teach the result is the same as an "
                              "uninterrupted run, since every hand starts from the same policy and seed")
+    parser.add_argument("--hand-trap", help="A card the opponent holds and uses once, at the worst point "
+                                            "of each hand's best line (for example Ash Blossom & Joyous Spring)")
+    parser.add_argument("--trap-iterations", default="20,10",
+                        help="Lines per level for each search for a recovery after the hand trap (default: 20,10)")
     parser.add_argument("--workers", type=int, default=1,
                         help="Hands scored at once, one engine process each (default: 1). The scores are "
                              "the same as with one; only the order hands finish in changes. Not with --teach")
@@ -177,7 +203,9 @@ def main() -> int:
     guides = {"unaided": []}
     guides.update({Path(path).stem: read_waypoints(path) for path in args.guide})
     iterations = [int(n) for n in args.iterations.split(",")]
-    engine_setup = (args.deck, args.evaluation, filler, guides, iterations)
+    hand_trap = resolve_card(args.hand_trap) if args.hand_trap else None
+    engine_setup = (args.deck, args.evaluation, filler, guides, iterations, hand_trap,
+                    tuple(int(n) for n in args.trap_iterations.split(",")))
     load_engine(*engine_setup)
     main_deck = ENGINE["main_deck"]
     non_engine = state.get_non_engine_cards()
@@ -214,9 +242,14 @@ def main() -> int:
         previous = results.get(label)
         if previous is None or record["board_score"] > previous["board_score"]:
             results[label] = {**record, "pass": pass_number}
+        against = results[label].get("against_hand_trap")
+        trap_text = "" if "hand_trap" not in results[label] else (
+            " hand trap: never offered" if against is None else
+            f" hand trap: {against['board_score']:.0f}{' BRICK' if against['brick'] else ''} "
+            f"at {against['used_against']}")
         print(f"pass {pass_number} {number:3d}/{len(hands)} {label:55s} {results[label]['board_score']:5.0f} "
               f"{'BRICK' if results[label]['brick'] else '     '} via {results[label]['found_by']:22s} "
-              f"[{time.time() - started:5.0f}s]", flush=True)
+              f"[{time.time() - started:5.0f}s]{trap_text}", flush=True)
         output.write_text(json.dumps(results, indent=1))
 
     pool = (multiprocessing.get_context("spawn").Pool(args.workers, load_engine, engine_setup)

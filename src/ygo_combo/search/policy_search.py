@@ -502,13 +502,21 @@ class PolicySearch:
 
         Returns:
             The interrupted line with the lowest score, or None if the engine never
-            offered the hand trap during the line.
+            offered the hand trap during the line. It is always a line that was
+            played to its end.
         """
         worst: Optional[Line] = None
         for offer in line.offers:
             answer = self.best_line(iterations, forced=line.steps[:offer.step],
                                     interrupt_at=offer.index, learn=False)
-            if answer.interrupted is None:
+            if answer.interrupted is not None and not answer.valid:
+                # None of the continuations tried could be played to the end (the
+                # engine refused a response). That is the search failing, not the
+                # hand: ending the turn where the hand trap landed is always open
+                # to the player, so the offer is scored as that.
+                answer = self.player.play(self.policy, self.rng, forced=line.steps[:offer.step],
+                                          interrupt_at=offer.index, then_pass=True)
+            if answer.interrupted is None or not answer.valid:
                 continue
             if worst is None or answer.board_score < worst.board_score:
                 worst = answer

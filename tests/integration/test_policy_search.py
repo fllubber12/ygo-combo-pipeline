@@ -128,6 +128,20 @@ class TestOpponentHandTrap:
         assert worst.board_score < best.board_score
         assert ASH_BLOSSOM in [card.code for card in worst.board.player1.graveyard]
 
+    def test_an_offer_with_no_playable_answer_is_scored_as_ending_the_turn_there(self, deck, monkeypatch):
+        from ygo_combo.search.policy_search import Line
+
+        search = PolicySearch(player_for(deck, HAND, hand_trap=ASH_BLOSSOM), seed=0)
+        best = search.best_line(iterations=(15, 6))
+        unplayable = Line(steps=[], reason="RETRY", interrupted=best.offers[0])
+        monkeypatch.setattr(search, "best_line", lambda *args, **kwargs: unplayable)
+
+        worst = search.worst_interruption(best, iterations=(8, 3))
+
+        assert worst is not None and worst.valid            # not the unplayable line
+        assert worst.interrupted is not None
+        assert ASH_BLOSSOM in [card.code for card in worst.board.player1.graveyard]
+
 
 @pytest.fixture(scope="module")
 def line(deck):
