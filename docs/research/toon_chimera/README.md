@@ -47,7 +47,7 @@ to 1; nothing else in the pool is on the list. The copies allowed per card are i
 | Opponent's single hand trap | same (`--hand-trap`) | Works at test scale; not yet used for any result |
 | Zach's two lines, as waypoints and as stored actions | `config/lines/toon_chimera_{rabbit,swordknight}.{txt,actions.json}` | Replayed exactly in `tests/integration/test_policy_search.py` |
 | Scoring: board after the End Phase, kept hand traps, conditions for interaction | `config/toon_chimera_evaluation.json`, `engine/state.py` | Weights are first guesses except the hand-trap weight (Zach: "closer to equal") |
-| Many hands at once | `scripts/evaluate_hands.py` | Works; defaults changed after the first run below. `--resume` continues an interrupted run, and each hand records what every one of its searches reached |
+| Many hands at once | `scripts/evaluate_hands.py` | Works; defaults changed after the first run below. `--resume` continues an interrupted run, `--workers N` scores N hands at once with identical results, and each hand records what every one of its searches reached |
 | Build comparison | `src/ygo_combo/build_analysis.py`, `scripts/compare_builds.py`, `config/toon_chimera_build_space.json` | Unit-tested; dry-run only, no real result |
 
 How to run each is in [Running Enumeration](../../guides/RUNNING_ENUMERATION.md).
@@ -185,16 +185,18 @@ higher of the two, which is the "Best known" column. The same holds for any late
 
 175 pairs (every two different engine cards, and two copies of the four cards that can
 be drawn twice), each with two Ash Blossom and one Ghost Ogre, on the rerun's settings.
-At 94 seconds a hand it needs about four and a half hours. Output is
+The first 51 pairs ran in one process at about 108 seconds a pair. At 16:50 the run was
+stopped and resumed with four processes, which brought it to about 30 seconds a pair
+with no thermal or memory pressure on the machine (an 8-core M2 with 24 GB). Output is
 `results/toon_chimera_two_card.json` (gitignored), rewritten after every pair; the same
-command with `--resume` continues it:
+command continues it:
 
 ```bash
 YGOPRO_SCRIPTS_PATH=~/ygopro-scripts nice -n 19 caffeinate -i .venv/bin/python -u scripts/evaluate_hands.py \
     --deck config/toon_chimera_deck.json --evaluation config/toon_chimera_evaluation.json \
     --two-card --extra-cards "Nightmare Apprentice" \
     --guide config/lines/toon_chimera_rabbit.txt --guide config/lines/toon_chimera_swordknight.txt \
-    --output results/toon_chimera_two_card.json --resume >> results/toon_chimera_two_card.log 2>&1
+    --output results/toon_chimera_two_card.json --resume --workers 4 >> results/toon_chimera_two_card.log 2>&1
 ```
 
 Given the one-card comparison, expect its scores to fall short of what a run that
@@ -234,5 +236,9 @@ by pair, by taking the higher score.
 
 A line takes about 20 ms to play, almost all of it the engine loading its scripts for a
 new duel; the engine cannot copy a duel in progress, so every line starts from a new
-one. One search at `30,60` is 1,800 lines, about a minute. Engine runs are kept to one
-low-priority process.
+one. One search at `30,60` is 1,800 lines, about half a minute, so a hand's three
+searches take 94 to 108 seconds. Hands are independent, so `evaluate_hands.py --workers 4`
+scores four at once, one engine process each (about 40 MB), with the same results as
+one process. Zach, 2026-12-01: more compute is fine "as long as the computer is still
+fine and has no risk of crashing"; four low-priority processes on this machine's four
+performance cores is what has been measured.

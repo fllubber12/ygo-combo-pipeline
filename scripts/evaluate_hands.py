@@ -29,11 +29,15 @@ Usage:
 
     # The same command with --resume picks up a run that was interrupted
     python scripts/evaluate_hands.py ... --two-card --output results/toon_chimera_two_card.json --resume
+
+    # Several hands at once, one engine process each (not with --teach)
+    python scripts/evaluate_hands.py ... --two-card --output results/toon_chimera_two_card.json --workers 4
 """
 
 import argparse
 import itertools
 import json
+import multiprocessing
 import sys
 import time
 from pathlib import Path
@@ -66,6 +70,75 @@ def read_waypoints(path: str) -> list:
     return [row.strip() for row in rows if row.strip() and not row.startswith("#")]
 
 
+# What a process needs to score a hand; filled in by load_engine in each process
+ENGINE: dict = {}
+
+
+def load_engine(deck_path: str, evaluation_path: str, filler: list, guides: dict, iterations: list) -> None:
+    """Load the engine, card database, deck and scoring into this process.
+
+    Every process that plays duels needs its own, so this is also the worker
+    initializer for --workers.
+    """
+    if not init_card_database():
+        raise SystemExit("Could not open cards.cdb")
+    lib = load_library()
+    set_lib(lib)
+    state.use_evaluation_config(evaluation_path)
+    main_deck, extra_deck = load_deck_file(deck_path)
+    ENGINE.update(lib=lib, main_deck=main_deck, extra_deck=extra_deck, filler=filler,
+                  guides=guides, iterations=iterations)
+
+
+def hand_label(hand: list) -> str:
+    """The hand's name in the results: its cards other than the filler."""
+    filler = ENGINE["filler"]
+    return " + ".join(get_card_name(code) for code in hand if code not in filler) or "(filler only)"
+
+
+def score_hand(hand: list, policy: Policy, seed: int) -> tuple:
+    """Search one hand unaided and once per known line.
+
+    Returns:
+        (record, line): the result-file entry of the best board and the line that
+        reached it, or (None, None) if no search finished a line.
+    """
+    lib, extra_deck = ENGINE["lib"], ENGINE["extra_deck"]
+    # A deck holding fewer copies than the hand needs still gets the hand it was asked for
+    deck = remove_hand_from_deck(ENGINE["main_deck"], hand)
+    best, best_guide = None, None
+    # What each search reached, so a tie or a guided search that fell short of its
+    # line can be told from the result file. On a tie the earlier search is kept.
+    searches = {}
+    for guide, waypoints in ENGINE["guides"].items():
+        search = PolicySearch(LinePlayer(lib, deck, extra_deck, hand), policy.copy(),
+                              seed=seed, waypoints=waypoints)
+        line = search.best_line(ENGINE["iterations"])
+        searches[guide] = {
+            "board_score": line.board_score if line.valid else None,
+            "waypoints_passed": waypoints_reached(waypoints, line.descriptions()),
+            "waypoints": len(waypoints),
+        }
+        if line.valid and (best is None or line.board_score > best.board_score):
+            best, best_guide = line, guide
+    if best is None:
+        return None, None
+    record = {
+        "hand": [get_card_name(code) for code in hand], "board_score": best.board_score,
+        "brick": best.is_brick, "found_by": best_guide, "searches": searches,
+        "evaluation": best.evaluation, "end_board": best.end_board(), "plays": best.plays(),
+        "kept_card_weight": state.get_score_weight("non_engine_in_hand"),
+    }
+    return record, best
+
+
+def score_hand_in_worker(task: tuple) -> tuple:
+    """One hand in a --workers process: (number, label, record). The line stays behind."""
+    number, hand, policy, seed = task
+    record, _ = score_hand(hand, policy, seed)
+    return number, hand_label(hand), record
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--deck", required=True, help="Deck JSON file")
@@ -91,16 +164,23 @@ def main() -> int:
                         help="Keep the hands already in --output and score only the rest: for a long run "
                              "that was interrupted. Without --teach the result is the same as an "
                              "uninterrupted run, since every hand starts from the same policy and seed")
+    parser.add_argument("--workers", type=int, default=1,
+                        help="Hands scored at once, one engine process each (default: 1). The scores are "
+                             "the same as with one; only the order hands finish in changes. Not with --teach")
     args = parser.parse_args()
 
+    if args.workers > 1 and args.teach:
+        raise SystemExit("--teach carries a policy from each hand to the next, so it needs --workers 1")
     if not init_card_database():
         raise SystemExit("Could not open cards.cdb")
-    lib = load_library()
-    set_lib(lib)
-    state.use_evaluation_config(args.evaluation)
-    main_deck, extra_deck = load_deck_file(args.deck)
-    non_engine = state.get_non_engine_cards()
     filler = [resolve_card(name) for name in args.filler.split(",")]
+    guides = {"unaided": []}
+    guides.update({Path(path).stem: read_waypoints(path) for path in args.guide})
+    iterations = [int(n) for n in args.iterations.split(",")]
+    engine_setup = (args.deck, args.evaluation, filler, guides, iterations)
+    load_engine(*engine_setup)
+    main_deck = ENGINE["main_deck"]
+    non_engine = state.get_non_engine_cards()
     extra_cards = [resolve_card(name) for name in args.extra_cards.split(",") if name.strip()]
 
     engine = sorted({code for code in main_deck if code not in non_engine} | set(extra_cards))
@@ -116,9 +196,6 @@ def main() -> int:
     if not hands:
         raise SystemExit("No hands: use --one-card, --two-card or --hands")
 
-    guides = {"unaided": []}
-    guides.update({Path(path).stem: read_waypoints(path) for path in args.guide})
-    iterations = [int(n) for n in args.iterations.split(",")]
     policy_path = Path(args.policy) if args.policy else None
     policy = Policy.load(policy_path) if policy_path and policy_path.exists() else Policy()
     output = Path(args.output)
@@ -129,48 +206,43 @@ def main() -> int:
     if already_scored:
         print(f"resuming: {len(already_scored)} hands already in {output}", flush=True)
     started = time.time()
-    for pass_number in range(1, args.passes + 1):
-        for number, hand in enumerate(hands, 1):
-            label = " + ".join(get_card_name(code) for code in hand if code not in filler) or "(filler only)"
-            if pass_number == 1 and label in already_scored:
+
+    def keep(pass_number: int, number: int, label: str, record: dict | None) -> None:
+        """Put one hand's result in the file and print its row."""
+        if record is None:
+            return
+        previous = results.get(label)
+        if previous is None or record["board_score"] > previous["board_score"]:
+            results[label] = {**record, "pass": pass_number}
+        print(f"pass {pass_number} {number:3d}/{len(hands)} {label:55s} {results[label]['board_score']:5.0f} "
+              f"{'BRICK' if results[label]['brick'] else '     '} via {results[label]['found_by']:22s} "
+              f"[{time.time() - started:5.0f}s]", flush=True)
+        output.write_text(json.dumps(results, indent=1))
+
+    pool = (multiprocessing.get_context("spawn").Pool(args.workers, load_engine, engine_setup)
+            if args.workers > 1 else None)
+    try:
+        for pass_number in range(1, args.passes + 1):
+            todo = [(number, hand) for number, hand in enumerate(hands, 1)
+                    if not (pass_number == 1 and hand_label(hand) in already_scored)]
+            seed = args.seed + pass_number
+            if pool is not None:
+                tasks = [(number, hand, policy, seed) for number, hand in todo]
+                for number, label, record in pool.imap_unordered(score_hand_in_worker, tasks):
+                    keep(pass_number, number, label, record)
                 continue
-            # A deck holding fewer copies than the hand needs still gets the hand it was asked for
-            deck = remove_hand_from_deck(main_deck, hand)
-            best, best_guide = None, None
-            # What each search reached, so a tie or a guided search that fell short of its
-            # line can be told from the result file. On a tie the earlier search is kept.
-            searches = {}
-            for guide, waypoints in guides.items():
-                search = PolicySearch(LinePlayer(lib, deck, extra_deck, hand), policy.copy(),
-                                      seed=args.seed + pass_number, waypoints=waypoints)
-                line = search.best_line(iterations)
-                searches[guide] = {
-                    "board_score": line.board_score if line.valid else None,
-                    "waypoints_passed": waypoints_reached(waypoints, line.descriptions()),
-                    "waypoints": len(waypoints),
-                }
-                if line.valid and (best is None or line.board_score > best.board_score):
-                    best, best_guide = line, guide
-            if best is None:
-                continue
-            previous = results.get(label)
-            if previous is None or best.board_score > previous["board_score"]:
-                results[label] = {
-                    "hand": [get_card_name(code) for code in hand], "board_score": best.board_score,
-                    "brick": best.is_brick, "found_by": best_guide, "pass": pass_number,
-                    "searches": searches,
-                    "evaluation": best.evaluation, "end_board": best.end_board(), "plays": best.plays(),
-                    "kept_card_weight": state.get_score_weight("non_engine_in_hand"),
-                }
-            if not best.is_brick:
-                for _ in range(args.teach):
-                    policy = policy.adapted(best, 1.0)
-            print(f"pass {pass_number} {number:3d}/{len(hands)} {label:55s} {results[label]['board_score']:5.0f} "
-                  f"{'BRICK' if results[label]['brick'] else '     '} via {results[label]['found_by']:22s} "
-                  f"[{time.time() - started:5.0f}s]", flush=True)
-            output.write_text(json.dumps(results, indent=1))
-            if policy_path and args.teach:
-                policy.save(policy_path)
+            for number, hand in todo:
+                record, best = score_hand(hand, policy, seed)
+                keep(pass_number, number, hand_label(hand), record)
+                if best is not None and not best.is_brick:
+                    for _ in range(args.teach):
+                        policy = policy.adapted(best, 1.0)
+                if policy_path and args.teach:
+                    policy.save(policy_path)
+    finally:
+        if pool is not None:
+            pool.terminate()
+            pool.join()
     return 0
 
 
