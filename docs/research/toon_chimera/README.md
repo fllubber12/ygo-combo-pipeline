@@ -7,6 +7,11 @@ provisional build comparison run from those scores; every one- and two-card hand
 scored against one Ash Blossom, which leaves almost all of them with little or nothing.
 The Ash result is not yet part of the build comparison.
 
+Since then (2026-12-02): a climb over the whole build space ran one night ("The
+climb"), and "best list" has a rule: one number per build ("What best list means").
+On it the Chimera package and 40 cards lead; the non-engine count between 7 and 14 is
+not decided. A second climb on a short list is planned.
+
 ## The question
 
 Zach's Toon Chimera deck (`config/toon_chimera_deck.json`) runs two engines that lead
@@ -561,6 +566,111 @@ measured because none of its own hands were a leader's.
   hands from chosen builds and compare them deal by deal, for checking the builds the
   climb ends on.
 - Everything under "Open problems" still applies to each hand's score.
+
+### What "best list" means (ruled 2026-12-02)
+
+The first climb could not name one list: with five measures, the unbeaten set only
+grows. The rule now used ranks every build on one number, its **value**:
+
+> the average score of its opening hand, where a hand's score is the board it ends on
+> plus 25 points for each non-engine card still in hand, and the opponent holds the
+> Ash 33.8% of the time.
+
+- The 25 is the weight already in `config/toon_chimera_evaluation.json` (Zach,
+  2026-12-01: a hand trap in hand is "closer to equal" to a piece on board). Every
+  hand's score now counts a kept card at 25; one earlier result file had been scored
+  at 15 (`scored_hand` in `src/ygo_combo/build_test.py`).
+- The 33.8% is Zach's, 2026-12-02, asked how often the comparison should assume the
+  Ash: "Assume they are on 3 ash in their deck and 40 cards, you do the match on how
+  often that occurs". Three copies in 40 cards, five cards in hand:
+  1 - C(37,5)/C(40,5) = 0.3376.
+- The one-number rule itself was proposed in the same question and Zach answered its
+  number without objecting; he has not ruled on it separately.
+- Deck size and non-engine count have no weight of their own. A larger deck, or a
+  larger engine, opens fewer non-engine cards, and the score counts them. This is the
+  "non-engine cards per opening hand" measure the first climb lacked. Bricks are
+  counted as the low scores they are.
+
+In the climb this is `--trap-chance 0.3376` (`build_value` and `best_by_value` in
+`src/ygo_combo/build_search.py`). It follows the best build of each deck size and
+non-engine count and writes them to `best.json`.
+
+**What the rule says on the first climb's hands** (1,844 hands; estimates, with the
+same limits as above). Best 40-card build at each non-engine count:
+
+| Non-engine | Value | Bricks | Board | After one Ash | Measured | Changes from the imported list |
+|---|---|---|---|---|---|---|
+| 17 (imported list) | 200.0 | 3.7% | 212 | 50 | 47% | none |
+| 19 | 205.9 | 6.0% | 207 | 47 | 56% | -1 Rabbit, +2 Coatl, -1 Terraforming, -1 One for One, -2 Bifrost, +1 Nightmare Apprentice |
+| 18 | 210.3 | 4.7% | 217 | 49 | 59% | as 19, +1 Swordknight |
+| 17 | 214.2 | 3.7% | 225 | 51 | 57% | as 19, +2 Swordknight |
+| 16 | 216.2 | 2.8% | 232 | 55 | 59% | as 17, with the second Nightmare Apprentice |
+| 15 | 218.5 | 2.1% | 239 | 58 | 57% | as 17, with the third |
+| 14 | 220.5 | 1.6% | 243 | 66 | 64% | +2 Swordknight, +2 Coatl, +3 Nightmare Apprentice, -1 Terraforming, -1 One for One, -2 Bifrost |
+| 13 | 220.9 | 1.5% | 249 | 65 | 58% | as 14, +1 Big-Winged Berfomet |
+| 12 | 221.4 | 1.1% | 252 | 69 | 55% | as 13, with one Bifrost kept |
+| 11 | 221.5 | 0.8% | 254 | 72 | 51% | as 13, with both Bifrost kept |
+| 10 | 221.3 | 0.5% | 257 | 75 | 47% | as 13, with a third Bifrost |
+| 9 | 221.0 | 0.5% | 260 | 77 | 41% | as 10, +1 Berfomet |
+| 8 | 220.4 | 0.3% | 263 | 77 | 37% | as 9, +1 Comic Cat |
+| 7 | 219.9 | 0.2% | 265 | 78 | 32% | as 9, +2 Comic Cat |
+
+Best build of each deck size (any non-engine count):
+
+| Cards | 40 | 41 | 42 | 43 | 44 | 45 | 46 | 47 | 48 | 49 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Value | 221.5 | 221.1 | 220.7 | 220.3 | 219.8 | 219.3 | 218.8 | 218.3 | 217.8 | 217.2 |
+| Non-engine | 11 | 12 | 13 | 14 | 14 | 15 | 16 | 17 | 18 | 19 |
+| Measured | 51% | 54% | 57% | 60% | 59% | 61% | 64% | 66% | 68% | 70% |
+
+**What it suggests, and how far to trust it.**
+
+- **The Chimera package is the gain**: Swordknight and Coatl at three, Nightmare
+  Apprentice at three, Terraforming and One for One cut. 20 to 21 points over the
+  imported list (200.0), at any non-engine count from 7 to 14.
+- **40 cards.** Every card above 40 costs 0.4 to 0.6 points. Zach's ruling was that a
+  larger deck "has to show its benefit"; counted per opening hand, none does. The
+  margin is small, and the larger decks are the better measured ones.
+- **The non-engine count is not decided.** From 7 to 14 the value moves by 1.6 points
+  in 220, with builds a third to two thirds measured and a single hand's score moving
+  5 to 25 points with the seed (finding 7). Above 14 it falls: 17 non-engine in 40
+  cards is 7 points below the best. Keeping 17 costs least at 43 to 46 cards (218.7
+  to 218.9).
+- **The lower counts are likely undervalued.** A hand not yet scored is valued from
+  the hands inside it, which is a floor, and the builds with fewer non-engine cards
+  are the least measured (32 to 47%).
+- **The 25 decides the non-engine count.** A full board scores about 250 and an Ash
+  against it takes about 180 away, while an Ash kept in hand scores 25. At that rate
+  the rule will always prefer engine. This is the weight Zach set, applied as ruled;
+  it is the number to revisit if the lists it picks look wrong at the table.
+- **Going first only** (ruled 2026-12-01), which is where non-engine cards are worth
+  least.
+
+### The second climb (planned, 2026-12-02)
+
+A short list instead of the whole space: 40 cards, 7 to 16 non-engine, the best build
+by value at each count (ten builds) and the best three builds one change from each.
+40 of each round's 150 hands go to the imported list's own hands. The aim is to raise
+"measured" on those ten until the value curve over the non-engine count can be read.
+
+```
+D=results/toon_chimera_climb
+YGOPRO_SCRIPTS_PATH=$HOME/ygopro-scripts nice -n 19 caffeinate -i \
+    .venv/bin/python -u scripts/climb_builds.py --dir $D \
+    --builds config/toon_chimera_build_test.json --evaluation config/toon_chimera_evaluation.json \
+    --guide config/lines/toon_chimera_rabbit.txt --guide config/lines/toon_chimera_swordknight.txt \
+    --hand-trap "Ash Blossom & Joyous Spring" \
+    --known docs/research/toon_chimera/ash_run_2026-12-01.json=config/toon_chimera_deck.json \
+    --known docs/research/toon_chimera/two_card_run_2026-12-01.json=config/toon_chimera_deck.json \
+    --known docs/research/toon_chimera/one_card_run_2026-12-01.json=config/toon_chimera_deck.json \
+    --known docs/research/toon_chimera/one_card_rerun_2026-12-01.json=config/toon_chimera_deck.json \
+    --deck-size 40-40 --non-engine 7-16 --trap-chance 0.3376 --leaders 10 \
+    --round-hands 150 --base-hands 40 --workers 4 --stop-at 07:30
+scripts/watch_run.sh $D $D/climb.pid 4
+```
+
+All four `--known` files are needed every time; the first climb was started with all
+four, and with only the Ash run the imported list's board reads 191 instead of 212.
 
 ## Open problems, in order
 
