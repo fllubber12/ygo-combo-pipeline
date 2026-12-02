@@ -454,8 +454,13 @@ been scored with fewer Rabbits in the Deck.
 So a night of 8.75 hours scores roughly 2,200 to 2,600 hands: about what it takes to
 measure 90% of one build's deals, with neighbouring builds sharing most of them.
 
-**Scope of the first run** (Zach, 2026-12-01: "go with that"): 40-card builds only, 14
-to 17 non-engine cards, one Ash Blossom against every hand.
+**Scope of the first run.** The whole build space: every deck size from 40 to 60 and
+every non-engine count, with one Ash Blossom against every hand. A narrower first
+night (40 cards, 14 to 17 non-engine) was proposed and refused; Zach, 2026-12-01: "the
+number of cards is something we need to investigate, as is the number of engine
+everything is on the table". When there are more unbeaten builds than a round can
+follow (`--leaders`), the deck sizes and non-engine counts followed are drawn at
+random each round, so none is favoured.
 
 **Not checked, not covered.**
 

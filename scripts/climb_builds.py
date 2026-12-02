@@ -44,6 +44,7 @@ import argparse
 import dataclasses
 import datetime
 import json
+import random
 import signal
 import subprocess
 import sys
@@ -142,23 +143,32 @@ def unbeaten(metrics: dict) -> list:
     return [build for row in front for build in by_numbers[tuple(sorted(row.items()))]]
 
 
-def pick_leaders(metrics: dict, front: list, limit: int) -> list:
-    """The unbeaten builds to follow: for each deck size and non-engine count, the best on
-    board, on board after the hand trap and on brick rate; smallest decks first if over the limit."""
+def pick_leaders(metrics: dict, front: list, limit: int, rng: random.Random) -> list:
+    """The unbeaten builds to follow this round.
+
+    For each deck size and non-engine count: the best on board, then the best on board
+    after the hand trap, then the lowest brick rate. When that is more than the limit,
+    the sizes and counts are taken in a random order, so over the rounds every part of
+    the build space is followed and none is favoured.
+    """
     cells = {}
     for build in front:
         cells.setdefault((metrics[build]["deck_size"], metrics[build]["non_engine"]), []).append(build)
+    order = sorted(cells)
+    rng.shuffle(order)
     leaders = []
-    for _, builds in sorted(cells.items(), key=lambda cell: (cell[0][0], -cell[0][1])):
-        for best in (max(builds, key=lambda b: (metrics[b]["board"], b)),
-                     max(builds, key=lambda b: (metrics[b].get("board_after_trap", 0), b)),
-                     min(builds, key=lambda b: (metrics[b]["brick_rate"], b))):
+    for best_of in (lambda builds: max(builds, key=lambda b: (metrics[b]["board"], b)),
+                    lambda builds: max(builds, key=lambda b: (metrics[b].get("board_after_trap", 0), b)),
+                    lambda builds: min(builds, key=lambda b: (metrics[b]["brick_rate"], b))):
+        for cell in order:
+            best = best_of(cells[cell])
             if best not in leaders:
                 leaders.append(best)
     return leaders[:limit]
 
 
-def search_builds(space: Space, table: HandTable, start: list, max_builds: int, leader_limit: int) -> tuple:
+def search_builds(space: Space, table: HandTable, start: list, max_builds: int, leader_limit: int,
+                  rng: random.Random) -> tuple:
     """Step 1: from the starting builds, follow the unbeaten builds outwards.
 
     Returns:
@@ -168,7 +178,7 @@ def search_builds(space: Space, table: HandTable, start: list, max_builds: int, 
     expanded = set()
     while True:
         front = unbeaten(metrics)
-        leaders = pick_leaders(metrics, front, leader_limit)
+        leaders = pick_leaders(metrics, front, leader_limit, random.Random(rng.random()))
         todo = [build for build in leaders if build not in expanded]
         if not todo or len(metrics) >= max_builds:
             return metrics, front, leaders
@@ -336,13 +346,14 @@ def main() -> int:
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     done_rounds = sorted(int(path.name[1:]) for path in directory.glob("rounds/r*") if path.name[1:].isdigit())
     round_number = done_rounds[-1] if done_rounds else 0
-    previous_leaders: list = []
+    previous_front: list = []
     rounds_run = 0
 
     while True:
         started = time.time()
         table = load_table(space, directory, known)
-        metrics, front, leaders = search_builds(space, table, start, args.max_builds, args.leaders)
+        metrics, front, leaders = search_builds(space, table, start, args.max_builds, args.leaders,
+                                                random.Random(round_number))
         challengers = pick_challengers(space, metrics, leaders, args.challengers)
         start = list(dict.fromkeys([base, *front, *start]))[:args.max_builds // 4]
 
@@ -351,12 +362,14 @@ def main() -> int:
             f"{len(leaders)} followed [{time.time() - started:.0f} s]")
         say(f"  base      {row(space, base, metrics[base], base)}")
         for build in leaders:
-            say(f"  {'leader   ' if build in previous_leaders or not previous_leaders else 'NEW      '} "
+            say(f"  {'followed ' if build in previous_front or not previous_front else 'NEW      '} "
                 f"{row(space, build, metrics[build], base)}")
-        for build in previous_leaders:
-            if build not in leaders:
-                say(f"  dropped   {row(space, build, metrics[build], base)}")
-        previous_leaders = leaders
+        beaten = [build for build in previous_front if build not in front]
+        for build in beaten[:40]:
+            say(f"  beaten    {row(space, build, metrics[build], base) if build in metrics else space.describe(build, base)}")
+        if len(beaten) > 40:
+            say(f"  ... and {len(beaten) - 40} more builds beaten")
+        previous_front = front
         leaders_path.write_text(json.dumps({
             "round": round_number, "hands_scored": len(table),
             "base": dict(zip(space.types, base)),
