@@ -18,6 +18,11 @@ knows from then on, and the turn is searched again with a price on every card th
 opponent draws (--draw-prices), which gives the board the player can still reach and
 the cards it costs.
 
+With --pairs, two cards are used one after the other on each line: the first at its
+worst point, then the second at its worst point in the player's answer, in whichever
+order leaves the player worse off. That is the opponent's best use of each card in
+turn, not a search over every way of timing the two together.
+
 Every search is timed, so a small run says what a large one would cost.
 
 Usage:
@@ -106,6 +111,7 @@ def score_hand(hand: list) -> dict:
     best_guide = max(found, key=lambda guide: found[guide][1].board_score)
     record["best_line"] = best_guide
 
+    hit = {}        # (card, guide) -> the line after that card alone, or the line itself if it was never offered
     for card in cards:
         name = get_card_name(card)
         started = time.perf_counter()
@@ -132,6 +138,7 @@ def score_hand(hand: list) -> dict:
                 worst = search.worst_interruption(line, ENGINE["trap_iterations"], card=card,
                                                   screen=SETTINGS["screen"], keep=SETTINGS["keep"],
                                                   most=SETTINGS["most"])
+                hit[(card, guide)] = line if worst is None else worst
                 entry["against"][guide] = {"offers": len(offers), "before": line.board_score} if worst is None else {
                     **summary(worst, search), "offers": len(offers), "before": line.board_score,
                     "used_against": worst.interrupted.name, "after_actions": worst.interrupted.step,
@@ -143,6 +150,30 @@ def score_hand(hand: list) -> dict:
             entry["blind"] = after[blind_guide]
             entry["aware"] = max(after.values())
         record["cards"][name] = entry
+        record["seconds"][name] = round(time.perf_counter() - started, 2)
+    record["pairs"] = {}
+    for first, second in SETTINGS["pairs"]:
+        started = time.perf_counter()
+        entry = {"against": {}}
+        for guide, search, line in distinct.values():
+            worst = None
+            for one, other in ((first, second), (second, first)):
+                after_one = hit.get((one, guide), line)
+                after_both = search.worst_interruption(
+                    after_one, ENGINE["trap_iterations"], card=other, screen=SETTINGS["screen"],
+                    keep=SETTINGS["keep"], most=SETTINGS["most"]) or after_one
+                if worst is None or search.worth(after_both) < search.worth(worst):
+                    worst = after_both
+            entry["against"][guide] = {
+                **summary(worst, search), "before": line.board_score,
+                "used": [f"{used.card_name} on {used.name} after {used.step}" for used in worst.interruptions]}
+        after = {guide: result["board_score"] for guide, result in entry["against"].items()}
+        blind_guide = best_guide if best_guide in after else next(
+            guide for guide, _, line in distinct.values()
+            if line.descriptions() == found[best_guide][1].descriptions())
+        entry["blind"], entry["aware"] = after[blind_guide], max(after.values())
+        name = f"{get_card_name(first)} + {get_card_name(second)}"
+        record["pairs"][name] = entry
         record["seconds"][name] = round(time.perf_counter() - started, 2)
     record["lines_played"], record["duels_played"] = player.lines_played, player.duels_played
     return record
@@ -165,6 +196,8 @@ def main() -> int:
     parser.add_argument("--keep", type=int, default=3, help="Points given the full search after the screen (default: 3)")
     parser.add_argument("--most", type=int, default=40,
                         help="At most this many points tried for one card on one line (default: 40)")
+    parser.add_argument("--pairs", default="",
+                        help="Pairs of the cards to use one after the other, as 'A+B;C+D' (default: none)")
     parser.add_argument("--draw-prices", default="0,25",
                         help="Points charged for each card the opponent draws, each tried (default: 0,25)")
     parser.add_argument("--seed", type=int, default=0)
@@ -181,6 +214,8 @@ def main() -> int:
                     None, tuple(int(n) for n in args.trap_iterations.split(",")))
     settings = {"cards": [resolve_card(name) for name in split_names(args.cards)], "seed": args.seed,
                 "seeds": args.seeds,
+                "pairs": [tuple(resolve_card(name.strip()) for name in pair.split("+"))
+                          for pair in args.pairs.split(";") if pair.strip()],
                 "screen": None if args.screen == "none" else tuple(int(n) for n in args.screen.split(",")),
                 "keep": args.keep, "most": args.most,
                 "draw_prices": [float(price) for price in args.draw_prices.split(",")]}

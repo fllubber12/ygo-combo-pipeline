@@ -1,0 +1,11 @@
+A. hands NOT holding Chimera Fusion: one copy in the Deck -> two  (47 hands, 11.8% of deals)
+   score: mean +2.7 (higher 14, same 24, lower 9);  after the Ash: mean -2.4 (higher 7, same 32, lower 8)
+   value: weighted by deal share -0.4, unweighted +0.9, standard error 1.6
+   Chimera Fusion Monsters on the final board, per hand: 1.51 -> 1.49
+
+B. hands holding Chimera Fusion: none left in the Deck -> one  (11 hands, 2.5% of deals)
+   score: mean +12.7 (higher 6, same 4, lower 1);  after the Ash: mean +2.3 (higher 3, same 5, lower 3)
+   value: weighted by deal share +9.0, unweighted +9.2, standard error 6.7
+   Chimera Fusion Monsters on the final board, per hand: 1.18 -> 1.36
+
+second copy in place of a non-engine card: the estimate from hands scored with one copy was -2.1; with these two corrections (76.3% of deals hold none, 22.4% hold one): -0.4

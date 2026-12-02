@@ -779,6 +779,40 @@ with Rabbit, with both).
 - Skull Meister's own effect on the opponent's turn is not played; it scores 25 in
   hand like any other non-engine card. The two Kuribohs were not tested.
 
+### A second Chimera Fusion (2026-12-02, stopped early)
+
+Zach, 2026-12-02, on the one copy in every list above: "I find the 1 chimera fusion
+suspicious, isn't it one of the best cards?" Two things were found.
+
+**From the hands already scored.** Opening Chimera Fusion instead of a hand trap is
+worse on average: -23.9 over 155 scored pairs of hands, worse in 85% of them (Mirror
+Swordknight +37.8, Cornfield Coatl +32.1, Nightmare Apprentice +28.0, Funny Dark
+Rabbit +9.9). The deck fetches it: Gazelle and Big-Winged Berfomet each add it from the
+Deck when summoned, Swordknight summons either from the Deck, and it returns itself
+from the Graveyard once a turn.
+
+**What had never been measured.** No hand had been scored with a second copy left in
+the Deck, and the comparison assumed such a copy is worth nothing (`deck_copies`). The
+"-2 to -5 for a second copy" behind the one-copy lists was inferred.
+
+**The test** (the 14-non-engine list's hands on their own decks, one non-engine card in
+the Deck swapped for a second Chimera Fusion; against Ash only; stopped at 58 of 96
+hands to save the laptop's battery).
+[second_chimera_fusion_2026-12-02.txt](second_chimera_fusion_2026-12-02.txt), raw
+results and scripts in
+[second_chimera_fusion_2026-12-02.tar.gz](second_chimera_fusion_2026-12-02.tar.gz).
+
+| Hands | Scored | Change in value | Standard error |
+|---|---|---|---|
+| Not holding Chimera Fusion: one copy in the Deck, then two | 47 | -0.4 | 1.6 |
+| Holding one: none left in the Deck, then one | 11 | +9.0 | 6.7 |
+
+A second copy in the Deck changes nothing for a hand that does not hold one, so that
+part of the assumption holds. Opening one with a spare behind it looks better than
+assumed, on 11 hands. Put together, a second copy in place of a non-engine card moves
+from -2.1 to about -0.4: even, before any credit for going around Effect Veiler and
+Infinite Impermanence, which is tested in the hand-trap run below.
+
 ## The opponent's eight hand traps (opened 2026-12-02)
 
 Zach, 2026-12-02, widened the question from one Ash Blossom to "all of the major
@@ -866,6 +900,40 @@ draw (25 here) is a placeholder, not yet derived from the damage of an extra han
 Veiler and Impermanence 110, Fuwalos 68, the other five cards 36. The 205 one- and
 two-card hands would take about 4.5 hours on four workers as run, and about 2.8 hours
 with Veiler and Impermanence scored once and Fuwalos at one price.
+
+**What the pilot changes about the deck question** (2026-12-02). The lists above were
+ranked on the board they reach when nothing, or one Ash a third of the time, stops
+them. With eight hand traps in the opponent's deck (three Ash, three Fuwalos, three
+Ghost Ogre, two each of Skull Meister, Veiler and Impermanence, one Droll, one Nibiru:
+17 in 40) they hold none in 5% of games and two or more in 72%. What decides games is
+what is left after one or two hits, and the levers are different: a second line in
+hand; cards that blunt one hand trap (Bookmark against Ghost Ogre, Chimera Fusion
+against Veiler and Impermanence, our Ash against Fuwalos, Mind Scan); and the hand
+traps kept in hand, which may point back to more non-engine cards. Counting the cards
+that scored a board alone (Swordknight, Coatl, Nightmare Apprentice, Bookmark, Rabbit,
+One for One, Table of Contents, Comic Cat, Terraforming, Toon World, Bifrost), the
+imported list opens two or more in 63% of hands and the 14-non-engine list in 76%.
+Zach: "we should test a few different hypotheses and not assume the previous list you
+just gave me is hte optimal based on these new conditions".
+
+**The run started 2026-12-02 12:11** (unattended, eight workers; Zach: "I want max
+throughput in my absence"). 73 hands in five groups, three seeds each; every card but
+Impermanence and Fuwalos alone on every hand unless noted. Inputs:
+[hand_trap_run_2026-12-02_inputs.tar.gz](hand_trap_run_2026-12-02_inputs.tar.gz);
+results go to `results/toon_chimera_hand_traps/` (`g*.json`, a `.done` file per
+finished group, `run_2026-12-02.log`). The same launcher run again skips finished
+groups. Not yet read.
+
+| Group | Hands | Deck | Question |
+|---|---|---|---|
+| `g3_second_line` | 14 | 14-non-engine list | One starter against two and three, hit by one card and then a second (Ash+Veiler, Ash+Ghost Ogre, Veiler+Ghost Ogre, Ash+Nibiru) |
+| `g1_fusion` | 24 | 14-non-engine list with a second Chimera Fusion | Twelve pairs of monsters with Chimera Fusion, and with a hand trap in its place |
+| `g3_second_line_imported` | 10 | imported list | The second-line hands that list can open, same cards and pairs |
+| `g2_fetchers` | 20 | imported list | Rabbit, Toon World, Swordknight and Coatl alone and with Terraforming, Bifrost, Bookmark or Table of Contents |
+| `g4_fuwalos` | 5 | 14-non-engine list | Hands with no Ash to answer Fuwalos, at 0, 25 and 50 a draw; and Nibiru |
+
+Two cards are used one after the other, each at its worst point, in the worse of the
+two orders (`--pairs`): not a search over every way of timing the two together.
 
 ## Open problems, in order
 
