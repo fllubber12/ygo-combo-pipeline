@@ -3,7 +3,9 @@
 Started 2026-12-01. Status: tooling built and tested; one-card hands scored twice with
 different settings, neither of which is best on every hand; two-card hands scored once
 (2026-12-01), with most pairs scoring below what their better card reaches alone; one
-provisional build comparison run from those scores; no hand scored against the Ash.
+provisional build comparison run from those scores; every one- and two-card hand
+scored against one Ash Blossom, which leaves almost all of them with little or nothing.
+The Ash result is not yet part of the build comparison.
 
 ## The question
 
@@ -45,7 +47,7 @@ to 1; nothing else in the pool is on the list. The copies allowed per card are i
 |---|---|---|
 | Candidate cards checked against their text | `tests/integration/test_toon_chimera_candidates.py` | 17 checks pass |
 | Learning search for one hand | `src/ygo_combo/search/policy_search.py`, `scripts/find_line.py` | Works; see limits below |
-| Opponent's single hand trap | same (`--hand-trap`) | Works at test scale; not yet used for any result |
+| Opponent's single hand trap | same (`--hand-trap`), and `scripts/evaluate_hands.py --hand-trap` for many hands | Used for the Ash run below |
 | Zach's two lines, as waypoints and as stored actions | `config/lines/toon_chimera_{rabbit,swordknight}.{txt,actions.json}` | Replayed exactly in `tests/integration/test_policy_search.py` |
 | Scoring: board after the End Phase, kept hand traps, conditions for interaction | `config/toon_chimera_evaluation.json`, `engine/state.py` | Weights are first guesses except the hand-trap weight (Zach: "closer to equal") |
 | Many hands at once | `scripts/evaluate_hands.py` | Works; defaults changed after the first run below. `--resume` continues an interrupted run, `--workers N` scores N hands at once with identical results, and each hand records what every one of its searches reached |
@@ -298,6 +300,114 @@ same way. That is the direction of an answer to the question, not the answer.
 - Everything in open problems 1 and 5: single-run lower bounds for pairs, fetch targets
   in the Deck, Normal Summon contention.
 
+## Against one Ash Blossom (2026-12-01)
+
+All 194 one- and two-card hands, on the two-card run's settings, with the opponent
+holding one Ash Blossom. Each hand's best line is found first; then, for every point
+of that line where the engine offers the Ash, the line is replayed to that point, the
+Ash is used, and the best recovery is searched for (200 lines); the worst of those is
+the hand's result. Raw output: [ash_run_2026-12-01.json](ash_run_2026-12-01.json). Four
+processes, 7,366 seconds, 38 a hand.
+
+```bash
+YGOPRO_SCRIPTS_PATH=~/ygopro-scripts nice -n 19 caffeinate -i .venv/bin/python -u scripts/evaluate_hands.py \
+    --deck config/toon_chimera_deck.json --evaluation config/toon_chimera_evaluation.json \
+    --one-card --two-card --extra-cards "Nightmare Apprentice" \
+    --guide config/lines/toon_chimera_rabbit.txt --guide config/lines/toon_chimera_swordknight.txt \
+    --hand-trap "Ash Blossom & Joyous Spring" \
+    --output results/toon_chimera_ash.json --resume --workers 4 >> results/toon_chimera_ash.log 2>&1
+```
+
+Scores in this section are the board alone, without the 25 for each hand trap kept, so
+that a hand is not credited for the hand traps it was dealt.
+
+**One card.** Every starter the Ash can be used against ends with next to nothing.
+
+| Card | Board | After the Ash | Ash used against | Left on the field |
+|---|---|---|---|---|
+| Cornfield Coatl | 240 | 15 | Cornfield Coatl | a Ghost Ogre |
+| Toon Bookmark | 225 | 10 | Toon Bookmark | |
+| Mirror Swordknight | 205 | 10 | Mirror Swordknight | |
+| Nightmare Apprentice | 205 | 35 | Nightmare Apprentice | I:P Masquerena |
+| Comic Cat | 160 | 5 | Comic Cat | Comic Cat |
+| One for One | 150 | 0 | One for One | |
+| Funny Dark Rabbit | 140 | 5 | Funny Dark Rabbit | Rabbit |
+| Toon World the Perfect World | 130 | 0 | Toon World | |
+| Terraforming | 120 | 0 | Terraforming | |
+| Toon Table of Contents | 105 | 0 | Toon Table of Contents | |
+| Gazelle the King of Mythical Claws | 95 | 5 | Gazelle | Gazelle |
+| Rainbow Bridge Bifrost | 80 | 0 | Bifrost | |
+| Mind Scan, Dark-Eyes Illusionist Faceless Mage | 30 | 30 | never offered | |
+
+**Two cards.** Of the 175 pairs, 167 are not bricks to begin with. Their average board
+falls from 169 to 28.
+
+| Board after the Ash | Pairs |
+|---|---|
+| Nothing (0 to 10) | 61 |
+| One piece (15 to 45), most often Mind Scan alone | 81 |
+| A boss monster or more (50 to 95) | 24 |
+| 100 | 1 |
+
+The pairs left with the most: Rabbit + Toon Bookmark (165 to 100: Chaos Angel, Rabbit,
+Toon Terror), One for One + Swordknight (265 to 95: Chaos Angel, Mind Scan, Toon
+Terror), and Gazelle with Toon World, Bifrost or Chimera Fusion (95: Guardian Chimera
+and Mind Scan).
+
+**By card.** Averages over the 18 or 19 pairs each card is in.
+
+| Card | Board | After the Ash | Pairs left with 50 or more |
+|---|---|---|---|
+| Nightmare Apprentice | 237 | 43 | 5 of 19 |
+| Gazelle the King of Mythical Claws | 137 | 36 | 6 of 18 |
+| Cornfield Coatl | 232 | 33 | 5 of 18 |
+| Toon World the Perfect World | 151 | 32 | 4 of 19 |
+| Toon Bookmark | 195 | 31 | 3 of 18 |
+| Mirror Swordknight | 246 | 31 | 4 of 18 |
+| Toon Table of Contents | 165 | 31 | 4 of 18 |
+| Funny Dark Rabbit | 183 | 28 | 3 of 19 |
+| Terraforming | 157 | 27 | 2 of 18 |
+| Chimera Fusion | 122 | 27 | 5 of 18 |
+| Comic Cat | 173 | 26 | 1 of 18 |
+| Rainbow Bridge Bifrost | 156 | 25 | 2 of 19 |
+| One for One | 182 | 24 | 1 of 18 |
+| Evil Box | 113 | 15 | 2 of 18 |
+| Big-Winged Berfomet | 136 | 12 | 1 of 18 |
+| Fleeting Phantom Mask Master | 119 | 10 | 0 of 18 |
+| Toon Terror | 105 | 8 | 0 of 18 |
+
+(Mind Scan and Faceless Mage average 36 and 34 after the Ash only because Mind Scan is
+left on the field and scores 30 without its conditions.)
+
+**What it shows.**
+
+- The deck folds to one Ash, as Zach described, and a second engine card does not fix
+  it: two-card hands keep an average of 28 points of board.
+- Neither engine resists the Ash better than the other. The Chimera cards lose more
+  because they start higher; after the Ash every starter's pairs average between 24
+  and 43. Nightmare Apprentice is highest on both counts.
+- The Ash lands most often on Toon World (25 hands), Mirror Swordknight (20),
+  Nightmare Apprentice (14) and Comic Cat (13).
+
+**How far to trust it.**
+
+- The recovery search is not the weak point. Eight pairs were scored again with 900
+  lines per recovery, not 200: seven gave the same result and one improved by 30
+  (Rabbit + Comic Cat, 120 to 150 with hand traps counted).
+- The player is assumed to play their best line as if there were no Ash, and to
+  recover from wherever it lands. A player who expects an Ash would lead with the
+  less important card to draw it out. Most of these lines use the Normal Summon on the
+  first starter, so the second starter in hand cannot be summoned after the Ash; that
+  is the deck's Normal Summon weakness showing, and it is also what playing around the
+  Ash would avoid. These numbers are for a player who does not play around it.
+- The lines being interrupted are the same single-run lines as in the two-card run,
+  so where that run fell short, this starts from a weaker line.
+- The uninterrupted scores differ from the two-card run's (47 pairs higher, 56 lower,
+  72 the same): with a card in the opponent's hand the same seed samples different
+  lines. For any use of the plain scores, take the higher of the two runs.
+- A search answer that the engine refused to play to the end used to be scored as a
+  brick at -1; `worst_interruption` now scores such an offer as ending the turn there.
+
 ## Open problems, in order
 
 1. **Decide how hands are searched.** The one-card hands have now been run both ways
@@ -314,9 +424,10 @@ same way. That is the direction of an answer to the question, not the answer.
 3. **Two-card hands the pairs do not cover.** Fiend non-engine cards as Chimera Fusion
    material are not covered by pairs of engine cards. The scoring also lets a search
    fuse two hand traps into Guardian Chimera for a net gain (two-card run above).
-4. **Ash Blossom.** `worst_interruption` exists and is tested but no hand has been
-   scored with it. The player is assumed to follow their best line without knowing about
-   the Ash and to recover from wherever it lands.
+4. **Ash Blossom in the build comparison.** Every hand now has a score against the Ash
+   (section above), but `compare_builds.py` does not read it yet, so builds are still
+   compared without disruption. Whether the player should be modelled as playing around
+   the Ash is undecided; today they do not.
 5. **Build comparison.** `compare_builds.py` values a hand by its best one- or two-card
    combination, measured on the imported decklist. A build with fewer copies of a card
    that a line fetches from the Deck (the second Rabbit, the second and third Toon
