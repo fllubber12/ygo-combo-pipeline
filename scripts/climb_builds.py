@@ -23,7 +23,8 @@ be stopped and started), climb.log says what every round found and how the leade
 moved, and leaders.json holds the current unbeaten builds in full.
 
 To stop it, create a file called STOP in --dir (it finishes the hands it is on) or
-kill it. The same command carries on.
+kill it. The same command carries on. To slow it down while it runs, write a number
+of engine processes lower than --workers into a file called "workers" in --dir.
 
 Usage:
     YGOPRO_SCRIPTS_PATH=$HOME/ygopro-scripts nice -n 19 caffeinate -i \\
@@ -221,6 +222,17 @@ def pick_hands(space: Space, table: HandTable, weighted: list, limit: int) -> li
     return [(score, hand, context, best_for[(hand, context)][1]) for (hand, context), score in chosen]
 
 
+def workers_now(args: argparse.Namespace) -> int:
+    """Engine processes for the next group of hands: --workers, or fewer if the file
+    "workers" in --dir says so. Whatever watches the machine can write a number there
+    to slow the run down or let it speed up again; it takes effect at the next group."""
+    control = Path(args.dir) / "workers"
+    try:
+        return max(1, min(args.workers, int(control.read_text().strip())))
+    except (OSError, ValueError):
+        return args.workers
+
+
 def score_hands(space: Space, chosen: list, round_dir: Path, fill: list, extra_deck: list,
                 args: argparse.Namespace) -> None:
     """Step 3: score the chosen hands, each with the deck of the build it was chosen for."""
@@ -241,7 +253,7 @@ def score_hands(space: Space, chosen: list, round_dir: Path, fill: list, extra_d
         Path(f"{stem}.hands.txt").write_text("\n".join(rows) + "\n")
         command = [sys.executable, "-u", str(SCRIPTS / "evaluate_hands.py"), "--deck", f"{stem}.deck.json",
                    "--hands", f"{stem}.hands.txt", "--evaluation", args.evaluation,
-                   "--output", f"{stem}.results.json", "--resume", "--workers", str(args.workers)]
+                   "--output", f"{stem}.results.json", "--resume", "--workers", str(workers_now(args))]
         for guide in args.guide:
             command += ["--guide", guide]
         if args.hand_trap:

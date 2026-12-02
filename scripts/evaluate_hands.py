@@ -213,11 +213,19 @@ def score_in_processes(tasks: list, workers: int, engine_setup: tuple, timeout: 
     pending = collections.deque(tasks)
     finished: queue.Queue = queue.Queue()
     lock = threading.Lock()
+    # Set when the caller stops listening (the run is over or is being stopped): the
+    # lanes then take no more hands and start no more processes
+    stopping = threading.Event()
+    alive: set = set()
 
     def start() -> tuple:
         ours, theirs = context.Pipe()
         process = context.Process(target=loop, args=(theirs, engine_setup), daemon=True)
-        process.start()
+        with lock:
+            if stopping.is_set():
+                raise RuntimeError("stopping")
+            process.start()
+            alive.add(process)
         theirs.close()      # so that the process dying shows here as end-of-file
         return process, ours
 
@@ -225,15 +233,20 @@ def score_in_processes(tasks: list, workers: int, engine_setup: tuple, timeout: 
         conn.close()
         process.kill()
         process.join()
+        alive.discard(process)
 
     def lane() -> None:
-        process, conn = start()
+        try:
+            process, conn = start()
+        except RuntimeError:
+            finished.put(None)
+            return
         scored, errors_in_a_row = 0, 0
         try:
             while True:
                 with lock:
                     # Three hands lost one after another is the setup failing, not the hands
-                    if not pending or errors_in_a_row >= 3:
+                    if not pending or errors_in_a_row >= 3 or stopping.is_set():
                         return
                     task = pending.popleft()
                 error, record = None, None
@@ -246,12 +259,16 @@ def score_in_processes(tasks: list, workers: int, engine_setup: tuple, timeout: 
                 except (EOFError, OSError):
                     process.join(5)
                     error = f"the engine process died (exit code {process.exitcode})"
+                if stopping.is_set():
+                    return
                 finished.put((task[0], record, error))
                 scored += 1
                 errors_in_a_row = errors_in_a_row + 1 if error else 0
                 if error or (recycle and scored % recycle == 0):
                     stop(process, conn)
                     process, conn = start()
+        except RuntimeError:
+            pass                # stopping: no replacement process
         finally:
             stop(process, conn)
             finished.put(None)
@@ -260,12 +277,18 @@ def score_in_processes(tasks: list, workers: int, engine_setup: tuple, timeout: 
     for thread in threads:
         thread.start()
     running = len(threads)
-    while running:
-        item = finished.get()
-        if item is None:
-            running -= 1
-        else:
-            yield item
+    try:
+        while running:
+            item = finished.get()
+            if item is None:
+                running -= 1
+            else:
+                yield item
+    finally:
+        with lock:
+            stopping.set()
+            for process in alive:
+                process.kill()
 
 
 def main() -> int:
