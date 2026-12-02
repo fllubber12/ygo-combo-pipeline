@@ -123,9 +123,11 @@ def score_hand(hand: list, policy: Policy, seed: int) -> tuple:
     # What each search reached, so a tie or a guided search that fell short of its
     # line can be told from the result file. On a tie the earlier search is kept.
     searches = {}
+    # One player for all of the hand's searches: what one search has played, the
+    # next does not have to play again (LinePlayer.memory)
+    player = LinePlayer(lib, deck, extra_deck, hand, hand_trap)
     for guide, waypoints in ENGINE["guides"].items():
-        search = PolicySearch(LinePlayer(lib, deck, extra_deck, hand, hand_trap), policy.copy(),
-                              seed=seed, waypoints=waypoints)
+        search = PolicySearch(player, policy.copy(), seed=seed, waypoints=waypoints)
         line = search.best_line(ENGINE["iterations"])
         searches[guide] = {
             "board_score": line.board_score if line.valid else None,

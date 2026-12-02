@@ -64,6 +64,7 @@ WAYPOINT_SCORE = 1000.0         # per waypoint reached; outweighs any board
 WAYPOINT_BIAS = 5.0             # extra weight for the option that is the next waypoint
 LATER_WAYPOINT_BIAS = 2.0       # ... and for one that is a waypoint further down the line
 LENGTH_PENALTY = 0.01           # per action; breaks ties towards the shorter line
+MAX_REMEMBERED_POINTS = 400_000  # decision points one LinePlayer keeps (see LinePlayer.memory)
 
 
 @dataclass
@@ -72,6 +73,15 @@ class Step:
     action: Action
     key: PolicyKey
     legal_keys: Tuple[PolicyKey, ...]
+
+
+@dataclass
+class _Point:
+    """A decision point some line of a hand has reached: the choices open there, and
+    for each choice already taken, the point it led to or the Line that ended there."""
+    options: List[Action]
+    keys: Tuple[PolicyKey, ...]
+    children: Dict[int, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -230,22 +240,36 @@ class LinePlayer(EnumerationEngine):
     The options at each prompt come from the enumerator's handlers: they are
     collected here instead of being explored one by one.
 
+    A duel is decided by its actions: the same choices always lead to the same
+    prompts and the same board. So the player remembers every decision point it has
+    reached and the choices open there (self.memory), and follows a line through
+    what it remembers without the engine. Only a line that goes somewhere new
+    starts a duel, and a line played before costs nothing. A search repeats most
+    of its lines once its policy has settled, so this is most of its work. The
+    lines played and the random numbers used are exactly the same either way.
+
     Args:
         lib: CFFI library handle.
         main_deck: Main deck passcodes left after dealing the hand, one per copy.
         extra_deck: Extra deck passcodes.
         hand: The five-card starting hand.
         hand_trap: Passcode of a card the opponent holds and may use once, or None.
+        remember: Keep the memory described above (False: every line starts a duel).
     """
 
     def __init__(self, lib, main_deck: List[int], extra_deck: List[int], hand: Sequence[int],
-                 hand_trap: Optional[int] = None):
+                 hand_trap: Optional[int] = None, remember: bool = True):
         super().__init__(lib, main_deck, extra_deck, verbose=False, dedupe_boards=False,
                          dedupe_intermediate=False, pad_main_deck=False)
         self._starting_hand = list(hand)
         self.hand_trap = hand_trap
         self._collected: List[Action] = []
-        self.lines_played = 0
+        self.lines_played = 0       # lines asked for
+        self.duels_played = 0       # of those, the ones that needed the engine
+        self.remember = remember
+        # (interrupt_at, max_steps) -> first decision point, or the Line if there is none
+        self.memory: Dict[Tuple[Optional[int], int], Any] = {}
+        self._points = 0
 
     # The handlers call these once per option
     def _recurse(self, action_history: List[Action]) -> None:
@@ -311,6 +335,69 @@ class LinePlayer(EnumerationEngine):
         interrupted: Optional[Interruption] = None
         last_activated = 0
         passed = False              # the turn has been ended; playing out the End Phase
+        memory_key = (interrupt_at, max_steps)
+        path: List[int] = []        # index of the option chosen at each decision so far
+        parent: Optional[_Point] = None     # the decision point path[-1] was chosen at
+
+        def choose(options: List[Action], keys: Tuple[PolicyKey, ...]) -> int:
+            """The option to take at the next decision: forced, a pass, or the policy's."""
+            nonlocal forced
+            chosen = None
+            if len(steps) < len(forced):
+                wanted = forced[len(steps)].action
+                chosen = next((i for i, a in enumerate(options)
+                               if a.response_bytes == wanted.response_bytes
+                               and a.description == wanted.description), None)
+                if chosen is None:
+                    forced = forced[:len(steps)]    # the game has diverged
+            if chosen is None and then_pass and len(steps) >= len(forced):
+                chosen = next((i for i, a in enumerate(options)
+                               if a.action_type == "PASS"), None)
+            if chosen is None:
+                bias = None
+                reached = waypoints_reached(waypoints, [s.action.description for s in steps])
+                if reached < len(waypoints):
+                    later = waypoints[reached + 1:]
+                    bias = [WAYPOINT_BIAS if waypoints[reached] in a.description
+                            else LATER_WAYPOINT_BIAS if any(w in a.description for w in later)
+                            else 0.0 for a in options]
+                chosen = rng.choices(range(len(options)), policy.probabilities(keys, bias))[0]
+            return chosen
+
+        def take(point: _Point, chosen: int) -> None:
+            """Record the choice in the line."""
+            nonlocal parent
+            action = point.options[chosen]
+            if action.action_type not in IDLE_ACTIONS:
+                count_key = (point.keys[chosen][0], action.message_type)
+                counts[count_key] = counts.get(count_key, 0) + 1
+            steps.append(Step(action, point.keys[chosen], point.keys))
+            history.append(action)
+            path.append(chosen)
+            parent = point
+
+        def learn(item: Any) -> None:
+            """Remember what the last choice led to: a decision point or the line's end."""
+            if not self.remember:
+                return
+            if isinstance(item, _Point):
+                if self._points >= MAX_REMEMBERED_POINTS:
+                    return
+                self._points += 1
+            if parent is None:
+                self.memory[memory_key] = item
+            else:
+                parent.children[path[-1]] = item
+
+        # As far as the line stays on what has been played before, no engine is needed
+        known = self.memory.get(memory_key) if self.remember else None
+        while isinstance(known, _Point):
+            point = known
+            chosen = choose(point.options, point.keys)
+            take(point, chosen)
+            known = point.children.get(chosen)
+        if isinstance(known, Line):
+            return known            # this exact line has been played to its end before
 
         def finish(reason: str, duel=None) -> Line:
             line = Line(steps=steps, reason=reason, offers=offers, interrupted=interrupted)
@@ -324,8 +411,13 @@ class LinePlayer(EnumerationEngine):
                 kept = sum(1 for card in p0.hand if card.code in non_engine)
                 line.evaluation["non_engine_in_hand"] = kept
                 line.evaluation["score"] += get_score_weight("non_engine_in_hand") * kept
+            learn(line)
             return line
 
+        # The line goes somewhere new: play it on a duel, repeating the choices made so far
+        self.duels_played += 1
+        repeated = len(path)        # decisions already made above
+        decisions = 0               # decisions the duel has asked for so far
         duel = create_duel(self.lib, self.main_deck, self.extra_deck,
                            starting_hand=self._starting_hand, pad_main_deck=False,
                            opponent_hand=[self.hand_trap] if self.hand_trap else None)
@@ -349,7 +441,7 @@ class LinePlayer(EnumerationEngine):
                             entries = [i for i, c in enumerate(msg_data["chains"])
                                        if c["code"] == self.hand_trap]
                             if entries and interrupted is None:
-                                offer = Interruption(len(offers), len(steps), last_activated)
+                                offer = Interruption(len(offers), decisions, last_activated)
                                 offers.append(offer)
                                 if interrupt_at == offer.index:
                                     interrupted = offer
@@ -358,45 +450,36 @@ class LinePlayer(EnumerationEngine):
                         responded = True
                         break
 
-                    if msg_type in DECLARATION_MESSAGES:
-                        return finish("DECLARATION")
-                    if msg_type == MSG_RETRY:
-                        return finish("RETRY")
+                    if decisions < repeated:
+                        # A decision made above, from memory: the duel must be asking the same thing
+                        action = steps[decisions].action
+                        if msg_type != action.message_type:
+                            logger.warning("A remembered line did not repeat (asked %s, expected %s after "
+                                           "%d decisions); playing this hand without memory from here on",
+                                           msg_type, action.message_type, decisions)
+                            self.remember = False
+                            self.memory.clear()
+                            self.lines_played -= 1
+                            return self.play(policy, rng, forced, interrupt_at, max_steps, waypoints,
+                                             then_pass)
+                    else:
+                        if msg_type in DECLARATION_MESSAGES:
+                            return finish("DECLARATION")
+                        if msg_type == MSG_RETRY:
+                            return finish("RETRY")
 
-                    options = self.options(duel, history, msg_type, msg_data)
-                    if not options:
-                        return finish("UNHANDLED")
-                    keys = tuple(self.key(action, history, counts) for action in options)
+                        options = self.options(duel, history, msg_type, msg_data)
+                        if not options:
+                            return finish("UNHANDLED")
+                        keys = tuple(self.key(action, history, counts) for action in options)
+                        point = _Point(options, keys)
+                        learn(point)
+                        take(point, choose(options, keys))
+                        action = steps[-1].action
 
-                    chosen = None
-                    if len(steps) < len(forced):
-                        wanted = forced[len(steps)].action
-                        chosen = next((i for i, a in enumerate(options)
-                                       if a.response_bytes == wanted.response_bytes
-                                       and a.description == wanted.description), None)
-                        if chosen is None:
-                            forced = forced[:len(steps)]    # the game has diverged
-                    if chosen is None and then_pass and len(steps) >= len(forced):
-                        chosen = next((i for i, a in enumerate(options)
-                                       if a.action_type == "PASS"), None)
-                    if chosen is None:
-                        bias = None
-                        reached = waypoints_reached(waypoints, [s.action.description for s in steps])
-                        if reached < len(waypoints):
-                            later = waypoints[reached + 1:]
-                            bias = [WAYPOINT_BIAS if waypoints[reached] in a.description
-                                    else LATER_WAYPOINT_BIAS if any(w in a.description for w in later)
-                                    else 0.0 for a in options]
-                        chosen = rng.choices(range(len(options)), policy.probabilities(keys, bias))[0]
-
-                    action = options[chosen]
+                    decisions += 1
                     if action.action_type == "PASS":
                         passed = True
-                    if action.action_type not in IDLE_ACTIONS:
-                        count_key = (keys[chosen][0], action.message_type)
-                        counts[count_key] = counts.get(count_key, 0) + 1
-                    steps.append(Step(action, keys[chosen], keys))
-                    history.append(action)
                     self.lib.OCG_DuelSetResponse(duel, action.response_bytes, len(action.response_bytes))
                     responded = True
                     break
@@ -405,7 +488,7 @@ class LinePlayer(EnumerationEngine):
                     return finish("PASS", duel) if passed else finish("DUEL_END")
                 if not responded and status == 1:
                     return finish("STUCK")
-                if len(steps) >= max_steps:
+                if decisions >= max_steps:
                     return finish("TOO_LONG")
         finally:
             self.lib.OCG_DestroyDuel(duel)

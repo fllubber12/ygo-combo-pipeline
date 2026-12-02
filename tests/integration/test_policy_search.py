@@ -109,6 +109,61 @@ class TestPolicySearch:
         assert search.policy.weights
 
 
+class TestLineMemory:
+    """A line player follows lines it has played before without the engine."""
+
+    def lines_of(self, deck, remember, hand_trap=None):
+        player = player_for(deck, HAND, hand_trap)
+        player.remember = remember
+        played = []
+        play = player.play
+
+        def recording(*args, **kwargs):
+            line = play(*args, **kwargs)
+            played.append((line.descriptions(), line.reason, line.board_score,
+                           [(offer.index, offer.step, offer.code) for offer in line.offers]))
+            return line
+
+        player.play = recording
+        search = PolicySearch(player, seed=3)
+        best = search.best_line(iterations=(12, 8))
+        worst = search.worst_interruption(best, iterations=(6, 3)) if hand_trap else None
+        return player, played, best, worst
+
+    def test_a_search_plays_exactly_the_same_lines_with_and_without_it(self, deck):
+        _, without, best_without, _ = self.lines_of(deck, remember=False)
+        player, with_memory, best_with, _ = self.lines_of(deck, remember=True)
+
+        assert with_memory == without
+        assert best_with.descriptions() == best_without.descriptions()
+        assert player.remember                              # never had to give it up
+
+    def test_lines_played_before_do_not_start_a_duel(self, deck):
+        forgetful, _, _, _ = self.lines_of(deck, remember=False)
+        player, _, _, _ = self.lines_of(deck, remember=True)
+
+        assert forgetful.duels_played == forgetful.lines_played == 96
+        assert player.lines_played == 96
+        assert player.duels_played < 96
+
+    def test_the_same_line_twice_is_the_same_line(self, deck):
+        player = player_for(deck, HAND)
+        first = player.play(Policy(), random.Random(5))
+
+        again = player.play(Policy(), random.Random(5))
+
+        assert again is first
+        assert (player.lines_played, player.duels_played) == (2, 1)
+
+    def test_answers_to_the_hand_trap_are_the_same_with_and_without_it(self, deck):
+        _, without, _, worst_without = self.lines_of(deck, remember=False, hand_trap=ASH_BLOSSOM)
+        _, with_memory, _, worst_with = self.lines_of(deck, remember=True, hand_trap=ASH_BLOSSOM)
+
+        assert with_memory == without
+        assert worst_with.descriptions() == worst_without.descriptions()
+        assert worst_with.interrupted.step == worst_without.interrupted.step
+
+
 class TestOpponentHandTrap:
     def test_the_engine_offers_ash_blossom_against_a_search(self, deck):
         search = PolicySearch(player_for(deck, HAND, hand_trap=ASH_BLOSSOM), seed=0)

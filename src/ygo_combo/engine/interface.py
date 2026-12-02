@@ -58,6 +58,10 @@ _card_db: Optional[sqlite3.Connection] = None
 _lib = None  # Library reference for callbacks
 _setcode_cache: Dict[int, List[int]] = {}
 _setcode_arrays: Dict[Tuple[int, ...], Any] = {}
+# Rows of the open card database, kept in memory: the engine asks for a card's data
+# a couple of hundred times in one line of play, and a search plays thousands of lines.
+_card_rows: Dict[int, Optional[Dict[str, Any]]] = {}
+_card_names: Dict[int, Optional[str]] = {}
 
 
 def get_card_db() -> Optional[sqlite3.Connection]:
@@ -202,6 +206,8 @@ def init_card_database(cdb_path: Optional[Path] = None) -> bool:
     if cdb_path.exists():
         _card_db = sqlite3.connect(str(cdb_path))
         _card_db.row_factory = sqlite3.Row
+        _card_rows.clear()
+        _card_names.clear()
         return True
     else:
         return False
@@ -213,6 +219,8 @@ def close_card_database() -> None:
     if _card_db is not None:
         _card_db.close()
         _card_db = None
+    _card_rows.clear()
+    _card_names.clear()
 
 
 def get_card_name(code: int) -> str:
@@ -221,16 +229,13 @@ def get_card_name(code: int) -> str:
     if _card_db is None:
         return f"Card#{code}"
 
-    try:
-        cursor = _card_db.execute(
-            "SELECT name FROM texts WHERE id = ?", (code,)
-        )
-        row = cursor.fetchone()
-        if row:
-            return row[0]
-    except (sqlite3.Error, TypeError, KeyError):
-        pass
-    return f"Card#{code}"
+    if code not in _card_names:
+        try:
+            row = _card_db.execute("SELECT name FROM texts WHERE id = ?", (code,)).fetchone()
+        except (sqlite3.Error, TypeError, KeyError):
+            return f"Card#{code}"           # not remembered: the lookup itself failed
+        _card_names[code] = row[0] if row else None
+    return _card_names[code] or f"Card#{code}"
 
 
 def location_name(loc: int) -> str:
@@ -326,10 +331,10 @@ def py_card_reader(payload, code, data):
         return
 
     try:
-        cursor = _card_db.execute(
-            "SELECT * FROM datas WHERE id = ?", (code,)
-        )
-        row = cursor.fetchone()
+        if code not in _card_rows:
+            found = _card_db.execute("SELECT * FROM datas WHERE id = ?", (code,)).fetchone()
+            _card_rows[code] = dict(found) if found else None
+        row = _card_rows[code]
         if row:
             data.code = row["id"]
             data.alias = row["alias"] or 0
@@ -638,23 +643,14 @@ def preload_utility_scripts(lib, duel) -> bool:
     # Verify scripts directory exists before attempting to load
     verify_scripts_path()
 
-    # Order matters - load in dependency order
+    # constant.lua defines what utility.lua needs; utility.lua then loads every
+    # proc_*.lua and the rest itself (the Duel.LoadScript calls at its end), each
+    # through the script reader. Loading those here as well compiled them a second
+    # time on every duel, a quarter of the cost of creating one, and loaded
+    # proc_fusion.lua and others again after proc_workaround.lua had patched them.
     utility_scripts = [
         "constant.lua",
         "utility.lua",
-        "archetype_setcode_constants.lua",
-        "proc_fusion.lua",
-        "proc_link.lua",
-        "proc_synchro.lua",
-        "proc_xyz.lua",
-        "proc_ritual.lua",
-        "proc_pendulum.lua",
-        "proc_normal.lua",
-        "proc_equip.lua",
-        "proc_gemini.lua",
-        "proc_spirit.lua",
-        "proc_union.lua",
-        "cards_specific_functions.lua",
     ]
 
     loaded = 0

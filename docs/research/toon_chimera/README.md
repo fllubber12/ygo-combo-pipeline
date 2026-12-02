@@ -440,11 +440,85 @@ left on the field and scores 30 without its conditions.)
 
 ## Cost
 
-A line takes about 20 ms to play, almost all of it the engine loading its scripts for a
-new duel; the engine cannot copy a duel in progress, so every line starts from a new
-one. One search at `30,60` is 1,800 lines, about half a minute, so a hand's three
-searches take 94 to 108 seconds. Hands are independent, so `evaluate_hands.py --workers 4`
-scores four at once, one engine process each (about 40 MB), with the same results as
-one process. Zach, 2026-12-01: more compute is fine "as long as the computer is still
-fine and has no risk of crashing"; four low-priority processes on this machine's four
-performance cores is what has been measured.
+Measured 2026-12-01 on seven searches of 1,800 lines each (a strong one-card hand
+guided and unaided, a searcher hand, two strong and weak pairs, two bricks), then
+again after the changes below. Machine: 8-core M2, 24 GB.
+
+**Where the time went.** Every line started a new duel, and the engine cannot copy
+or reset one.
+
+| | Share of time |
+|---|---|
+| The engine compiling its Lua scripts for the new duel | 57% |
+| Playing the game | 23% |
+| Adding cards, creating and destroying the duel | 8% |
+| Python: reading messages, building options, the policy | about 10% |
+
+A duel cost 13 ms before its first move. 11 ms of that was the shared rules scripts
+(`utility.lua` and the `proc_*.lua` files), not the deck's own 40 card scripts (under
+2 ms).
+
+**Where the effort was wasted.**
+
+| Search | Lines | Distinct lines | Repeats | Final answer first found at line |
+|---|---|---|---|---|
+| Rabbit, unaided | 1,800 | 244 | 86% | 2 |
+| Terraforming, unaided | 1,800 | 143 | 92% | 21 |
+| Evil Box (brick), unaided | 1,800 | 5 | 100% | 285 |
+| Evil Box + Toon Terror (brick), Rabbit waypoints | 1,800 | 11 | 99% | 171 |
+| Rabbit, Rabbit waypoints | 1,800 | 1,165 | 35% | 543 |
+| Swordknight + Nightmare Apprentice, Swordknight waypoints | 1,800 | 1,042 | 42% | 536 |
+| One for One + Toon World, Rabbit waypoints | 1,800 | 1,107 | 38% | 829 |
+
+Most lines a search plays are exact repeats of a line it has already played, more so
+the longer it runs (58 to 78% of a guided search's last quarter). A brick hand cost
+almost as much as a combo hand: five two-action lines, 1,800 times, three searches
+over.
+
+**What was changed (all exact: the same lines, scores and boards as before).**
+
+1. **A line played before is not played again** (`LinePlayer.memory`). The player
+   remembers every decision point it has reached and the choices open there, follows a
+   line through what it remembers without the engine, and starts a duel only when a
+   line goes somewhere new. One player serves all three searches of a hand.
+2. **Shared scripts are loaded once per duel, not twice.** `utility.lua` loads the
+   `proc_*.lua` files itself; our preload list loaded 13 of them again. A duel now
+   costs 9.8 ms to create, down from 13.
+3. **Card data and names are read from the database once**, not about 200 times a
+   line.
+
+**Checked.** Five searches played exactly the same sequence of lines with the memory
+as without, and four of them were compared line by line with the code before these
+changes. 16 pairs taken at even spacing from the two-card run were scored again and
+came out identical to that run in every field. Tests for the memory are in
+`tests/integration/test_policy_search.py`.
+
+**Result.**
+
+| | Before | After |
+|---|---|---|
+| Strong guided search (Rabbit with its waypoints) | 47.5 s | 28.1 s |
+| Weak hand, unaided (Terraforming) | 23.7 s | 1.9 s |
+| Brick pair | 19.5 s | 0.2 s |
+| Recovery searches after the Ash (one hand) | 8.2 s | 1.7 s |
+| A pair, three searches, on four workers (16 sampled pairs) | 29 s | 8 s |
+
+So the two-card run that took 5,408 seconds for its first 51 pairs in one process
+would now take about 23 minutes in all on four workers.
+
+**Not done.**
+
+- What is left is duels for lines that really are new, and each still replays its
+  whole line from the first move. Copying a ready duel by forking the process was
+  measured at 1.6 ms against 9.8 ms to create one, and the copy plays on correctly;
+  it would take perhaps another quarter to a third off strong hands. Not built.
+- All three searches per hand were kept. In the two-card run, dropping the unaided
+  search would have lowered 21 of 175 pairs, the Rabbit-guided one 70 and the
+  Swordknight-guided one 48.
+- 2 to 10% of lines end at a prompt the search does not answer (declaring a card
+  name or a number). They are thrown away. That is a gap in what the search can
+  play, not a cost.
+- Hands are independent, so `evaluate_hands.py --workers 4` scores four at once, one
+  engine process each. Zach, 2026-12-01: more compute is fine "as long as the
+  computer is still fine and has no risk of crashing"; four low-priority processes
+  on this machine's four performance cores is what has been measured.
