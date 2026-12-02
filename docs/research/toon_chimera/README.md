@@ -13,6 +13,15 @@ On it the Chimera package and 40 cards lead; the non-engine count between 7 and 
 not decided, and follows from the weight given a non-engine card kept in hand, not
 from more scoring ("Why no second climb was run").
 
+Later the same day the question widened to an opponent holding eight different hand
+traps ("The opponent's eight hand traps"). A pilot and a 73-hand run are read there.
+In short: one Ash Blossom, Veiler or Impermanence takes nearly all of the board from
+most hands tested and two hand traps take nearly all of it from every hand tested;
+Chimera Fusion held with two monsters is the one lever that clearly helps; a second
+starter does not when both need the Normal Summon; and the numbers after a hand trap
+are lower bounds whose slack is not yet measured, because the player's answer is
+searched far less than the opening. No list is ranked under the eight hand traps yet.
+
 ## The question
 
 Zach's Toon Chimera deck (`config/toon_chimera_deck.json`) runs two engines that lead
@@ -922,7 +931,7 @@ Impermanence and Fuwalos alone on every hand unless noted. Inputs:
 [hand_trap_run_2026-12-02_inputs.tar.gz](hand_trap_run_2026-12-02_inputs.tar.gz);
 results go to `results/toon_chimera_hand_traps/` (`g*.json`, a `.done` file per
 finished group, `run_2026-12-02.log`). The same launcher run again skips finished
-groups. Not yet read.
+groups. It finished at 13:22; "The run, read" below.
 
 | Group | Hands | Deck | Question |
 |---|---|---|---|
@@ -934,6 +943,184 @@ groups. Not yet read.
 
 Two cards are used one after the other, each at its worst point, in the worse of the
 two orders (`--pairs`): not a search over every way of timing the two together.
+
+### The run, read (2026-12-02)
+
+All 73 hands finished in 71 minutes on eight workers; none failed. Every hand's
+numbers: [hand_trap_run_2026-12-02.txt](hand_trap_run_2026-12-02.txt), printed by
+`scripts/read_hand_trap_run.py`. Raw results and the log:
+[hand_trap_run_2026-12-02_results.tar.gz](hand_trap_run_2026-12-02_results.tar.gz).
+
+**How to read the tables.** Every score in the result files includes 25 for each
+non-engine card still in hand, so one starter and four hand traps score 100 before a
+card is played. The groups compare hands holding different numbers of hand traps, so
+the tables here give the **board alone**: the score with the kept cards taken out.
+Unless a row says "aware", a number is "blind" as in the pilot: the hand's best line,
+hit at its worst point. Each is a mean over the hands of its row.
+
+**`g3_second_line`: does a second or third starter keep the board?** 14-non-engine
+list.
+
+| Hands | No hand trap | Ash | Veiler | Ghost Ogre | Droll | Skull Meister | Nibiru | Two cards, the four pairs |
+|---|---|---|---|---|---|---|---|---|
+| One starter (4) | 241 | 16 | 20 | 68 | 44 | 180 | 28 | 16 |
+| Two starters (8) | 251 | 41 | 44 | 140 | 91 | 176 | 78 | 23 to 37 |
+| Three starters (2) | 275 | 65 | 90 | 152 | 95 | 218 | 70 | 15 to 55 |
+
+- As measured, a second starter does not keep the board against Ash or Veiler, and
+  roughly doubles what is left after Ghost Ogre, Droll and Nibiru. Two hand traps one
+  after the other leave 55 or less on 13 of the 14 hands.
+- **Rabbit, Swordknight and Coatl are not second lines for each other.** Each goes
+  through the one Normal Summon: Rabbit and Swordknight are Normal Summoned, and Coatl
+  adds a monster that then needs it (card texts in `cards.cdb`). The end boards show
+  it: after Ash on Swordknight, Rabbit is still in hand and the field is empty. Three
+  of the eight two-starter hands are pairs of these.
+- Where the second card does not need the Normal Summon (Apprentice, Toon World, Table
+  of Contents: five two-starter hands and both three-starter hands) the numbers are
+  not to be trusted as the hand's real answer. See "What the run cannot say" below.
+
+**`g1_fusion`: does Chimera Fusion, held with two monsters, blunt hand traps?** Twelve
+pairs of monsters, each with Chimera Fusion as the third card and with a Ghost Ogre in
+its place; 14-non-engine list with a second Chimera Fusion.
+
+| | No hand trap | Ash | Veiler | Ghost Ogre | Droll | Skull Meister | Nibiru |
+|---|---|---|---|---|---|---|---|
+| With Chimera Fusion | 241 | 60 | 91 | 110 | 98 | 156 | 46 |
+| Hand trap in its place | 245 | 15 | 19 | 46 | 66 | 172 | 48 |
+| With Chimera Fusion, aware | | 98 | 155 | 158 | 122 | 198 | 98 |
+| Hand trap in its place, aware | | 21 | 25 | 49 | 78 | 180 | 83 |
+| Pairs where Chimera Fusion is higher / lower | 5 / 5 | 7 / 1 | 10 / 2 | 9 / 2 | 7 / 3 | 5 / 6 | 6 / 5 |
+
+- Yes against Ash, Veiler and Ghost Ogre; nothing measurable against Droll, Skull
+  Meister or Nibiru; nothing lost with no hand trap. The pilot saw no dodge because its
+  hands held one monster.
+- The hand trap it replaces counts 25 as a kept card, so under the value rule the gain
+  is about 45 against Veiler and the cost about 25 when the opponent holds nothing.
+- Holding it is not enough: on the three Swordknight hands the best line loses
+  everything to Ash (board 10, Chimera Fusion left in hand) while another line of the
+  same hand keeps 75 to 95.
+- These hands were chosen so the card is live. By counting, five cards hold Chimera
+  Fusion and two of the seven monsters tested (15 cards in 40) in 6.3% of hands with
+  one copy and 12.1% with two. The second copy changes about one hand in 17 and takes
+  a non-engine slot.
+
+**`g3_second_line_imported`: do the same hands behave differently on the imported
+list?** The ten hands of `g3_second_line` that list can open. Mean difference in
+board left, imported list less 14-non-engine list:
+
+| No hand trap | Ash | Veiler | Ghost Ogre | Droll | Skull Meister | Nibiru | The four pairs |
+|---|---|---|---|---|---|---|---|
+| +2 | −1 | +5 | −12 | −20 | −17 | −16 | 0 to +10 |
+
+- No. Every difference is inside the scatter between seeds, and the hands split evenly
+  on which list is higher. The lists differ in which hands they open, not in what a
+  hand does once opened. If that holds more widely, a hand needs scoring once and
+  lists can be compared by counting how often each opens it.
+- Single numbers after a hand trap are not repeatable: Swordknight with Coatl kept 230
+  after Ghost Ogre on one list and 20 on the other, Table of Contents with Coatl 205
+  and 85 after Nibiru. The decks differ, so this is not a clean repeat, but nothing in
+  them explains gaps that size.
+
+**`g2_fetchers`: is a card that fetches Toon World a second line?** Rabbit, Toon
+World, Swordknight and Coatl, each alone and with one fetcher; imported list.
+
+| Held with | No hand trap | Ash | Veiler | Ghost Ogre | Droll | Skull Meister | Nibiru |
+|---|---|---|---|---|---|---|---|
+| Nothing | 206 | 8 | 12 | 12 | 36 | 132 | 50 |
+| Terraforming | 219 | 40 | 66 | 105 | 34 | 174 | 69 |
+| Rainbow Bridge Bifrost | 215 | 34 | 52 | 98 | 34 | 170 | 65 |
+| Toon Bookmark | 241 | 40 | 54 | 64 | 15 | 134 | 58 |
+| Toon Table of Contents | 234 | 49 | 65 | 89 | 34 | 168 | 52 |
+
+- Yes, a small one: higher than the starter alone on all four starters against Veiler,
+  and on three or four against Ash and against Ghost Ogre.
+- Nothing against Droll. All four add a card from the Deck, which Droll stops.
+- The four cannot be told apart on four starters each. Bookmark saving Toon World from
+  Ghost Ogre does not show as an edge over Terraforming.
+- Toon World by itself made a board of 105 here (130 is the best known), so the second
+  line a fetcher gives is worth that at most. The answers found reached a third to a
+  half of it after Ash.
+
+**`g4_fuwalos`: what does Fuwalos cost a hand with no Ash to answer it?** Board alone
+and the cards the opponent drew, at each price charged for a draw; 14-non-engine list.
+
+| Hand | No Fuwalos | Draws free | 25 a draw | 50 a draw |
+|---|---|---|---|---|
+| Coatl | 215 | 215, 3 draws | 210, 2 | 210, 2 |
+| Nightmare Apprentice | 260 | 260, 3 | 250, 3 | 205, 2 |
+| Rabbit, Swordknight | 285 | 285, 4 | 220, 3 | 110, 0 |
+| Swordknight, Nightmare Apprentice | 275 | 250, 3 | 270, 3 | 200, 2 |
+| Rabbit, Toon World | 160 | 160, 3 | 135, 0 | 75, 0 |
+
+- A full line gives the opponent 3 or 4 cards. Boards of 200 to 210 exist for 2. With
+  no card drawn the boards are 75 to 135.
+- The price decides which the search takes, and neither price was derived. From this
+  run, one hand trap drawn at random from the opponent's 14 that are not Fuwalos
+  (Veiler and Impermanence as one card) costs 130 to 185 of the board when it lands at
+  the start of a line. At Zach's 50% a draw that is 65 to 90 a draw, and an upper
+  bound, since a card drawn late has less left to stop. So 50 is nearer than 25, and
+  at 50 two of the five hands already stop at no draws.
+- Nibiru on these hands: 25 to 55 left on four of them; never offered on Rabbit with
+  Toon World, whose line makes fewer than five summons.
+
+**What the run cannot say: the player's answer is searched far less than the opening.**
+A hand's opening is nine searches of 1,800 lines (three known lines, three seeds).
+After a hand trap the player's answer gets 24 lines at each point tried and 200 at the
+three worst, steered only by the line that was hit (`--trap-iterations 20,10`,
+`--screen 6,4`). The opponent then takes the point where the answer found is worst, so
+a short search biases every number after a hand trap downward, and most where the
+answer is a long new line: the second starter and the fetcher.
+
+- Rabbit with Nightmare Apprentice: Ash lands on Apprentice's search and the answer
+  found is a board of 35, Rabbit sent to the Graveyard for a Link Monster with its own
+  effect unused. Rabbit alone makes 215 in the same group, and that Ash does nothing
+  to it. This is an inference from the result file, not a measurement.
+- The two lists' unrepeatable single numbers and the fetchers reaching a third of the
+  Toon World line, above.
+- The opening falls short too: Rabbit with Toon World scored 130 and 145 with no hand
+  trap on the two lists, Rabbit alone 215. Seeds of one search differed by a median of
+  28 to 55 points and up to 225 across the five groups.
+
+So the numbers after a hand trap are lower bounds, and how low is not measured. The
+Chimera Fusion result is the least exposed, since fusing from the hand is a short
+answer, but its comparison hands with Nightmare Apprentice are exposed.
+
+**What it adds up to.**
+
+1. As measured, one Ash, Veiler or Impermanence takes nearly all of the board from
+   most hands tested, and two hand traps take nearly all of it from every hand tested.
+   The opponent holds two or more in 72% of games. If the lower bounds are near the
+   truth, the differences in board between lists apply to a minority of games, and
+   what a list keeps in hand counts for more than was assumed: the weight of a kept
+   card, which is still a choice and not a measurement.
+2. Levers, by measured effect: Chimera Fusion with two monsters (large, rare); a way
+   to Toon World beside a starter (small, capped by what Toon World alone is worth,
+   nothing against Droll); a second starter among Rabbit, Swordknight and Coatl
+   (nothing). A second card that does not need the Normal Summon is not measured.
+3. A hand behaves the same whichever list it came from, so lists can be compared by
+   counting once hands are scored.
+4. Nothing here ranks the lists. The 14-non-engine list is still one candidate.
+
+**Cost.** Seconds of one process a hand, by group: 443 and 383 with the four pairs,
+386 and 335 without, 214 for the Fuwalos hands (three prices, two cards). 73 hands in
+71 minutes on eight workers.
+
+**Proposed next (2026-12-02, not signed off by Zach).** No scoring until he rules.
+
+1. Test the answer search: the seven hands of `g3_second_line` whose second card does
+   not need the Normal Summon and one that does, against Ash, Veiler and Ghost Ogre,
+   with the answer given the opening's 1,800 lines and tried under every known line.
+   About 20 minutes; to be timed on one hand first. If the boards after a hit rise,
+   the second-line and fetcher results above are replaced; if not, they stand.
+2. With no engine: count, for each candidate list, how often it opens each kind of
+   hand (one starter; two that share the Normal Summon; a second card that does not;
+   Chimera Fusion with two monsters; a starter with a fetcher) against how many hand
+   traps the opponent holds. With the hand scores in hand that is a first ranking of
+   lists under the eight hand traps, and it says which kinds of hand are worth
+   scoring more of.
+3. Fuwalos again at a derived price, on the same five hands. About five minutes.
+
+Not proposed: the 205 one- and two-card hands. The run answered its questions on 73.
 
 ## Open problems, in order
 
