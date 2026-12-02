@@ -1,0 +1,76 @@
+60 hands, 10.5% of the list's deals
+score without the Ash:  mean change -3.0, weighted by deal share -3.5; higher in 25, same in 10, lower in 25
+score after the Ash:    mean change -4.8, weighted -5.1; higher in 16, same in 21, lower in 23
+value (Ash 33.8%):       weighted -4.1; s.e. of the unweighted mean 3.3
+Skull Meister left the hand in 31 hands (in the GY or banished at the end in 30); a Chimera Fusion Monster on the final board in 55 (originals: 54)
+  where it left the hand (31): score -2.7, after the Ash -8.2
+  where it stayed in hand (29): score -3.3, after the Ash -1.0
+
+  0.23%  Cornfield Coatl + Nightmare Apprentice                       275 ->   305 ( +30)   after Ash   95 ->  100 (  +5)  kept  Berfomet, Chimera
+  0.23%  Mirror Swordknight + Nightmare Apprentice                    300 ->   305 (  +5)   after Ash   95 ->   95 (  +0)  used  Berfomet, Chimera
+  0.23%  Mirror Swordknight + Cornfield Coatl                         335 ->   335 (  +0)   after Ash   95 ->   95 (  +0)  kept  Berfomet, Chimera
+  0.23%  Mirror Swordknight + Cornfield Coatl + Nightmare Apprentic   325 ->   335 ( +10)   after Ash  105 ->  105 (  +0)  kept  Berfomet, Chimera
+  0.23%  Funny Dark Rabbit + Nightmare Apprentice                     215 ->   330 (+115)   after Ash  130 ->   85 ( -45)  used  Chimera
+  0.23%  Funny Dark Rabbit + Cornfield Coatl                          300 ->   325 ( +25)   after Ash   90 ->   95 (  +5)  used  Berfomet, Chimera
+  0.23%  Funny Dark Rabbit + Cornfield Coatl + Nightmare Apprentice   295 ->   315 ( +20)   after Ash  125 ->  105 ( -20)  used  Chimera
+  0.23%  Funny Dark Rabbit + Mirror Swordknight                       330 ->   305 ( -25)   after Ash   85 ->   80 (  -5)  used  Chimera
+  0.23%  Funny Dark Rabbit + Mirror Swordknight + Nightmare Apprent   315 ->   315 (  +0)   after Ash  105 ->   95 ( -10)  used  Chimera
+  0.23%  Funny Dark Rabbit + Mirror Swordknight + Cornfield Coatl     315 ->   325 ( +10)   after Ash   70 ->   65 (  -5)  used  Chimera
+  0.23%  Toon World the Perfect World + Nightmare Apprentice          325 ->   275 ( -50)   after Ash   85 ->   85 (  +0)  used  Berfomet, Chimera
+  0.23%  Toon World the Perfect World + Cornfield Coatl               345 ->   310 ( -35)   after Ash  130 ->  140 ( +10)  used  Berfomet, Chimera
+  0.23%  Toon World the Perfect World + Cornfield Coatl + Nightmare   325 ->   210 (-115)   after Ash  120 ->   95 ( -25)  kept  
+  0.23%  Toon World the Perfect World + Mirror Swordknight            335 ->   345 ( +10)   after Ash  120 ->  120 (  +0)  used  Berfomet, Chimera
+  0.23%  Toon World the Perfect World + Mirror Swordknight + Nightm   345 ->   345 (  +0)   after Ash  105 ->   80 ( -25)  kept  Berfomet, Chimera
+  0.23%  Toon World the Perfect World + Mirror Swordknight + Cornfi   325 ->   355 ( +30)   after Ash  105 ->  105 (  +0)  kept  Berfomet, Chimera
+  0.23%  Toon World the Perfect World + Funny Dark Rabbit             210 ->   210 (  +0)   after Ash  145 ->  110 ( -35)  kept  
+  0.23%  Toon World the Perfect World + Funny Dark Rabbit + Nightma   345 ->   255 ( -90)   after Ash  135 ->  175 ( +40)  kept  Berfomet
+  0.23%  Toon World the Perfect World + Funny Dark Rabbit + Cornfie   325 ->   235 ( -90)   after Ash  105 ->   95 ( -10)  used  Berfomet
+  0.23%  Toon World the Perfect World + Funny Dark Rabbit + Mirror    300 ->   305 (  +5)   after Ash  135 ->  105 ( -30)  kept  Berfomet, Chimera
+  0.15%  Nightmare Apprentice                                         310 ->   320 ( +10)   after Ash   85 ->   85 (  +0)  used  Berfomet
+  0.15%  Rainbow Bridge Bifrost + Nightmare Apprentice                320 ->   280 ( -40)   after Ash   90 ->   90 (  +0)  used  Berfomet
+  0.15%  Cornfield Coatl                                              325 ->   320 (  -5)   after Ash  110 ->   90 ( -20)  used  Berfomet, Chimera
+  0.15%  Cornfield Coatl + Rainbow Bridge Bifrost                     325 ->   300 ( -25)   after Ash  130 ->  105 ( -25)  used  Berfomet
+  0.15%  Cornfield Coatl + Rainbow Bridge Bifrost + Nightmare Appre   325 ->   335 ( +10)   after Ash  100 ->   90 ( -10)  kept  Berfomet, Chimera
+  0.15%  Big-Winged Berfomet + Nightmare Apprentice                   305 ->   325 ( +20)   after Ash   65 ->   90 ( +25)  kept  Berfomet, Chimera
+  0.15%  Big-Winged Berfomet + Cornfield Coatl                        335 ->   320 ( -15)   after Ash   85 ->   65 ( -20)  kept  Berfomet, Chimera
+  0.15%  Big-Winged Berfomet + Cornfield Coatl + Nightmare Apprenti   325 ->   295 ( -30)   after Ash   75 ->  105 ( +30)  kept  Berfomet, Chimera
+  0.15%  Mirror Swordknight                                           310 ->   335 ( +25)   after Ash  110 ->  110 (  +0)  used  Berfomet, Chimera
+  0.15%  Mirror Swordknight + Rainbow Bridge Bifrost                  335 ->   335 (  +0)   after Ash  120 ->  115 (  -5)  used  Berfomet
+  0.15%  Mirror Swordknight + Rainbow Bridge Bifrost + Nightmare Ap   345 ->   325 ( -20)   after Ash  110 ->   80 ( -30)  used  Berfomet
+  0.15%  Mirror Swordknight + Cornfield Coatl + Rainbow Bridge Bifr   325 ->   355 ( +30)   after Ash  105 ->  105 (  +0)  kept  Berfomet, Chimera
+  0.15%  Mirror Swordknight + Big-Winged Berfomet                     335 ->   325 ( -10)   after Ash   85 ->   85 (  +0)  kept  Berfomet, Chimera
+  0.15%  Mirror Swordknight + Big-Winged Berfomet + Nightmare Appre   305 ->   315 ( +10)   after Ash   75 ->   95 ( +20)  kept  Berfomet, Chimera
+  0.15%  Mirror Swordknight + Big-Winged Berfomet + Cornfield Coatl   325 ->   315 ( -10)   after Ash   70 ->   70 (  +0)  kept  Berfomet, Chimera
+  0.15%  Funny Dark Rabbit                                            290 ->   305 ( +15)   after Ash  105 ->  105 (  +0)  used  Chimera
+  0.15%  Funny Dark Rabbit + Rainbow Bridge Bifrost                   220 ->   305 ( +85)   after Ash   80 ->  115 ( +35)  used  Chimera
+  0.15%  Funny Dark Rabbit + Rainbow Bridge Bifrost + Nightmare App   345 ->   320 ( -25)   after Ash  125 ->  165 ( +40)  kept  Berfomet, Guardian Chimera
+  0.15%  Funny Dark Rabbit + Cornfield Coatl + Rainbow Bridge Bifro   275 ->   325 ( +50)   after Ash  165 ->  100 ( -65)  kept  Berfomet, Chimera
+  0.15%  Funny Dark Rabbit + Big-Winged Berfomet                      305 ->   305 (  +0)   after Ash   80 ->   80 (  +0)  used  Chimera
+  0.15%  Funny Dark Rabbit + Big-Winged Berfomet + Nightmare Appren   320 ->   305 ( -15)   after Ash   85 ->   85 (  +0)  used  Chimera
+  0.15%  Funny Dark Rabbit + Big-Winged Berfomet + Cornfield Coatl    315 ->   315 (  +0)   after Ash   65 ->   65 (  +0)  used  Chimera
+  0.15%  Funny Dark Rabbit + Mirror Swordknight + Rainbow Bridge Bi   305 ->   295 ( -10)   after Ash   95 ->  105 ( +10)  used  Berfomet, Chimera
+  0.15%  Funny Dark Rabbit + Mirror Swordknight + Big-Winged Berfom   315 ->   325 ( +10)   after Ash   55 ->   60 (  +5)  kept  Berfomet, Chimera
+  0.15%  Toon World the Perfect World                                 220 ->   220 (  +0)   after Ash  100 ->  100 (  +0)  kept  
+  0.15%  Toon World the Perfect World + Rainbow Bridge Bifrost        195 ->   190 (  -5)   after Ash  115 ->  115 (  +0)  kept  
+  0.15%  Toon World the Perfect World + Rainbow Bridge Bifrost + Ni   240 ->   315 ( +75)   after Ash   95 ->   95 (  +0)  kept  Berfomet, Chimera
+  0.15%  Toon World the Perfect World + Cornfield Coatl + Rainbow B   320 ->   275 ( -45)   after Ash  135 ->  110 ( -25)  used  Chimera
+  0.15%  Toon World the Perfect World + Big-Winged Berfomet           265 ->   265 (  +0)   after Ash   75 ->   75 (  +0)  used  Berfomet
+  0.15%  Toon World the Perfect World + Big-Winged Berfomet + Night   325 ->   320 (  -5)   after Ash  100 ->  150 ( +50)  used  Berfomet, Chimera
+  0.15%  Toon World the Perfect World + Big-Winged Berfomet + Cornf   300 ->   280 ( -20)   after Ash   80 ->   80 (  +0)  used  Berfomet, Chimera
+  0.15%  Toon World the Perfect World + Mirror Swordknight + Rainbo   310 ->   320 ( +10)   after Ash  125 ->   95 ( -30)  used  Berfomet, Chimera
+  0.15%  Toon World the Perfect World + Mirror Swordknight + Big-Wi   345 ->   300 ( -45)   after Ash   95 ->  135 ( +40)  kept  Berfomet
+  0.15%  Toon World the Perfect World + Funny Dark Rabbit + Rainbow   180 ->   180 (  +0)   after Ash  115 ->  130 ( +15)  kept  
+  0.15%  Toon World the Perfect World + Funny Dark Rabbit + Big-Win   280 ->   285 (  +5)   after Ash  205 ->  115 ( -90)  used  Chimera
+  0.14%  Funny Dark Rabbit + Mirror Swordknight + Cornfield Coatl +   290 ->   310 ( +20)   after Ash  155 ->  190 ( +35)  kept  Berfomet, Guardian Chimera
+  0.14%  Toon World the Perfect World + Mirror Swordknight + Cornfi   330 ->   310 ( -20)   after Ash  160 ->  100 ( -60)  kept  Berfomet, Guardian Chimera
+  0.14%  Toon World the Perfect World + Funny Dark Rabbit + Cornfie   270 ->   235 ( -35)   after Ash  155 ->  110 ( -45)  used  Berfomet, Chimera
+  0.14%  Toon World the Perfect World + Funny Dark Rabbit + Mirror    330 ->   290 ( -40)   after Ash  110 ->   80 ( -30)  kept  Berfomet, Chimera
+  0.14%  Toon World the Perfect World + Funny Dark Rabbit + Mirror    300 ->   310 ( +10)   after Ash   75 ->   90 ( +15)  kept  Berfomet, Chimera
+
+  hands with 1 non-engine cards: 5 hands, value change -14.4
+  hands with 2 non-engine cards: 30 hands, value change -8.3
+  hands with 3 non-engine cards: 20 hands, value change +2.1
+  hands with 4 non-engine cards: 5 hands, value change +4.6
+  1 of the 11 non-engine cards Skull Meister: a hand holds one in 12% of deals -> about -0.5 on the list's value, if every such hand changed as these did on average
+  2 of the 11 non-engine cards Skull Meister: a hand holds one in 24% of deals -> about -1.0 on the list's value, if every such hand changed as these did on average
+  3 of the 11 non-engine cards Skull Meister: a hand holds one in 34% of deals -> about -1.4 on the list's value, if every such hand changed as these did on average

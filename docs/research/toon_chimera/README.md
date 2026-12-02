@@ -561,7 +561,8 @@ measured because none of its own hands were a leader's.
   two for Funny Dark Rabbit, none for Terraforming, One for One and Bifrost. It has
   not been checked by scoring the same hands with more copies behind them.
 - Skull Meister and the two Kuribohs are not in the search; they are non-engine cards
-  that are not interchangeable with the rest.
+  that are not interchangeable with the rest. A first test of Skull Meister on 60 hands
+  found no gain ("Skull Meister as Chimera Fusion material").
 - Real non-engine cards in hand (Fuwalos, Purulia, Droll, Veiler, Impermanence) are
   not played; `scripts/deal_build_hands.py` and `scripts/run_build_test.py` deal real
   hands from chosen builds and compare them deal by deal, for checking the builds the
@@ -731,6 +732,52 @@ best known for that hand, and may come from two different lines (`HandTable.valu
 A player picks one line without knowing whether the Ash is coming, so every list's
 value is somewhat optimistic. Not measured how much; it has been so since the first
 climb.
+
+### Skull Meister as Chimera Fusion material (2026-12-02)
+
+Zach, 2026-12-02: "DId we also consider the impact of non engine like skull meister
+which is a fiend and increases odds of chimera fusion resolving". It had not been:
+every non-engine card in every scored hand was Ash Blossom (Zombie) or Ghost Ogre
+(Psychic), and Chimera Fusion needs "a Beast or Fiend monster" among its materials
+(card texts in `cards.cdb`).
+
+**The test.** The 60 likeliest hands of the 11-non-engine list that hold a non-engine
+card and were scored in the first climb (10.5% of that list's deals), scored again on
+the same decks with the same settings and one Ash Blossom swapped for Skull Meister.
+24 minutes on four workers. Every hand:
+[skull_meister_swap_2026-12-02.txt](skull_meister_swap_2026-12-02.txt); raw results
+and the two scripts that chose and compared the hands:
+[skull_meister_swap_2026-12-02.tar.gz](skull_meister_swap_2026-12-02.tar.gz).
+
+| | Ash Blossom | Skull Meister |
+|---|---|---|
+| A Chimera Fusion Monster on the final board | 54 of 60 | 55 of 60 |
+| Score, mean change | | -3.0 (higher in 25, same in 10, lower in 25) |
+| Score after one Ash, mean change | | -4.8 (higher in 16, same in 21, lower in 23) |
+| Value, weighted by deal share | | -4.1, standard error 3.3 |
+
+Skull Meister left the hand in 31 of the 60 and was in the Graveyard or banished at
+the end in 30 of those. Where it left the hand, the score after the Ash was 8.2 lower
+on average.
+
+**What it says.** No gain on these hands, and a gain of more than about 3 points is
+unlikely. In this list the fusion already resolves in nine hands out of ten; its own
+Beast and Fiend monsters (Funny Dark Rabbit, Comic Cat, Gazelle, Evil Box, Big-Winged
+Berfomet) are enough. Of the five hands that ended without one with Skull Meister,
+four were Toon World hands holding no Chimera card (Toon World alone, with Bifrost,
+with Rabbit, with both).
+
+**What it does not say.**
+
+- Nothing about the imported list, which runs one copy of each Chimera card and
+  resolves the fusion less often. Not tested.
+- The likeliest hands hold two or three engine cards. Hands of one Illusion and four
+  non-engine cards are in the sample (Swordknight, Coatl, Nightmare Apprentice alone:
+  +25, -5, +10), but rarer hands are not.
+- One search a hand: single hands moved by up to 115 points either way on the swap,
+  which is the search's scatter, not the card.
+- Skull Meister's own effect on the opponent's turn is not played; it scores 25 in
+  hand like any other non-engine card. The two Kuribohs were not tested.
 
 ## Open problems, in order
 
