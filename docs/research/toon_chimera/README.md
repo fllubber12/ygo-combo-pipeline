@@ -28,7 +28,10 @@ most non-engine cards allowed win and no extender earns its slot; below a point
 between 15 and 20 the 14-non-engine core with Nightmare Apprentice and One for One wins.
 Zach then set the scale: a full combo is about five hand traps, which is 50 a card
 ("The weight, answered"). At 50 the same lists win by more, and the rule followed
-through says an engine card in hand is worth less than a hand trap in hand.
+through says an engine card in hand is worth less than a hand trap in hand. Zach
+called that wrong and kept 25 ("25 stays"). At 25 the count holds 18 to 19 engine
+cards against all 17 hand traps and 24 to 27 against 11 or 6, where the 14-non-engine
+list is best: the ranking turns on what the opponent is taken to hold.
 
 ## The question
 
@@ -1718,7 +1721,65 @@ and cannot be with what exists.
 **What stands either way.** Against the eight hand traps the Chimera package and the
 extenders do not earn their slots at 25, at 50, or on the curved count. The imported
 list is ahead of the 14-non-engine list, and the first cuts from it are One for One and
-one of Terraforming or Bifrost.
+one of Terraforming or Bifrost. (Not so against fewer hand traps: next section.)
+
+### 25 stays, and what was going wrong (2026-12-03)
+
+Zach, on the section above: "Ok sure keep it at 25 yes taht is incorrect, on average
+decks tend to have 18-25 engine cards so clearly something is going wrong here". So
+the weight is 25, as before, and the reading at 50 is withdrawn. His check is the
+number of engine cards. Three counts at 25 to see where the count puts it; inputs and
+tables: [hand_kinds_what_if_2026-12-03.tar.gz](hand_kinds_what_if_2026-12-03.tar.gz).
+Everything in them is my choice, not a ruling.
+
+**1. Does the count at 25 cut engine without end? No.** The build space stops at 19
+non-engine cards, so it was opened to 25 (the imported core without its extenders,
+with none and with three Apprentice; Rabbit, Swordknight and Coatl at one to three
+each; Bifrost at none to two; 162 lists of 17 to 28 engine cards). Against the 17 hand
+traps the best lists hold 18 and 19 engine cards, and 17 to 20 are within 0.3 of each
+other. The imported list holds 23 and the 14-non-engine list 26. So at 25 the count is
+inside 18 to 25, at its low end. "The count would go on cutting engine" was true at
+50 and was wrong to carry over.
+
+**2. What puts it at the low end is how many hand traps the opponent holds.** The same
+counts with the opponent on fewer (two each of Ash, Fuwalos and Ghost Ogre and one
+each of the other five; then two Ash and one each of Fuwalos, Ghost Ogre, Veiler and
+Impermanence):
+
+| Opponent's hand traps in 40 | They hold none | Two or more | Engine cards in the best list, floor opened | One more starter | Three Apprentice | Best of the 378 lists | Imported list | 14-non-engine list |
+|---|---|---|---|---|---|---|---|---|
+| 17, as ruled | 5% | 72% | 18 to 19 | -0.3 to -0.8 | -3.6 | imported core, 21 engine | rank 50 | rank 114 |
+| 11 | 18% | 42% | 24 | +0.2 to +1.5 | +3.2 | the 14-non-engine list, 26 engine | rank 271 | rank 1 |
+| 6 | 42% | 15% | 26 | +1.3 to +3.5 | +9.5 | the 14-non-engine list with One for One, 27 engine | rank 328 | rank 4 |
+
+- **Against 11 or 6 hand traps the count builds a normal deck and picks the Chimera
+  package**: 24 to 27 engine cards, every extra starter worth a slot, Apprentice worth
+  the most. Against all 17 it picks the fewest engine cards it can and a fourth starter
+  is worth nothing.
+- **The reason is the board, not the weight.** Against the 17 a hand with one starter
+  ends on 36 of a possible 238 on average: two or more hand traps in 72% of games, each
+  used at the worst moment by an opponent who sees our hand, against a line chosen
+  without knowing they are there. When a starter is worth 36, a kept card at 25 is
+  worth nearly as much, and nothing an engine card does shows.
+- **The same at every opponent**: a second and third Chimera Fusion cost 2.0 to 2.5 a
+  copy, and Bifrost and Terraforming cost 0.1 to 1.6. Those two findings do not turn on
+  the opponent. Apprentice, the extra Swordknight and Coatl, and the choice between the
+  two lists do.
+
+**What it adds up to.** The lists were ranked against the hardest opponent the ruling
+allows: every one of 17 hand traps live, in 40 cards, timed perfectly. That is what
+made the count look wrong, at 25 as well as at 50. Which list is best depends on what
+the opponent is taken to hold: the imported core with more hand traps against all 17,
+the 14-non-engine list against 11 or fewer.
+
+**Limits of these three counts.** The lighter opponents are made up, not taken from
+any list. The count does not see what is left in the Deck, so one Rabbit counts like
+three. The opened build space fills its extra non-engine slots with Skull Meister and
+Nibiru as plain non-engine cards.
+
+**Proposed next, not ruled.** Zach's answer on the opponent: all 17 as ruled, a
+lighter list, or a mix of opponents with a share for each. The count takes any of
+them in a minute.
 
 
 1. **Decide how hands are searched.** The one-card hands have now been run both ways
