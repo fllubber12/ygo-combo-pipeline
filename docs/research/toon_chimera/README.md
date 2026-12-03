@@ -34,6 +34,9 @@ cards against all 17 hand traps and 24 to 27 against 11 or 6, where the 14-non-e
 list is best: the ranking turns on what the opponent is taken to hold. Zach then set
 the opponent at roughly 18 hand traps ("The opponent, answered"), so the answer as it
 stands is the imported core with as many non-engine cards as the build space allows.
+Asked whether a larger Chimera package is worth it when Bifrost, Terraforming and a
+Rabbit pay for it and not hand traps: yes, by 2 to 6 points at the same non-engine
+count ("A larger Chimera package paid for with Toon-side cards").
 
 ## The question
 
@@ -1813,7 +1816,9 @@ opponent on 17 to 18 hand traps used at the best moment; the build space as rule
   counted exactly, less 4 of board, which is measured.
 - **The Chimera package does not earn its slots against this opponent**: the
   14-non-engine list is 2 to 4 behind the imported list and 5 to 7 behind the best.
-  Against 11 hand traps or fewer it is the best list (section above).
+  Against 11 hand traps or fewer it is the best list (section above). (That is the
+  package paid for with hand traps. Paid for with Bifrost, Terraforming and a Rabbit
+  it does earn them: "A larger Chimera package paid for with Toon-side cards" below.)
 - **A second and third Chimera Fusion, and more fetchers, lose a slot at every
   opponent and every weight tried.**
 - The best list sits at the edge of the build space, 19 non-engine cards. With that
@@ -1831,6 +1836,64 @@ other. The limits listed under "Step 3, run" stand.
 the edge of the build space Zach would name more non-engine cards to allow. To size
 the differences better than a few points: the extender hands against pairs of hand
 traps, the wider opponent search (`--keep`), and step 4.
+
+### A larger Chimera package paid for with Toon-side cards (2026-12-03)
+
+Zach: "We're certain running a larger chimera package isn't worth it even if we cut
+down the chimera cards?", corrected at once to "I meant cut down on toon cards", and
+then: "I mean the toon cards are fixed that I gave you, i just mean cards like extra
+copies of bifrost and 1 less rabbit".
+
+It was not certain, because it had not been counted. Every one of the 378 lists kept
+three Rabbit and paid for a Chimera card with a non-engine card. Counted now, at 25
+against the 17 hand traps: every list with one to three each of Rabbit, Swordknight
+and Coatl, none to three Apprentice, none to two Bifrost, and Terraforming and One for
+One at none or one, at 17 non-engine cards (232 lists) and at 19 (126). The Toon cards
+Zach fixed are fixed. Inputs and tables:
+[hand_kinds_swap_2026-12-03.tar.gz](hand_kinds_swap_2026-12-03.tar.gz);
+`scripts/count_hand_kinds.py --non-engine 17`.
+
+It was counted twice. Once as before, the three starters as one kind. Once with each
+starter on its own scores, which the earlier counts did not do; those kinds rest on
+one or two scored hands each, so that column is the less steady one.
+
+| List | Non-engine | Starters as one kind | Each starter on its own scores |
+|---|---|---|---|
+| Imported list as it is: 3 Rabbit, 1 Swordknight, 1 Coatl, 2 Bifrost, Terraforming, One for One | 17 | 89.7 | 87.7 |
+| 2 Rabbit, 3 Swordknight, 3 Coatl, One for One; no Bifrost, no Terraforming | 17 | 91.8 | 93.2 |
+| 2 Rabbit, 3 Swordknight, 3 Coatl, 1 Apprentice (the first climb's best list at 17 non-engine) | 17 | 91.4 | 92.4 |
+| 3 Rabbit, 3 Swordknight, 3 Coatl and nothing else | 17 | 91.3 | 91.9 |
+| 3 Rabbit, 1 Swordknight, 1 Coatl, two field fetchers (the best of the 378) | 19 | 92.6 | 90.7 |
+| 2 Rabbit, 2 Swordknight, 3 Coatl and nothing else | 19 | 93.4 | 94.1 |
+
+- **Yes: at the same number of hand traps the larger Chimera package is better.** At
+  17 non-engine cards, one Rabbit, both Bifrost and Terraforming out and two
+  Swordknight and two Coatl in is worth 2 points on the cautious count and 5 to 6 with
+  each starter on its own scores. The imported list ranks 204th of the 232 lists that
+  hold 17 non-engine cards, and 227th on the second count.
+- **It holds whatever a second hand trap does**: the best list at 17 non-engine cards
+  leads the imported list by 2.0 to 2.7 with that share at 0 and at 1, and by 5.3 to
+  7.2 on the second count.
+- **Why.** Terraforming or Bifrost with nothing beside it is Toon World alone, 27 of
+  board on average where a starter makes 37, and eight starters open one in 69% of
+  hands where five do in 51%. On their own scores Swordknight and Coatl also keep more
+  than Rabbit after Ghost Ogre when they hold Terraforming or Bifrost beside them (160
+  and 170 against 20) and, alone, after Skull Meister (175 and 242 against 60).
+- **The first climb said the same** with hands scored in the engine against one Ash
+  Blossom: its best list at 17 non-engine cards is the third row, 14 points over the
+  imported list there.
+- **This corrects "the Chimera package does not earn its slots"** in the sections
+  above. Swordknight, Coatl and Apprentice lose a slot taken from a hand trap and win
+  one taken from a fetcher or the third Rabbit. A second and third Chimera Fusion were
+  not part of this count and still lose theirs.
+- **More non-engine cards still count for a little more at 25**: the last row is 1 to 2
+  above the best list at 17.
+
+**Limits.** The count does not see the Deck, so it cannot tell whether the Rabbit
+lines miss the third Rabbit; the climb's hands, which were scored with the Deck behind
+them, did not. One Rabbit comes out best on the second count and is not offered here
+for that reason. The second column's kinds rest on one or two hands each, and
+Coatl with Toon World, never scored, uses Swordknight with Toon World.
 
 
 1. **Decide how hands are searched.** The one-card hands have now been run both ways

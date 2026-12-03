@@ -141,8 +141,12 @@ def unanswered_draws_share(paths: Sequence[str], card: str, price: float,
     return share_kept(pairs), len(pairs)
 
 
-def lists_of(space: Space, config: Mapping) -> list[tuple[str, dict, tuple]]:
-    """(core name, the varied copies, build) for every list inside the build space."""
+def lists_of(space: Space, config: Mapping,
+             non_engine: Sequence[int] = ()) -> list[tuple[str, dict, tuple]]:
+    """(core name, the varied copies, build) for every list inside the build space.
+
+    With non_engine, only the lists holding one of those numbers of non-engine cards.
+    """
     varied = list(config["vary"])
     found = []
     for core, copies in config["cores"].items():
@@ -150,7 +154,7 @@ def lists_of(space: Space, config: Mapping) -> list[tuple[str, dict, tuple]]:
             cards = {**copies, **dict(zip(varied, choice))}
             blanks = config["deck_size"] - sum(cards.values())
             build = space.build({**cards, BLANK: blanks})
-            if blanks >= 0 and space.allowed(build):
+            if blanks >= 0 and space.allowed(build) and (not non_engine or blanks in non_engine):
                 found.append((core, dict(zip(varied, choice)), build))
     return found
 
@@ -281,6 +285,9 @@ def main() -> int:
                         help="Weights to compare (default: 10,15,20,25,35,50)")
     parser.add_argument("--second-hits", default="0,1",
                         help="Second-hit shares to compare with the measured one (default: 0,1)")
+    parser.add_argument("--non-engine", default="",
+                        help="Count only the lists with these numbers of non-engine cards, e.g. 17,19 "
+                             "(to compare engines at the same number of hand traps)")
     parser.add_argument("--top", type=int, default=12, help="Lists to print from the top (default: 12)")
     args = parser.parse_args()
 
@@ -333,10 +340,12 @@ def main() -> int:
         f"{name}: " + " ".join(f"{point:g}" for point in points) for name, points in curves.items())
           + "\n   (what 0, 1, ... kept non-engine cards are worth)")
 
-    lists = lists_of(space, config)
+    lists = lists_of(space, config, [int(count) for count in args.non_engine.split(",") if count])
+    if not lists:
+        raise SystemExit("No list is inside the build space")
     fills = [fill_of(build[-1], order, opponent["answer"], monsters) for _, _, build in lists]
-    reference = next(fill for (core, choice, _), fill in zip(lists, fills)
-                     if all(config["cores"][core][n] == c for n, c in choice.items()) and core == list(config["cores"])[-1])
+    reference = next((fill for (core, choice, _), fill in zip(lists, fills)
+                     if all(config["cores"][core][n] == c for n, c in choice.items()) and core == list(config["cores"])[-1]), fills[0])
     print_kind_worth(model, reference, args.headline, curves[args.headline])
 
     class_list = [classes.get(name) for name in space.types]
@@ -399,6 +408,8 @@ def print_one_more_copy(lists: Sequence[tuple], numbers: Sequence[Mapping[str, L
                     step = f"{name}, copy {copies}"
                     print(f"   {core:14s} {step:30s} {len(pairs):5d} "
                           + " ".join(f"{mean_gain(pairs, weight):+6.1f}" for weight in weights))
+    if len(config["cores"]) != 2:
+        return
     first, second = list(config["cores"])
     pairs = [(index, where[(second, choice)]) for (core, choice), index in where.items()
              if core == first and (second, choice) in where]
