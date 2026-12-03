@@ -442,6 +442,106 @@ Swordknight + Rabbit + Chimera Fusion [AA]                   Ash: Swordknight @3
 
 SECONDS a hand, one process: mean 1776, max 2318, sum 14207
 
+################ g2_fetchers_all
+
+
+BOARD ALONE (kept cards taken out): no hand trap, then after each card or pair, blind/aware   [20 hands]
+hand                               none         Ash      Veiler        Ogre       Droll     Meister      Nibiru
+Rabbit [AAOO]                       215     5/5         5/5        20/75       40/70       60/130      25/130  
+Rabbit + Terraforming [AAO]         215    60/75       60/100      20/85       40/40       60/120       5/120  
+Rabbit + Bifrost [AAO]              215    60/110      60/140      20/110      40/40       60/145       5/145  
+Rabbit + Bookmark [AAO]             225    80/80       80/95       30/110      40/80      100/190      35/95   
+Rabbit + Contents [AAO]             215   100/110     100/160      20/130      40/40      100/165      25/160  
+Toon World [AAOO]                   105     0/0        85/95        0/0         5/5       105/105     105/105  
+Toon World + Terraforming [AAO]     130    55/55      130/130      65/65        5/5       130/130     130/130  
+Toon World + Bifrost [AAO]          115    40/45       75/110      35/65        5/65      115/115     115/115  
+Toon World + Bookmark [AAO]         180    45/75       70/115      30/170       5/65       70/145      35/145  
+Toon World + Contents [AAO]         180    45/75       70/110      30/95        5/5        70/110      35/110  
+Swordknight [AAOO]                  260    10/10       15/15       10/10      110/110     110/220      35/35   
+Swordknight + Terraforming [AAO]    260    55/55       55/80      160/160     110/110     260/260      65/140  
+Swordknight + Bifrost [AAO]         260    55/55       55/55      160/165     105/105     235/235      65/110  
+Swordknight + Bookmark [AAO]        285    20/50       25/55       20/105      25/100     110/215      65/65   
+Swordknight + Contents [AAO]        265    85/85       90/90      160/165     100/100     245/245     145/145  
+Coatl [AAOO]                        245    10/10       25/25       20/20       25/25      255/255      35/45   
+Coatl + Terraforming [AAO]          270    85/85       65/65      170/170      25/25      245/245      85/150  
+Coatl + Bifrost [AAO]               270    80/80       65/75      170/170      25/25      270/270      75/125  
+Coatl + Bookmark [AAO]              275    60/60       65/65      105/105      25/45      255/255      85/85   
+Coatl + Contents [AAO]              275    65/65       65/65      170/170      25/25      255/255      85/85   
+mean, 1 engine cards (n=4)          206     6/6        32/35       12/26       45/52      132/178      50/79   
+mean, 2 engine cards (n=16)         227    62/72       71/94       85/128      39/55      161/194      66/120  
+
+TOTAL (board + 25 a kept non-engine card): no hand trap, then after each card or pair, blind/aware   [20 hands]
+hand                               none         Ash      Veiler        Ogre       Droll     Meister      Nibiru
+Rabbit [AAOO]                       290   105/105     105/105      95/175     140/170     160/230     100/230  
+Rabbit + Terraforming [AAO]         290   135/150     135/175      95/160     115/115     135/195      80/195  
+Rabbit + Bifrost [AAO]              290   135/185     135/215      95/185     115/115     135/220      80/220  
+Rabbit + Bookmark [AAO]             300   155/155     155/170     105/185     115/155     175/240     110/170  
+Rabbit + Contents [AAO]             290   175/185     175/235      95/205     115/115     175/240     100/235  
+Toon World [AAOO]                   205   100/100     185/195     100/100     105/105     205/205     205/205  
+Toon World + Terraforming [AAO]     205   130/130     205/205     140/140      80/80      205/205     205/205  
+Toon World + Bifrost [AAO]          190   115/120     150/185     110/140      80/140     190/190     190/190  
+Toon World + Bookmark [AAO]         230   120/150     145/190      80/220      80/140     145/220      85/220  
+Toon World + Contents [AAO]         230   120/150     145/185      80/170      80/80      145/185      85/185  
+Swordknight [AAOO]                  360   110/110     115/115     110/110     210/210     210/320     135/135  
+Swordknight + Terraforming [AAO]    335   130/130     130/155     235/235     185/185     335/335     140/215  
+Swordknight + Bifrost [AAO]         335   130/130     130/130     235/240     180/180     310/310     140/185  
+Swordknight + Bookmark [AAO]        360    95/125     100/130      95/180     100/175     185/290     140/140  
+Swordknight + Contents [AAO]        340   160/160     165/165     235/240     175/175     320/320     220/220  
+Coatl [AAOO]                        345   110/110     125/125     120/120     125/125     355/355     135/145  
+Coatl + Terraforming [AAO]          345   160/160     140/140     245/245     100/100     320/320     160/225  
+Coatl + Bifrost [AAO]               345   155/155     140/150     245/245     100/100     345/345     150/200  
+Coatl + Bookmark [AAO]              350   135/135     140/140     180/180     100/120     330/330     160/160  
+Coatl + Contents [AAO]              350   140/140     140/140     245/245     100/100     330/330     160/160  
+mean, 1 engine cards (n=4)          300   106/106     132/135     106/126     145/152     232/278     144/179  
+mean, 2 engine cards (n=16)         299   137/148     146/169     157/201     114/130     236/267     138/195  
+
+SEED SCATTER (total): what each seed reached, per search
+Rabbit [AAOO]                     unaided: 195/195/195   rabbit: 290/225/290   swordknight: 230/195/195
+Rabbit + Terraforming [AAO]       unaided: 170/150/170   rabbit: 290/290/290   swordknight: 195/185/170
+Rabbit + Bifrost [AAO]            unaided: 150/220/150   rabbit: 200/200/290   swordknight: 215/205/215
+Rabbit + Bookmark [AAO]           unaided: 170/150/170   rabbit: 280/300/300   swordknight: 235/240/170
+Rabbit + Contents [AAO]           unaided: 170/235/220   rabbit: 290/290/145   swordknight: 170/240/220
+Toon World [AAOO]                 unaided: 120/120/195   rabbit: 205/205/205   swordknight: 195/185/185
+Toon World + Terraforming [AAO]   unaided: 150/125/150   rabbit: 140/180/180   swordknight: 180/180/205
+Toon World + Bifrost [AAO]        unaided: 125/125/150   rabbit: 180/190/110   swordknight: 180/170/185
+Toon World + Bookmark [AAO]       unaided: 125/150/150   rabbit: 210/210/230   swordknight: 220/180/170
+Toon World + Contents [AAO]       unaided: 150/170/170   rabbit: 150/230/180   swordknight: 180/185/180
+Swordknight [AAOO]                unaided: 235/330/360   rabbit: 340/265/300   swordknight: 305/305/305
+Swordknight + Terraforming [AAO]  unaided: 285/280/285   rabbit: 180/180/240   swordknight: 335/335/335
+Swordknight + Bifrost [AAO]       unaided: 315/285/275   rabbit: 180/265/180   swordknight: 335/335/335
+Swordknight + Bookmark [AAO]      unaided: 270/360/250   rabbit: 310/150/280   swordknight: 345/340/345
+Swordknight + Contents [AAO]      unaided: 280/295/275   rabbit: 270/190/305   swordknight: 335/340/335
+Coatl [AAOO]                      unaided: 345/240/330   rabbit: 275/240/300   swordknight: 315/315/320
+Coatl + Terraforming [AAO]        unaided: 295/280/255   rabbit: 150/205/230   swordknight: 345/120/325
+Coatl + Bifrost [AAO]             unaided: 290/280/285   rabbit: 200/190/150   swordknight: 345/310/345
+Coatl + Bookmark [AAO]            unaided: 305/320/315   rabbit: 280/245/160   swordknight: 350/350/350
+Coatl + Contents [AAO]            unaided: 285/285/160   rabbit: 240/245/155   swordknight: 350/350/350
+spread between seeds of one search: median 35, max 225, over 60 searches
+
+WHERE EACH LANDED on the best line (in answer to what, after how many of our actions)
+Rabbit [AAOO]                     Ash: Rabbit @3 | Veiler: Card#0 @2 | Ogre: A Bao A Qu, the Li @77 | Droll: Rabbit @21 | Meister: Fleeting Phantom M @65 | Nibiru: A Bao A Qu, the Li @77
+Rabbit + Terraforming [AAO]       Ash: Berfomet the Mythi @62 | Veiler: Berfomet the Mythi @62 | Ogre: A Bao A Qu, the Li @77 | Droll: Rabbit @21 | Meister: Fleeting Phantom M @65 | Nibiru: Dark-Eyes Illusion @49
+Rabbit + Bifrost [AAO]            Ash: Berfomet the Mythi @62 | Veiler: Berfomet the Mythi @62 | Ogre: A Bao A Qu, the Li @77 | Droll: Rabbit @21 | Meister: Fleeting Phantom M @65 | Nibiru: Dark-Eyes Illusion @49
+Rabbit + Bookmark [AAO]           Ash: Rabbit @3 | Veiler: Rabbit @3 | Ogre: A Bao A Qu, the Li @77 | Droll: Rabbit @27 | Meister: Fleeting Phantom M @65 | Nibiru: A Bao A Qu, the Li @77
+Rabbit + Contents [AAO]           Ash: Berfomet the Mythi @62 | Veiler: Berfomet the Mythi @62 | Ogre: A Bao A Qu, the Li @77 | Droll: Rabbit @21 | Meister: Fleeting Phantom M @65 | Nibiru: A Bao A Qu, the Li @77
+Toon World [AAOO]                 Ash: Toon World @2 | Veiler: Toon World @13 | Ogre: Toon World @2 | Droll: Toon World @3 | Meister: never offered | Nibiru: never offered
+Toon World + Terraforming [AAO]   Ash: Toon World @8 | Veiler: Evil Box @16 | Ogre: Evil Box @48 | Droll: Toon World @3 | Meister: never offered | Nibiru: never offered
+Toon World + Bifrost [AAO]        Ash: Toon World @26 | Veiler: Toon World @13 | Ogre: Toon World @26 | Droll: Toon World @3 | Meister: never offered | Nibiru: never offered
+Toon World + Bookmark [AAO]       Ash: Bookmark @39 | Veiler: Berfomet the Mythi @63 | Ogre: A Bao A Qu, the Li @78 | Droll: Toon World @3 | Meister: Fleeting Phantom M @66 | Nibiru: A Bao A Qu, the Li @78
+Toon World + Contents [AAO]       Ash: Evil Box @32 | Veiler: Berfomet the Mythi @66 | Ogre: A Bao A Qu, the Li @81 | Droll: Toon World @3 | Meister: Fleeting Phantom M @69 | Nibiru: A Bao A Qu, the Li @81
+Swordknight [AAOO]                Ash: Swordknight @3 | Veiler: Berfomet @7 | Ogre: Berfomet @7 | Droll: Berfomet @9 | Meister: Gazelle @20 | Nibiru: Dark-Eyes Illusion @30
+Swordknight + Terraforming [AAO]  Ash: Berfomet @7 | Veiler: Berfomet @7 | Ogre: Berfomet @7 | Droll: Berfomet @9 | Meister: Chimera Fusion @84 | Nibiru: Chimera Fusion @84
+Swordknight + Bifrost [AAO]       Ash: Berfomet @7 | Veiler: Berfomet @7 | Ogre: Berfomet @7 | Droll: Berfomet @9 | Meister: Berfomet @20 | Nibiru: Dark-Eyes Illusion @63
+Swordknight + Bookmark [AAO]      Ash: Swordknight @6 | Veiler: Berfomet @10 | Ogre: Berfomet @10 | Droll: Bookmark @5 | Meister: Chimera Fusion @26 | Nibiru: Dark-Eyes Illusion @43
+Swordknight + Contents [AAO]      Ash: Swordknight @3 | Veiler: Berfomet @7 | Ogre: Berfomet @7 | Droll: Berfomet @9 | Meister: Chimera Fusion @86 | Nibiru: Evil Box @52
+Coatl [AAOO]                      Ash: Coatl @1 | Veiler: Berfomet @9 | Ogre: Berfomet @9 | Droll: Coatl @2 | Meister: Chimera Fusion @28 | Nibiru: Dark-Eyes Illusion @36
+Coatl + Terraforming [AAO]        Ash: Coatl @1 | Veiler: Berfomet @9 | Ogre: Berfomet @9 | Droll: Coatl @2 | Meister: Berfomet @22 | Nibiru: Chimera Fusion @81
+Coatl + Bifrost [AAO]             Ash: Berfomet @9 | Veiler: Berfomet @9 | Ogre: Berfomet @9 | Droll: Coatl @2 | Meister: Chimera Fusion @92 | Nibiru: Chimera Fusion @92
+Coatl + Bookmark [AAO]            Ash: Swordknight @5 | Veiler: Berfomet @9 | Ogre: Berfomet @9 | Droll: Coatl @2 | Meister: Chimera Fusion @85 | Nibiru: Comic Cat @78
+Coatl + Contents [AAO]            Ash: Berfomet @9 | Veiler: Berfomet @9 | Ogre: Berfomet @9 | Droll: Coatl @2 | Meister: Chimera Fusion @88 | Nibiru: Comic Cat @81
+
+SECONDS a hand, one process: mean 740, max 1577, sum 14798
+
 ################ step 1 (1) against the same hands at the default answer search (2): same openings
 
 BOARD ALONE, blind/aware: s1_answer_test.json (1) and s1_control_default.json (2)
@@ -603,6 +703,86 @@ Swordknight + Rabbit + Chimera Fusion [AA]                   1   285    10/85   
 mean, s2_third_fusion_all.json                                   253    53/89      132/188     162/191     106/114     162/219      55/98   
 mean, s2_third_fusion.json                                       253    54/99      102/162     163/197      82/111     166/202      54/91   
 (1) higher/lower, blind                                          0/0         2/1         4/0         2/3         6/0         0/1         1/0
+
+################ g2_fetchers: every known line at the short budget (1) against the default answer search of the morning (2)
+
+BOARD ALONE, blind/aware: g2_fetchers_all.json (1) and g2_fetchers.json (2)
+                                     none         Ash      Veiler        Ogre       Droll     Meister      Nibiru
+Rabbit [AAOO]                     1   215     5/5         5/5        20/75       40/70       60/130      25/130  
+                                  2   215     5/5         5/5        20/65        5/70       60/130      25/130  
+Rabbit + Terraforming [AAO]       1   215    60/75       60/100      20/85       40/40       60/120       5/120  
+                                  2   215     5/70       35/85       20/85        5/35       60/120       5/120  
+Rabbit + Bifrost [AAO]            1   215    60/110      60/140      20/110      40/40       60/145       5/145  
+                                  2   215     5/110      60/140      20/110       5/35       60/145       5/145  
+Rabbit + Bookmark [AAO]           1   225    80/80       80/95       30/110      40/80      100/190      35/95   
+                                  2   225    70/70       80/80       30/95        5/80      100/190      45/95   
+Rabbit + Contents [AAO]           1   215   100/110     100/160      20/130      40/40      100/165      25/160  
+                                  2   215    70/110      70/135      20/130       5/35      100/165      25/160  
+Toon World [AAOO]                 1   105     0/0        85/95        0/0         5/5       105/105     105/105  
+                                  2   105     0/0         5/65        0/0         5/5       105/105     105/105  
+Toon World + Terraforming [AAO]   1   130    55/55      130/130      65/65        5/5       130/130     130/130  
+                                  2   130    55/55      130/130      70/70        5/5       130/130     130/130  
+Toon World + Bifrost [AAO]        1   115    40/45       75/110      35/65        5/65      115/115     115/115  
+                                  2   115    40/45       40/110      35/65        5/65      115/115     115/115  
+Toon World + Bookmark [AAO]       1   180    45/75       70/115      30/170       5/65       70/145      35/145  
+                                  2   180    15/75       45/110      30/110       5/65       70/145      35/145  
+Toon World + Contents [AAO]       1   180    45/75       70/110      30/95        5/5        70/110      35/110  
+                                  2   180     5/65       70/100       5/75        5/5        70/110      35/110  
+Swordknight [AAOO]                1   260    10/10       15/15       10/10      110/110     110/220      35/35   
+                                  2   260    10/10       15/15       10/10      110/110     110/220      35/35   
+Swordknight + Terraforming [AAO]  1   260    55/55       55/80      160/160     110/110     260/260      65/140  
+                                  2   260    45/55       45/80      160/160     100/100     260/260      65/140  
+Swordknight + Bifrost [AAO]       1   260    55/55       55/55      160/165     105/105     235/235      65/110  
+                                  2   260    45/55       55/55      160/160     100/100     235/235      65/110  
+Swordknight + Bookmark [AAO]      1   285    20/50       25/55       20/105      25/100     110/215      65/65   
+                                  2   285    20/50       25/50       20/105      25/100     110/215      65/65   
+Swordknight + Contents [AAO]      1   265    85/85       90/90      160/165     100/100     245/245     145/145  
+                                  2   265    55/55       55/55      160/160     100/100     245/245      75/85   
+Coatl [AAOO]                      1   245    10/10       25/25       20/20       25/25      255/255      35/45   
+                                  2   245    15/10       25/25       20/20       25/25      255/255      35/45   
+Coatl + Terraforming [AAO]        1   270    85/85       65/65      170/170      25/25      245/245      85/150  
+                                  2   270    55/65       55/65      170/170      25/25      245/245      75/150  
+Coatl + Bifrost [AAO]             1   270    80/80       65/75      170/170      25/25      270/270      75/125  
+                                  2   270    45/50       55/65      175/175      25/25      270/270      75/125  
+Coatl + Bookmark [AAO]            1   275    60/60       65/65      105/105      25/45      255/255      85/85   
+                                  2   275    55/30       65/65      175/175      25/25      255/255      85/85   
+Coatl + Contents [AAO]            1   275    65/65       65/65      170/170      25/25      255/255      85/85   
+                                  2   275    65/65       65/170     170/170      25/25      255/255      75/75   
+mean, g2_fetchers_all.json            223    51/59       63/82       71/107      40/54      156/190      63/112  
+mean, g2_fetchers.json                223    34/52       50/80       74/106      30/52      156/190      59/108  
+(1) higher/lower, blind               0/0        12/1         9/0         1/3         7/0         0/0         3/1
+
+################ g2_fetchers, each starter alone and with each fetcher
+
+BOARD ALONE, blind/aware, mean over Coatl, Rabbit, Swordknight, Toon World held with:
+              none         Ash      Veiler        Ogre       Droll     Meister      Nibiru
+(nothing)      206     8/6        12/28       12/24       36/52      132/178      50/79   
+Terraforming   219    40/61       66/90      105/121      34/41      174/189      69/135  
+Bifrost        215    34/65       52/92       98/128      34/56      170/191      65/124  
+Bookmark       241    40/56       54/76       64/121      15/68      134/201      58/98   
+Contents       234    49/74       65/115      89/134      34/41      168/194      52/108  
+
+first cards on which the second card left more / less than nothing did (blind):
+Terraforming               3/0         4/0         3/0         0/1         2/1         3/1
+Bifrost                    3/0         4/0         3/0         0/1         3/0         3/1
+Bookmark                   4/0         4/0         4/0         0/1         1/1         3/1
+Contents                   4/0         4/0         3/0         0/1         2/1         2/1
+
+################ g2_fetchers_all, each starter alone and with each fetcher
+
+BOARD ALONE, blind/aware, mean over Coatl, Rabbit, Swordknight, Toon World held with:
+              none         Ash      Veiler        Ogre       Droll     Meister      Nibiru
+(nothing)      206     6/6        32/35       12/26       45/52      132/178      50/79   
+Terraforming   219    64/68       78/94      104/120      45/45      174/189      71/135  
+Bifrost        215    59/72       64/95       96/128      44/59      170/191      65/124  
+Bookmark       241    51/66       60/82       46/122      24/72      134/201      55/98   
+Contents       234    74/84       81/106      95/140      42/42      168/194      72/125  
+
+first cards on which the second card left more / less than nothing did (blind):
+Terraforming               4/0         4/0         3/0         0/0         2/1         3/1
+Bifrost                    4/0         3/1         3/0         0/1         3/0         3/1
+Bookmark                   4/0         3/1         4/0         0/1         1/1         3/1
+Contents                   4/0         3/1         3/0         0/1         2/1         2/1
 
 ################ s2_third_fusion, each pair of monsters with two Chimera Fusion (1) and with one and an Ash Blossom in its place (2)
 

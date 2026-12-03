@@ -1376,7 +1376,8 @@ One for One, blind, the default and then every known line:
   and their numbers do not move.
 - **This puts the morning's fetcher results in doubt.** `g2_fetchers` was scored at
   the default, and a fetcher beside a starter is the same kind of hand. Those hands
-  have not been scored under every known line.
+  had not been scored under every known line. (Scored later that evening: "The
+  fetchers again", below.)
 - Against Ghost Ogre the two passes disagree in both directions (Swordknight with One
   for One 215 and 135, Coatl with One for One 135 and 175), which is the opponent's
   short list of points again.
@@ -1398,6 +1399,35 @@ pairs:
 Still nothing clear. Blind leans to two copies against Veiler and Ghost Ogre in both
 passes; aware is level in both; four pairs.
 
+**The fetchers again, under every known line** (`g2_fetchers_all`). Put to Zach as
+the next run; his answer: "Go ahead per your recommendation I won't be available for
+another hour". The 20 hands of `g2_fetchers` on the imported list with the same cards
+and seeds; the openings are identical to the morning's, so only the answer differs.
+20 hands in 42 minutes, 2.2 times the default per hand. Blind, mean over Rabbit, Toon
+World, Swordknight and Coatl, the default and then every known line:
+
+| Held with | Ash | Veiler | Ghost Ogre |
+|---|---|---|---|
+| Nothing | 8, 6 | 12, 32 | 12, 12 |
+| Terraforming | 40, 64 | 66, 78 | 105, 104 |
+| Rainbow Bridge Bifrost | 34, 59 | 52, 64 | 98, 96 |
+| Toon Bookmark | 40, 51 | 54, 60 | 64, 46 |
+| Toon Table of Contents | 49, 74 | 65, 81 | 89, 95 |
+| One for One (14-non-engine list, `s2_one_for_one_all`) | 115 | 148 | 91 |
+
+- **The fetchers were understated, by less than One for One was**: 11 to 25 more
+  after Ash and 6 to 16 after Veiler; nothing gained against Ghost Ogre. Over the 20 hands
+  blind is higher on 12 and lower on 1 after Ash, and higher on 9 and lower on none
+  after Veiler.
+- **A fetcher is still a small second line and One for One a large one.** Beside the
+  same four starters One for One keeps about twice what a fetcher does after Ash and
+  after Veiler, and the same after Ghost Ogre. The lists differ (imported and
+  14-non-engine), so the comparison is not clean; the starters alone keep the same on
+  both (6 and 6 after Ash, 12 and 12 after Ghost Ogre).
+- The four fetchers still cannot be told apart on four starters each. Table of
+  Contents is highest after Ash and Veiler and Bookmark lowest, by 21 to 23.
+- The nothing-row's rise after Veiler is one hand: Toon World alone, 5 to 85.
+
 **Cost of step 2.** The default pass 32 minutes; the pass under every known line 92
 minutes (28, 25 and 39 for the three groups), 2.1 times the default per hand against
 six cards for the first two groups and 3.0 times for the Chimera Fusion hands.
@@ -1409,7 +1439,7 @@ starter; the starter alone keeps 5 to 35.
 |---|---|---|---|
 | One for One | 120 to 170 after Ash, 105 to 200 after Veiler beside Rabbit, Swordknight or Coatl; 40 and 105 beside Toon World; nothing beside Apprentice. 160 by itself with no hand trap | Every known line | Limited to one copy. Needs a monster in hand to send |
 | Chimera Fusion with two monsters | 60 after Ash, 91 after Veiler against 15 and 19 with a hand trap in its place (`g1_fusion`) | Default; the four one-copy hands here keep 56 and 98 under every known line | 6.3%, 12.1%, 17.5% of hands with one, two, three copies. A second copy in the same hand: nothing clear |
-| Terraforming, Bifrost, Bookmark, Table of Contents | 34 to 49 after Ash, 52 to 66 after Veiler against 8 and 12 (`g2_fetchers`) | Default only | In doubt: likely understated, as One for One was at the default. Not scored under every known line |
+| Terraforming, Bifrost, Bookmark, Table of Contents | 51 to 74 after Ash, 60 to 81 after Veiler against 6 and 32 (`g2_fetchers_all`) | Every known line | About half of One for One. Not told apart from each other. Nothing against Droll |
 | Nightmare Apprentice | 35 to 55 after Ash, 35 to 90 after Veiler beside Rabbit, Swordknight, Coatl or Toon World (Rabbit with Apprentice 105 aware) | Every known line | A starter of its own that Ghost Ogre does not stop. Its Special Summon costs a card from the hand |
 | A second starter among Rabbit, Swordknight, Coatl | 5 after Ash and Veiler (Rabbit with Swordknight) | All three, to 1,800 lines | They share the Normal Summon |
 
@@ -1418,9 +1448,11 @@ starter; the starter alone keeps 5 to 35.
 1. The morning's main reading stands: one Ash or Veiler takes most of the board from
    a hand of one starter, and a second starter that shares the Normal Summon does not
    help. That held at six times the answer search.
-2. Extenders are not equal, and the order is now measured for three of them: One for
-   One, then Chimera Fusion with two monsters, then Nightmare Apprentice. The fetchers
-   cannot be placed until they are scored under every known line.
+2. Extenders are not equal, and the order is now measured: One for One (115 after
+   Ash beside the four starters), then the fetchers and Chimera Fusion with two
+   monsters (51 to 74, and 56 to 60), then Nightmare Apprentice (35 to 55). One for
+   One is Limited to one copy; the fetchers come to as many as six cards across four
+   names; Chimera Fusion is live in 6.3% to 17.5% of hands.
 3. The answer search matters where the hand has a second line that a different known
    line's search already knows. Hands of that kind need `--answer-with all`; the
    default is enough for a starter alone. The 1,800-line budget matters only for hands
@@ -1431,10 +1463,10 @@ starter; the starter alone keeps 5 to 35.
 5. The kept-card weight decides which card a line discards, so it shapes the blind
    numbers and not only the ranking. It is still a choice.
 
-**Proposed next, not ruled.** In order: score `g2_fetchers` again under every known
-line (20 hands, about 50 minutes) so the fetchers can be placed against One for One;
-give the opponent's full search more than three points (`--keep`) and measure what
-that moves; then steps 3 and 4 as written above. The kept-card weight and any
+**Proposed next, not ruled.** In order: step 3 as written above, the count of how
+often each candidate list opens each kind of hand, now that every kind has a score
+under one answer search (no engine needed); give the opponent's full search more than
+three points (`--keep`) and measure what that moves; then step 4. The kept-card weight and any
 extender from outside the build space are still Zach's to answer.
 
 
