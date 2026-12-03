@@ -1941,8 +1941,8 @@ a starter and an extender adds nothing in the count.
 
 **Proposed next, not ruled.** Score it: Chimera Fusion beside Rabbit, Swordknight,
 Coatl and Apprentice, each with three hand traps, and the same four with a hand trap
-in its place, under every known line against the six cards. Eight hands; step 2 took
-about 13 minutes of eight workers for a group that size.
+in its place, under every known line against the six cards. Eight hands; the three
+groups of six to eight hands in step 2 took 25 to 39 minutes each on eight workers.
 
 
 1. **Decide how hands are searched.** The one-card hands have now been run both ways
