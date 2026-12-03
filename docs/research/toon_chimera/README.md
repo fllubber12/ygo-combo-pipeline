@@ -1386,6 +1386,57 @@ Apprentice keeps 55 after Ash and 85 after Veiler (55 and 55 at the default), To
 World with Apprentice 55 and 90 (75 and 55). One for One beside Apprentice adds nothing
 under either search.
 
+A second Chimera Fusion in the hand, under every known line, means over the four
+pairs:
+
+| | No hand trap | Ash | Veiler | Ghost Ogre | Skull Meister | Nibiru |
+|---|---|---|---|---|---|---|
+| Two copies in hand | 262 | 50 / 92 | 168 / 192 | 186 / 186 | 158 / 216 | 62 / 98 |
+| One copy, Ash Blossom in the second's place | 244 | 56 / 85 | 98 / 184 | 138 / 196 | 168 / 222 | 48 / 98 |
+| Pairs where two copies are higher / lower, blind | 3 / 1 | 1 / 2 | 3 / 0 | 3 / 1 | 1 / 3 | 3 / 1 |
+
+Still nothing clear. Blind leans to two copies against Veiler and Ghost Ogre in both
+passes; aware is level in both; four pairs.
+
+**Cost of step 2.** The default pass 32 minutes; the pass under every known line 92
+minutes (28, 25 and 39 for the three groups), 2.1 times the default per hand against
+six cards for the first two groups and 3.0 times for the Chimera Fusion hands.
+
+**Where each extender stands now.** After Ash and after Veiler, blind, beside a
+starter; the starter alone keeps 5 to 35.
+
+| Card | Measured | Under which answer search | Notes |
+|---|---|---|---|
+| One for One | 120 to 170 after Ash, 105 to 200 after Veiler beside Rabbit, Swordknight or Coatl; 40 and 105 beside Toon World; nothing beside Apprentice. 160 by itself with no hand trap | Every known line | Limited to one copy. Needs a monster in hand to send |
+| Chimera Fusion with two monsters | 60 after Ash, 91 after Veiler against 15 and 19 with a hand trap in its place (`g1_fusion`) | Default; the four one-copy hands here keep 56 and 98 under every known line | 6.3%, 12.1%, 17.5% of hands with one, two, three copies. A second copy in the same hand: nothing clear |
+| Terraforming, Bifrost, Bookmark, Table of Contents | 34 to 49 after Ash, 52 to 66 after Veiler against 8 and 12 (`g2_fetchers`) | Default only | In doubt: likely understated, as One for One was at the default. Not scored under every known line |
+| Nightmare Apprentice | 35 to 55 after Ash, 35 to 90 after Veiler beside Rabbit, Swordknight, Coatl or Toon World (Rabbit with Apprentice 105 aware) | Every known line | A starter of its own that Ghost Ogre does not stop. Its Special Summon costs a card from the hand |
+| A second starter among Rabbit, Swordknight, Coatl | 5 after Ash and Veiler (Rabbit with Swordknight) | All three, to 1,800 lines | They share the Normal Summon |
+
+**What it adds up to.**
+
+1. The morning's main reading stands: one Ash or Veiler takes most of the board from
+   a hand of one starter, and a second starter that shares the Normal Summon does not
+   help. That held at six times the answer search.
+2. Extenders are not equal, and the order is now measured for three of them: One for
+   One, then Chimera Fusion with two monsters, then Nightmare Apprentice. The fetchers
+   cannot be placed until they are scored under every known line.
+3. The answer search matters where the hand has a second line that a different known
+   line's search already knows. Hands of that kind need `--answer-with all`; the
+   default is enough for a starter alone. The 1,800-line budget matters only for hands
+   of three starters.
+4. The numbers after a hand trap are not lower bounds. The opponent's short list of
+   three points can miss the worst one, and single hands moved by 80 to 175 on it.
+   Means over hands are still what to lean on.
+5. The kept-card weight decides which card a line discards, so it shapes the blind
+   numbers and not only the ranking. It is still a choice.
+
+**Proposed next, not ruled.** In order: score `g2_fetchers` again under every known
+line (20 hands, about 50 minutes) so the fetchers can be placed against One for One;
+give the opponent's full search more than three points (`--keep`) and measure what
+that moves; then steps 3 and 4 as written above. The kept-card weight and any
+extender from outside the build space are still Zach's to answer.
+
 
 1. **Decide how hands are searched.** The one-card hands have now been run both ways
    and each way wins somewhere. Options: run the two-card hands both ways and keep the

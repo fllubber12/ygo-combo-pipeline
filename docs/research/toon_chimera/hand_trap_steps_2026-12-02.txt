@@ -390,6 +390,58 @@ Toon World + Apprentice [AAO]  Ash: Swordknight @12 | Veiler: Berfomet @16 | Ogr
 
 SECONDS a hand, one process: mean 709, max 1508, sum 4962
 
+################ s2_third_fusion_all
+
+
+BOARD ALONE (kept cards taken out): no hand trap, then after each card or pair, blind/aware   [8 hands]
+hand                                                          none         Ash      Veiler        Ogre       Droll     Meister      Nibiru
+Swordknight + Gazelle + Chimera Fusion + Chimera Fusion [A]    275    10/85      135/165     245/245     140/140     135/150      55/65   
+Swordknight + Gazelle + Chimera Fusion [AA]                    235    85/85       85/225      70/170      85/140     235/235      75/75   
+Coatl + Rabbit + Chimera Fusion + Chimera Fusion [A]           240    95/95       95/95       95/95       95/95      180/235      45/135  
+Coatl + Rabbit + Chimera Fusion [AA]                           225   105/95       75/215      30/165      95/95      205/235      35/135  
+Apprentice + Rabbit + Chimera Fusion + Chimera Fusion [A]      275    85/95      265/265     205/205      85/85       90/255      55/95   
+Apprentice + Rabbit + Chimera Fusion [AA]                      230    25/75       55/75      170/170      75/85      105/200      35/125  
+Swordknight + Rabbit + Chimera Fusion + Chimera Fusion [A]     260    10/95      175/245     200/200     140/140     225/225      95/95   
+Swordknight + Rabbit + Chimera Fusion [AA]                     285    10/85      175/220     280/280     130/130     125/220      45/55   
+mean, 3 engine cards (n=4)                                     244    56/85       98/184     138/196      96/112     168/222      48/98   
+mean, 4 engine cards (n=4)                                     262    50/92      168/192     186/186     115/115     158/216      62/98   
+
+TOTAL (board + 25 a kept non-engine card): no hand trap, then after each card or pair, blind/aware   [8 hands]
+hand                                                          none         Ash      Veiler        Ogre       Droll     Meister      Nibiru
+Swordknight + Gazelle + Chimera Fusion + Chimera Fusion [A]    300    35/110     160/165     270/270     165/165     160/175      80/90   
+Swordknight + Gazelle + Chimera Fusion [AA]                    285   135/135     135/275     120/220     135/190     260/260     125/125  
+Coatl + Rabbit + Chimera Fusion + Chimera Fusion [A]           265   120/120     120/120     120/120     120/120     205/235      70/160  
+Coatl + Rabbit + Chimera Fusion [AA]                           275   130/145     125/265      80/215     145/145     230/285      85/185  
+Apprentice + Rabbit + Chimera Fusion + Chimera Fusion [A]      300   110/120     290/290     230/230     110/110     115/255      80/120  
+Apprentice + Rabbit + Chimera Fusion [AA]                      280    75/125     105/125     220/220     125/135     155/250      85/175  
+Swordknight + Rabbit + Chimera Fusion + Chimera Fusion [A]     285    35/120     175/270     225/225     165/165     250/250      95/95   
+Swordknight + Rabbit + Chimera Fusion [AA]                     335    60/135     200/270     305/305     180/180     175/270      95/105  
+mean, 3 engine cards (n=4)                                     294   100/135     141/234     181/240     146/162     205/266      98/148  
+mean, 4 engine cards (n=4)                                     288    75/118     186/211     211/211     140/140     182/229      81/116  
+
+SEED SCATTER (total): what each seed reached, per search
+Swordknight + Gazelle + Chimera Fusion + Chimera Fusion [A]  unaided: 125/260/300   rabbit: 220/220/250   swordknight: 300/250/300
+Swordknight + Gazelle + Chimera Fusion [AA]                  unaided: 225/235/245   rabbit: 240/285/250   swordknight: 275/285/195
+Coatl + Rabbit + Chimera Fusion + Chimera Fusion [A]         unaided: 130/160/110   rabbit: 265/265/250   swordknight: 110/100/110
+Coatl + Rabbit + Chimera Fusion [AA]                         unaided: 175/185/135   rabbit: 275/220/275   swordknight: 245/270/275
+Apprentice + Rabbit + Chimera Fusion + Chimera Fusion [A]    unaided: 300/100/140   rabbit: 265/245/245   swordknight: 290/195/100
+Apprentice + Rabbit + Chimera Fusion [AA]                    unaided: 175/125/145   rabbit: 270/265/265   swordknight: 280/270/280
+Swordknight + Rabbit + Chimera Fusion + Chimera Fusion [A]   unaided: 270/280/160   rabbit: 250/230/250   swordknight: 285/270/285
+Swordknight + Rabbit + Chimera Fusion [AA]                   unaided: 335/235/295   rabbit: 275/275/275   swordknight: 260/270/260
+spread between seeds of one search: median 38, max 200, over 24 searches
+
+WHERE EACH LANDED on the best line (in answer to what, after how many of our actions)
+Swordknight + Gazelle + Chimera Fusion + Chimera Fusion [A]  Ash: Swordknight @3 | Veiler: Apprentice @28 | Ogre: Toon World @50 | Droll: Berfomet @9 | Meister: Chimera Fusion @31 | Nibiru: Dark-Eyes Illusion @46
+Swordknight + Gazelle + Chimera Fusion [AA]                  Ash: Rabbit @18 | Veiler: Rabbit @18 | Ogre: A Bao A Qu, the Li @71 | Droll: Toon World @22 | Meister: Chimera Fusion @68 | Nibiru: A Bao A Qu, the Li @71
+Coatl + Rabbit + Chimera Fusion + Chimera Fusion [A]         Ash: Rabbit @3 | Veiler: Card#0 @2 | Ogre: A Bao A Qu, the Li @82 | Droll: Toon World @7 | Meister: Fleeting Phantom M @69 | Nibiru: Fleeting Phantom M @72
+Coatl + Rabbit + Chimera Fusion [AA]                         Ash: Rabbit @3 | Veiler: Card#0 @2 | Ogre: A Bao A Qu, the Li @77 | Droll: Rabbit @21 | Meister: Fleeting Phantom M @65 | Nibiru: A Bao A Qu, the Li @77
+Apprentice + Rabbit + Chimera Fusion + Chimera Fusion [A]    Ash: Berfomet @15 | Veiler: Chimera Fusion @25 | Ogre: Toon World @72 | Droll: Apprentice @6 | Meister: Chimera Fusion @27 | Nibiru: Dark-Eyes Illusion @47
+Apprentice + Rabbit + Chimera Fusion [AA]                    Ash: Swordknight @9 | Veiler: Berfomet @13 | Ogre: Toon World @71 | Droll: Apprentice @6 | Meister: Chimera Fusion @29 | Nibiru: Dark-Eyes Illusion @45
+Swordknight + Rabbit + Chimera Fusion + Chimera Fusion [A]   Ash: Swordknight @3 | Veiler: Dark-Eyes Illusion @40 | Ogre: Toon World @66 | Droll: Berfomet @9 | Meister: Fleeting Phantom M @77 | Nibiru: Dark-Eyes Illusion @40
+Swordknight + Rabbit + Chimera Fusion [AA]                   Ash: Swordknight @3 | Veiler: Dark-Eyes Illusion @44 | Ogre: Evil Box @70 | Droll: Berfomet @9 | Meister: Gazelle @37 | Nibiru: Dark-Eyes Illusion @44
+
+SECONDS a hand, one process: mean 1776, max 2318, sum 14207
+
 ################ step 1 (1) against the same hands at the default answer search (2): same openings
 
 BOARD ALONE, blind/aware: s1_answer_test.json (1) and s1_control_default.json (2)
@@ -528,6 +580,30 @@ mean, s2_apprentice_all.json       234    24/26       46/47       94/108      49
 mean, s2_apprentice.json           234    28/24       28/44      104/116      40/49      179/196      32/80   
 (1) higher/lower, blind            0/0         0/2         3/0         0/2         3/0         0/0         0/0
 
+################ s2_third_fusion: every known line at the short budget (1) against the default answer search (2)
+
+BOARD ALONE, blind/aware: s2_third_fusion_all.json (1) and s2_third_fusion.json (2)
+                                                                none         Ash      Veiler        Ogre       Droll     Meister      Nibiru
+Swordknight + Gazelle + Chimera Fusion + Chimera Fusion [A]  1   275    10/85      135/165     245/245     140/140     135/150      55/65   
+                                                             2   275    10/85      135/135     235/235     140/140     135/150      55/65   
+Swordknight + Gazelle + Chimera Fusion [AA]                  1   235    85/85       85/225      70/170      85/140     235/235      75/75   
+                                                             2   235    85/85       85/195      70/195      75/140     235/235      65/65   
+Coatl + Rabbit + Chimera Fusion + Chimera Fusion [A]         1   240    95/95       95/95       95/95       95/95      180/235      45/135  
+                                                             2   240   150/150      70/95       85/95        5/95      180/180      45/135  
+Coatl + Rabbit + Chimera Fusion [AA]                         1   225   105/95       75/215      30/165      95/95      205/235      35/135  
+                                                             2   225    80/95       55/75       30/165      65/95      235/235      35/135  
+Apprentice + Rabbit + Chimera Fusion + Chimera Fusion [A]    1   275    85/95      265/265     205/205      85/85       90/255      55/95   
+                                                             2   275    65/65      265/265     205/205      85/85       90/255      55/55   
+Apprentice + Rabbit + Chimera Fusion [AA]                    1   230    25/75       55/75      170/170      75/85      105/200      35/125  
+                                                             2   230    25/100      25/65      185/185      55/65      105/115      35/125  
+Swordknight + Rabbit + Chimera Fusion + Chimera Fusion [A]   1   260    10/95      175/245     200/200     140/140     225/225      95/95   
+                                                             2   260    10/85       10/255     210/210     110/145     225/225      95/95   
+Swordknight + Rabbit + Chimera Fusion [AA]                   1   285    10/85      175/220     280/280     130/130     125/220      45/55   
+                                                             2   285    10/130     175/210     285/285     125/125     125/220      45/55   
+mean, s2_third_fusion_all.json                                   253    53/89      132/188     162/191     106/114     162/219      55/98   
+mean, s2_third_fusion.json                                       253    54/99      102/162     163/197      82/111     166/202      54/91   
+(1) higher/lower, blind                                          0/0         2/1         4/0         2/3         6/0         0/1         1/0
+
 ################ s2_third_fusion, each pair of monsters with two Chimera Fusion (1) and with one and an Ash Blossom in its place (2)
 
 BOARD ALONE, blind/aware: first of each two (1) and second of each two (2)
@@ -543,4 +619,20 @@ Swordknight + Rabbit + Chimera Fusion   1   260    10/85       10/255     210/21
 mean, first of each two                     262    59/96      120/188     184/186      85/116     158/202      62/88   
 mean, second of each two                    244    50/102      85/136     142/208      80/106     175/201      45/95   
 (1) higher/lower, blind                     3/1         2/1         3/1         3/1         2/2         1/3         3/1
+
+################ s2_third_fusion_all, each pair of monsters with two Chimera Fusion (1) and with one and an Ash Blossom in its place (2)
+
+BOARD ALONE, blind/aware: first of each two (1) and second of each two (2)
+                                           none         Ash      Veiler        Ogre       Droll     Meister      Nibiru
+Swordknight + Gazelle + Chimera Fusion  1   275    10/85      135/165     245/245     140/140     135/150      55/65   
+                                        2   235    85/85       85/225      70/170      85/140     235/235      75/75   
+Coatl + Rabbit + Chimera Fusion         1   240    95/95       95/95       95/95       95/95      180/235      45/135  
+                                        2   225   105/95       75/215      30/165      95/95      205/235      35/135  
+Apprentice + Rabbit + Chimera Fusion    1   275    85/95      265/265     205/205      85/85       90/255      55/95   
+                                        2   230    25/75       55/75      170/170      75/85      105/200      35/125  
+Swordknight + Rabbit + Chimera Fusion   1   260    10/95      175/245     200/200     140/140     225/225      95/95   
+                                        2   285    10/85      175/220     280/280     130/130     125/220      45/55   
+mean, first of each two                     262    50/92      168/192     186/186     115/115     158/216      62/98   
+mean, second of each two                    244    56/85       98/184     138/196      96/112     168/222      48/98   
+(1) higher/lower, blind                     3/1         1/2         3/0         3/1         3/0         1/3         3/1
 
