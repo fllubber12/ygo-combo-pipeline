@@ -31,7 +31,9 @@ Zach then set the scale: a full combo is about five hand traps, which is 50 a ca
 through says an engine card in hand is worth less than a hand trap in hand. Zach
 called that wrong and kept 25 ("25 stays"). At 25 the count holds 18 to 19 engine
 cards against all 17 hand traps and 24 to 27 against 11 or 6, where the 14-non-engine
-list is best: the ranking turns on what the opponent is taken to hold.
+list is best: the ranking turns on what the opponent is taken to hold. Zach then set
+the opponent at roughly 18 hand traps ("The opponent, answered"), so the answer as it
+stands is the imported core with as many non-engine cards as the build space allows.
 
 ## The question
 
@@ -1779,7 +1781,56 @@ Nibiru as plain non-engine cards.
 
 **Proposed next, not ruled.** Zach's answer on the opponent: all 17 as ruled, a
 lighter list, or a mix of opponents with a share for each. The count takes any of
-them in a minute.
+them in a minute. (Answered: next section.)
+
+### The opponent, answered: roughly 18 hand traps (2026-12-03)
+
+Zach: "WE'll assume our oppnent is on roughly 18 hand traps". So the opponent stays
+the heavy one: his 17 cards, give or take one. The count was run once more at 25 with
+an eighteenth (a third Infinite Impermanence, my choice of card), in the same archive
+(`std_18.txt`, `open_18.txt`). At 18 they hold none in 4.0% of games and two or more in
+76%.
+
+| | Against 17 | Against 18 |
+|---|---|---|
+| Best of the 378 lists | imported core, Apprentice and One for One out, two field fetchers, 19 non-engine: 92.6 | the same list: 89.3 |
+| Imported list as it is | 89.7, rank 50 | 86.4, rank 30 |
+| 14-non-engine list as it is | 87.7, rank 114 | 82.4, rank 157 |
+| One more Apprentice | -1.0 to -1.4 | -1.5 to -1.6 |
+| One for One | -0.6, -1.3 | -0.6, -1.3 |
+| One more Bifrost; Terraforming | -1.2 to -1.6 | -1.2 to -1.7 |
+| A second or third Chimera Fusion | -2.1 to -2.5 | -2.1 to -2.5 |
+| The two extra Swordknight and two extra Coatl | -2.7 | -3.5 |
+| Best list with a second hand trap taking everything / nothing more | the same list / imported core at 19 non-engine with two Apprentice | the same list / imported core at 19 non-engine with one Apprentice and One for One |
+
+**The answer under the rulings as they stand** (going first; 25 a kept card; the
+opponent on 17 to 18 hand traps used at the best moment; the build space as ruled):
+
+- **The imported core with as many non-engine cards as the build space allows.** From
+  the imported list that is One for One and one of Terraforming or Bifrost out, and
+  two more non-engine cards in (it runs two Veiler and two Impermanence; the build
+  space has room for a third of each). Worth about 3 points in 90: 7 from cards kept,
+  counted exactly, less 4 of board, which is measured.
+- **The Chimera package does not earn its slots against this opponent**: the
+  14-non-engine list is 2 to 4 behind the imported list and 5 to 7 behind the best.
+  Against 11 hand traps or fewer it is the best list (section above).
+- **A second and third Chimera Fusion, and more fetchers, lose a slot at every
+  opponent and every weight tried.**
+- The best list sits at the edge of the build space, 19 non-engine cards. With that
+  edge opened the count at 18 is within half a point from 17 to 19 engine cards and
+  does not tell three starters from nine. That part is not to be trusted: the count
+  does not see what is left in the Deck, and counts Comic Cat and the other cards
+  never scored against these hand traps as nothing.
+
+**How far to trust it.** The order at the top does not turn on the share for a second
+hand trap (same core and non-engine count from 0 to 1). The sizes are small: the
+whole range is 16 to 18 points and the lists near the top are within a point of each
+other. The limits listed under "Step 3, run" stand.
+
+**Proposed next, not ruled.** Nothing more is needed for this answer. To look past
+the edge of the build space Zach would name more non-engine cards to allow. To size
+the differences better than a few points: the extender hands against pairs of hand
+traps, the wider opponent search (`--keep`), and step 4.
 
 
 1. **Decide how hands are searched.** The one-card hands have now been run both ways
