@@ -1895,6 +1895,55 @@ them, did not. One Rabbit comes out best on the second count and is not offered 
 for that reason. The second column's kinds rest on one or two hands each, and
 Coatl with Toon World, never scored, uses Swordknight with Toon World.
 
+### Chimera Fusion: how often it is live (2026-12-03)
+
+Told that a second and third Chimera Fusion do not earn a slot because the card
+matters in about one hand in 17, Zach: "I find it highl y suspicious that one hand in
+17 works with chimera fusion, there's no way that's true, according to analysis I've
+run previously with 3 chimera fusions and roughly 22ish targets it has a greater than
+90% chance of resolving".
+
+**Both numbers are right and they are not the same number.** Five cards of 40, counted
+exactly:
+
+| Chimera Fusion copies | A copy is in the opening hand | With at least one of 22 targets | With at least two of 22 | With at least two of the 15 monsters scored |
+|---|---|---|---|---|
+| 1 | 12.5% | 12.1% | 9.9% | 6.3% |
+| 2 | 23.7% | 23.1% | 18.9% | 12.1% |
+| 3 | 33.8% | 32.9% | 27.2% | 17.5% |
+
+Of the hands that hold a copy, 97% hold a target and 80% hold two: that is his "more
+than 90%", the card is almost never dead. It is in the opening hand a third of the
+time at most. The "one in 17" was the last column at one copy, the narrowest reading
+there is. What his 22 targets are has not been asked.
+
+**The narrow reading was wrong for the count.** Only hands with Chimera Fusion and two
+of 15 engine monsters were credited. One scored hand has it with a single monster:
+Swordknight, Chimera Fusion and three hand traps (`pilot`). Beside Swordknight alone
+it keeps 105 after Ghost Ogre against 10 and 75 after Veiler against 15, and nothing
+more after Ash. It does it by fusing with hand traps from the hand: one is kept where
+three were. The card's text allows any monsters "including a Beast or Fiend monster".
+
+**Counted again with that hand as a kind** (a starter with Chimera Fusion; inputs and
+tables in [hand_kinds_fusion_2026-12-03.tar.gz](hand_kinds_fusion_2026-12-03.tar.gz)):
+a second and a third copy still cost 2.0 to 2.4 each in place of a non-engine card,
+and at 17 non-engine cards every one of the best lists holds one copy. Three things
+make that so. A copy is in the opening hand in one hand in eight, one in four or one in
+three. When it is there beside a starter the board is 57 on average where the starter
+alone makes 37. And the line that makes those 20 points pays two hand traps for them,
+50 points at 25 a card.
+
+**This is the least settled finding here, not a settled one.** It rests on one hand,
+with one starter, at the default answer search, which showed half of what One for One
+does. Chimera Fusion beside each starter has never been scored under every known line,
+and a hand of three playable cards is valued as its best two, so Chimera Fusion beside
+a starter and an extender adds nothing in the count.
+
+**Proposed next, not ruled.** Score it: Chimera Fusion beside Rabbit, Swordknight,
+Coatl and Apprentice, each with three hand traps, and the same four with a hand trap
+in its place, under every known line against the six cards. Eight hands; step 2 took
+about 13 minutes of eight workers for a group that size.
+
 
 1. **Decide how hands are searched.** The one-card hands have now been run both ways
    and each way wins somewhere. Options: run the two-card hands both ways and keep the
