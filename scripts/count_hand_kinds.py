@@ -1,0 +1,400 @@
+#!/usr/bin/env python3
+"""Rank lists against the opponent's hand traps by counting. Scores nothing.
+
+For every list in a hand-kinds file (config/*_hand_kinds.json: cores, and the copies to
+vary on each), counts exactly how often it opens each kind of hand and how often the
+opponent holds each combination of hand traps, and values every hand from the hands
+score_hand_traps.py has already scored (src/ygo_combo/hand_kinds.py says how). Prints:
+
+1. Each kind's numbers and how many scored hands they rest on.
+2. The two shares the count needs and where they come from: what a second hand trap
+   leaves, and what the card that draws leaves when it is not answered.
+3. How many hand traps the opponent holds, and what each kind is worth against that.
+4. The lists ranked, what each varied card does, and how often two lists open each kind.
+5. How the ranking moves with the points for a kept card and with the second-hit share.
+
+Usage:
+    python scripts/count_hand_kinds.py --config config/toon_chimera_hand_kinds.json \\
+        --space config/toon_chimera_build_space.json \\
+        --scores results/toon_chimera_hand_traps/s2_apprentice_all.json ... \\
+        --pairs results/toon_chimera_hand_traps/g3_second_line.json \\
+        --draws results/toon_chimera_hand_traps/g4_fuwalos.json
+"""
+
+import argparse
+import itertools
+import json
+import sqlite3
+import sys
+from collections.abc import Mapping, Sequence
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import read_hand_trap_run as reader
+
+from ygo_combo.build_search import BLANK, Space
+from ygo_combo.engine.bindings import TYPE_MONSTER
+from ygo_combo.engine.paths import CDB_PATH
+from ygo_combo.hand_kinds import (
+    NO_HAND_TRAP,
+    CardClass,
+    Fill,
+    Kind,
+    ListNumbers,
+    Measurement,
+    Model,
+    kind_rows,
+    list_numbers,
+    share_kept,
+    summarize,
+)
+
+
+def monsters_among(names: Sequence[str], db_path: Path) -> set[str]:
+    """The names that are Monster Cards, from the card database."""
+    conn = sqlite3.connect(db_path.resolve().as_uri() + "?mode=ro", uri=True)
+    try:
+        marks = ",".join("?" * len(names))
+        rows = conn.execute(
+            f"SELECT t.name, d.type FROM datas d JOIN texts t ON d.id = t.id WHERE t.name IN ({marks})",
+            list(names)).fetchall()
+    finally:
+        conn.close()
+    missing = set(names) - {name for name, _ in rows}
+    if missing:
+        raise SystemExit(f"Not in {db_path.name}: {sorted(missing)}")
+    return {name for name, kind in rows if kind & TYPE_MONSTER}
+
+
+def card_classes(space: Space, config: Mapping, monsters: set[str]) -> dict[str, CardClass]:
+    """Each engine card's class, from the roles in the hand-kinds file."""
+    role_of = {name: role for role, names in config["roles"].items() for name in names}
+    unknown = (set(role_of) | set(config["fusion_materials"])) - set(space.types)
+    if unknown:
+        raise SystemExit(f"Not in the build space: {sorted(unknown)}")
+    return {name: CardClass(role_of.get(name), name in config["fusion_materials"], name in monsters)
+            for name in space.types if name != BLANK}
+
+
+def measurements(paths: Sequence[str], classes: Mapping[str, CardClass], config: Mapping,
+                 kept: float) -> list[Measurement]:
+    """Every scored hand as its engine cards and its blind numbers against each card."""
+    opponent = config["opponent"]
+    found = []
+    for path in paths:
+        for record in json.loads(Path(path).read_text()):
+            if "best_line" not in record:
+                continue
+            engine = [classes[card] for card in record["hand"] if card in classes]
+            total, board = reader.unhit(record, kept)
+            columns = {NO_HAND_TRAP: (board, (total - board) / kept)}
+            for card, entry in record["cards"].items():
+                if card == opponent["draws"] or card in opponent["same_as"]:
+                    continue
+                total, board = reader.after(record, entry, "blind", kept)
+                columns[card] = (board, (total - board) / kept)
+            found.append(Measurement(
+                summarize(engine, config["starting_roles"]), len(record["hand"]) - len(engine),
+                (record.get("answers") or {}).get("with") == "all", columns))
+    return found
+
+
+def second_hit_share(paths: Sequence[str], kept: float) -> tuple[float, float, int, int]:
+    """What two cards leave of what the worse of them alone left.
+
+    Returns (share, share as scored, hands, pairs). In the share used, two cards never
+    leave more than the worse of them alone: the opponent need not use the second. As
+    scored, some pairs do leave more, which is the search and not the cards.
+    """
+    pairs, raw, hands = [], [], 0
+    for path in paths:
+        for record in json.loads(Path(path).read_text()):
+            if "best_line" not in record or not record.get("pairs"):
+                continue
+            hands += 1
+            alone = {card: reader.after(record, entry, "blind", kept)[1]
+                     for card, entry in record["cards"].items()}
+            for pair, entry in record["pairs"].items():
+                worse = min(alone[card] for card in pair.split(" + "))
+                after = reader.after(record, entry, "blind", kept)[1]
+                pairs.append((min(worse, after), worse))
+                raw.append((after, worse))
+    return share_kept(pairs), share_kept(raw), hands, len(pairs)
+
+
+def unanswered_draws_share(paths: Sequence[str], card: str, price: float,
+                           kept: float) -> tuple[float, int]:
+    """What the card that draws leaves of a board, the price of each draw taken off."""
+    pairs = []
+    for path in paths:
+        for record in json.loads(Path(path).read_text()):
+            results = [result for result in record.get("cards", {}).get(card, {}).get("against", {}).values()
+                       if result["price"] == price and not result["we_answered_with"]]
+            if "best_line" not in record or not results:
+                continue
+            chosen = max(results, key=lambda result: result["worth"])
+            left = reader.both(chosen, kept)[1] - price * chosen["opponent_draws"]
+            pairs.append((max(0.0, left), reader.unhit(record, kept)[1]))
+    return share_kept(pairs), len(pairs)
+
+
+def lists_of(space: Space, config: Mapping) -> list[tuple[str, dict, tuple]]:
+    """(core name, the varied copies, build) for every list inside the build space."""
+    varied = list(config["vary"])
+    found = []
+    for core, copies in config["cores"].items():
+        for choice in itertools.product(*(config["vary"][name] for name in varied)):
+            cards = {**copies, **dict(zip(varied, choice))}
+            blanks = config["deck_size"] - sum(cards.values())
+            build = space.build({**cards, BLANK: blanks})
+            if blanks >= 0 and space.allowed(build):
+                found.append((core, dict(zip(varied, choice)), build))
+    return found
+
+
+def fill_of(blanks: int, order: Sequence[str], answer: str, monsters: set[str]) -> Fill:
+    """A list's non-engine cards, taken in the build space's order."""
+    cards = order[:blanks]
+    if len(cards) < blanks:
+        raise SystemExit(f"{blanks} non-engine cards wanted, {len(order)} in non_engine_fill")
+    answers = cards.count(answer)
+    monster_cards = sum(1 for card in cards if card in monsters and card != answer)
+    return Fill(answers, monster_cards, blanks - answers - monster_cards)
+
+
+def by_count(parts: Sequence[float], chances: Sequence[float]) -> list[float]:
+    """Averages given the opponent holds 0, 1, 2 and 3 or more hand traps."""
+    groups = [(0, 1), (1, 2), (2, 3), (3, len(parts))]
+    return [sum(parts[low:high]) / sum(chances[low:high]) for low, high in groups]
+
+
+def print_kinds(model: Model, config: Mapping) -> None:
+    columns = [NO_HAND_TRAP] + [card for card in model.opponent if card != model.draws]
+    print("1. KINDS: the board with no hand trap and after each card, blind; mean of the scored hands"
+          "\n   that are exactly the kind (how many); * = scored at the default answer search only")
+    print(f"   {'':47s}" + "".join(f"{reader.label(c) if c != NO_HAND_TRAP else 'none':>10s}" for c in columns)
+          + "   cards used, none / Ash")
+    for kind in model.kinds:
+        row = model.rows[kind.row]
+        cells = "".join(f"{row[c].board:5.0f}({row[c].hands}){'' if row[c].full_search else '*':1s} "
+                        for c in columns)
+        used = f"{row[NO_HAND_TRAP].used:.1f} / {row[config['opponent']['answer']].used:.1f}"
+        note = f"   as {kind.scored_as}" if kind.scored_as else ""
+        print(f"   {kind.name:47s}{cells}  {used}{note}")
+
+
+def print_kind_worth(model: Model, fill: Fill, weight: float) -> None:
+    chances = model.chances()
+    print("\n3. THE OPPONENT holds 0 to 5 hand traps: " + ", ".join(f"{chance:.1%}" for chance in chances))
+    print(f"   Each kind's board against all of it, and given they hold 0, 1, 2, 3 or more; the rest of the"
+          f"\n   hand non-engine cards of a list with {fill.cards}; value = board + {weight:g} a card kept")
+    print(f"   {'':47s} {'board':>6s} {'0':>5s} {'1':>5s} {'2':>5s} {'3+':>5s} {'kept':>5s} {'value':>6s}")
+    table = []
+    for kind in model.kinds:
+        worth = model.worth(kind, model.hand_size - len(kind.roles) - kind.materials, fill, False)
+        table.append((worth.value(weight), kind.name, worth))
+    for value, name, worth in sorted(table, reverse=True):
+        parts = by_count(worth.board, chances)
+        print(f"   {name:47s} {sum(worth.board):6.1f} " + " ".join(f"{part:5.0f}" for part in parts)
+              + f" {sum(worth.kept):5.2f} {value:6.1f}")
+
+
+def label(core: str, choice: Mapping[str, int], build: Sequence[int]) -> str:
+    return f"{core:14s} " + " ".join(f"{copies:>3d}" for copies in choice.values()) + f" {build[-1]:>4d}"
+
+
+def print_lists(lists: Sequence[tuple], numbers: Sequence[ListNumbers], chances: Sequence[float],
+                config: Mapping, weight: float, top: int) -> None:
+    varied = list(config["vary"])
+    order = sorted(range(len(lists)), key=lambda index: -numbers[index].value)
+    rank = {index: place for place, index in enumerate(order, 1)}
+    as_is = [index for index, (core, choice, _) in enumerate(lists)
+             if all(config["cores"][core][name] == copies for name, copies in choice.items())]
+    print(f"\n4. LISTS at {weight:g} a kept card: {len(lists)} lists, {config['deck_size']} cards. Copies of "
+          + ", ".join(varied) + "; non-engine cards (NE)."
+          "\n   Value = board + points for cards kept. Then the board given the opponent holds 0, 1, 2, 3+.")
+    print(f"   {'rank':>4s} {'core':14s} " + " ".join(f"{name[:3]:>3s}" for name in varied)
+          + f" {'NE':>4s} {'value':>6s} {'board':>6s} {'kept':>5s}   {'0':>4s} {'1':>4s} {'2':>4s} {'3+':>4s}")
+
+    def line(index: int) -> str:
+        core, choice, build = lists[index]
+        number = numbers[index]
+        return (f"   {rank[index]:4d} {label(core, choice, build)} {number.value:6.1f} {sum(number.board):6.1f} "
+                f"{sum(number.kept):5.2f}   "
+                + " ".join(f"{part:4.0f}" for part in by_count(number.board, chances)))
+
+    for index in order[:top]:
+        print(line(index))
+    print("   ...")
+    for index in order[-3:]:
+        print(line(index))
+    print("   the cores as they are:")
+    for index in as_is:
+        print(line(index))
+
+    print("\n   WHAT EACH CARD DOES: mean value of a core's lists with that many copies (and how many lists)")
+    for core in config["cores"]:
+        members = [index for index, (name, _, _) in enumerate(lists) if name == core]
+        print(f"   {core}: {len(members)} lists, mean {sum(numbers[i].value for i in members) / len(members):.1f}")
+        for name in varied:
+            bits = []
+            for copies in config["vary"][name]:
+                chosen = [numbers[i].value for i in members if lists[i][1][name] == copies]
+                if chosen:
+                    bits.append(f"{copies}: {sum(chosen) / len(chosen):.1f} ({len(chosen)})")
+            print(f"      {name:24s} " + "   ".join(bits))
+
+    shown = as_is + [order[0]]
+    print("\n   HOW OFTEN each list opens a hand valued as each kind: " + "; ".join(
+        f"({place}) {'the best list' if index == order[0] else lists[index][0] + ' as it is'}"
+        for place, index in enumerate(shown, 1)))
+    names = sorted({name for index in shown for name in numbers[index].kinds},
+                   key=lambda name: (-numbers[order[0]].kinds.get(name, 0.0), name))
+    for name in names:
+        print(f"   {name:47s} " + " ".join(f"{numbers[index].kinds.get(name, 0.0):6.1%}" for index in shown))
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--config", required=True, help="A hand-kinds file (config/*_hand_kinds.json)")
+    parser.add_argument("--space", required=True, help="The build-space file (config/*_build_space.json)")
+    parser.add_argument("--scores", nargs="+", required=True, help="Result files of score_hand_traps.py")
+    parser.add_argument("--pairs", nargs="+", required=True,
+                        help="Result files with hands scored against two cards, for the second-hit share")
+    parser.add_argument("--draws", nargs="+", required=True,
+                        help="Result files with hands scored against the card that draws")
+    parser.add_argument("--draw-price", type=float, default=50, help="The price a draw was scored at (default: 50)")
+    parser.add_argument("--kept", type=float, default=25,
+                        help="Points a non-engine card in hand was scored at in the result files (default: 25)")
+    parser.add_argument("--weight", type=float, default=25, help="Points for a kept card in the tables (default: 25)")
+    parser.add_argument("--weights", default="10,15,20,25,35,50",
+                        help="Weights to compare (default: 10,15,20,25,35,50)")
+    parser.add_argument("--second-hits", default="0,1",
+                        help="Second-hit shares to compare with the measured one (default: 0,1)")
+    parser.add_argument("--top", type=int, default=12, help="Lists to print from the top (default: 12)")
+    args = parser.parse_args()
+
+    config = json.loads(Path(args.config).read_text())
+    space_file = json.loads(Path(args.space).read_text())
+    space = Space.from_file(space_file)
+    opponent = config["opponent"]
+    order = space_file["non_engine_fill"]
+    monsters = monsters_among([name for name in space.types if name != BLANK] + sorted(set(order)), CDB_PATH)
+    classes = card_classes(space, config, monsters)
+    kinds = [Kind.from_file(kind) for kind in config["kinds"]]
+    cards: dict[str, int] = {}
+    for card, copies in opponent["cards"].items():
+        name = opponent["same_as"].get(card, card)
+        cards[name] = cards.get(name, 0) + copies
+    monster_roles = tuple(role for role, names in config["roles"].items() if all(n in monsters for n in names))
+
+    scored = measurements(args.scores, classes, config, args.kept)
+    rows = kind_rows(kinds, scored)
+    second_hit, as_scored, pair_hands, pairs = second_hit_share(args.pairs, args.kept)
+    unanswered, draw_hands = unanswered_draws_share(args.draws, opponent["draws"], args.draw_price, args.kept)
+
+    def model_with(share: float) -> Model:
+        return Model(kinds=kinds, rows=rows, opponent=cards, deck_size=opponent["deck_size"],
+                     draws=opponent["draws"], second_hit=share, unanswered_draws=unanswered,
+                     monster_roles=monster_roles, hand_size=opponent["hand_size"])
+
+    model = model_with(second_hit)
+    print(f"{len(scored)} scored hands read from {len(args.scores)} files; "
+          f"{sum(1 for m in scored if any(k.is_exactly(m.hand) for k in kinds))} are exactly one of the "
+          f"{len(kinds)} kinds\n")
+    print_kinds(model, config)
+    print(f"\n2. SHARES\n   A second hand trap leaves {second_hit:.2f} of what the worse of the two alone left "
+          f"({pair_hands} hands, {pairs} pairs of cards;\n   {as_scored:.2f} as scored, before holding a pair to"
+          f" no more than the worse card alone; applied once for each hand trap\n   after the first)."
+          f"\n   {reader.label(opponent['draws'])} not answered leaves {unanswered:.2f} of the board "
+          f"({draw_hands} hands at {args.draw_price:g} a draw, the price taken off)."
+          f"\n   Answered by our {reader.label(opponent['answer'])}, it leaves the board and costs that card.")
+
+    lists = lists_of(space, config)
+    fills = [fill_of(build[-1], order, opponent["answer"], monsters) for _, _, build in lists]
+    reference = next(fill for (core, choice, _), fill in zip(lists, fills)
+                     if all(config["cores"][core][n] == c for n, c in choice.items()) and core == list(config["cores"])[-1])
+    print_kind_worth(model, reference, args.weight)
+
+    weights = sorted({args.weight, *(float(weight) for weight in args.weights.split(","))})
+    class_list = [classes.get(name) for name in space.types]
+
+    def all_numbers(m: Model) -> list[dict[float, ListNumbers]]:
+        return [list_numbers(m, class_list, build, fill, weights, config["starting_roles"])
+                for (_, _, build), fill in zip(lists, fills)]
+
+    measured = all_numbers(model)
+    print_lists(lists, [numbers[args.weight] for numbers in measured], model.chances(), config,
+                args.weight, args.top)
+
+    print_one_more_copy(lists, measured, config, weights)
+
+    print("\n5. HOW THE RANKING MOVES with the points for a kept card and the second-hit share"
+          f"\n   (the measured share is {second_hit:.2f}; 0 = a second hand trap takes everything, 1 = it takes"
+          " nothing more).\n   The best list, its lead over each core as it is, and where the best list of"
+          f" the main table\n   ({args.weight:g} a card, measured share) then ranks.")
+    varied = list(config["vary"])
+    head = order_of(measured, args.weight)[0]
+    as_is = [index for index, (core, choice, _) in enumerate(lists)
+             if all(config["cores"][core][name] == copies for name, copies in choice.items())]
+    print(f"   {'kept':>5s} {'share':>6s}  {'core':14s} " + " ".join(f"{name[:3]:>3s}" for name in varied)
+          + f" {'NE':>4s} {'value':>6s}  " + "  ".join(f"{'over ' + lists[i][0]:>20s}" for i in as_is)
+          + "  main best ranks")
+    for share in [second_hit, *(float(value) for value in args.second_hits.split(",") if value)]:
+        numbers = measured if share == second_hit else all_numbers(model_with(share))
+        for weight in weights:
+            ranked = order_of(numbers, weight)
+            best = ranked[0]
+            core, choice, build = lists[best]
+            print(f"   {weight:5g} {share:6.2f}  {label(core, choice, build)} {numbers[best][weight].value:6.1f}  "
+                  + "  ".join(f"{numbers[best][weight].value - numbers[i][weight].value:20.1f}" for i in as_is)
+                  + f"  {ranked.index(head) + 1:4d}")
+    return 0
+
+
+def print_one_more_copy(lists: Sequence[tuple], numbers: Sequence[Mapping[float, ListNumbers]],
+                        config: Mapping, weights: Sequence[float]) -> None:
+    """What one more copy of each varied card is worth at each weight, and the cores against each other."""
+    varied = list(config["vary"])
+    where = {(core, tuple(choice.values())): index for index, (core, choice, _) in enumerate(lists)}
+
+    def mean_gain(pairs: Sequence[tuple[int, int]], weight: float) -> float:
+        return sum(numbers[more][weight].value - numbers[fewer][weight].value
+                   for fewer, more in pairs) / len(pairs)
+
+    print("\n   ONE MORE COPY in place of a non-engine card: mean change in value over the pairs of lists"
+          "\n   that differ by that copy alone (pairs), at each number of points for a kept card")
+    print(f"   {'':14s} {'':30s} {'pairs':>5s} " + " ".join(f"{weight:>6g}" for weight in weights))
+    for core in config["cores"]:
+        for position, name in enumerate(varied):
+            for copies in config["vary"][name][1:]:
+                pairs = []
+                for (other, choice), index in where.items():
+                    fewer = (*choice[:position], copies - 1, *choice[position + 1:])
+                    if other == core and choice[position] == copies and (core, fewer) in where:
+                        pairs.append((where[(core, fewer)], index))
+                if pairs:
+                    step = f"{name}, copy {copies}"
+                    print(f"   {core:14s} {step:30s} {len(pairs):5d} "
+                          + " ".join(f"{mean_gain(pairs, weight):+6.1f}" for weight in weights))
+    first, second = list(config["cores"])
+    pairs = [(index, where[(second, choice)]) for (core, choice), index in where.items()
+             if core == first and (second, choice) in where]
+    if pairs:
+        changes = ", ".join(f"{config['cores'][second][name] - copies:+d} {name}"
+                            for name, copies in config["cores"][first].items()
+                            if name not in varied and config["cores"][second][name] != copies)
+        print(f"   The {second} core in place of the {first} core, the varied cards the same ({changes},"
+              f"\n   for as many non-engine cards):"
+              f"\n   {'':45s} {len(pairs):5d} " + " ".join(f"{mean_gain(pairs, weight):+6.1f}" for weight in weights))
+
+
+def order_of(numbers: Sequence[Mapping[float, ListNumbers]], weight: float) -> list[int]:
+    """List indices, best value first at this weight."""
+    return sorted(range(len(numbers)), key=lambda index: -numbers[index][weight].value)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

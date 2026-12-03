@@ -1,0 +1,89 @@
+{
+  "_about": "For scripts/count_hand_kinds.py (src/ygo_combo/hand_kinds.py): which lists to count, what the opponent holds, and the kinds of hand whose scores stand for every hand that holds them. Step 3 of the hand-trap investigation, ruled by Zach 2026-12-03; see docs/research/toon_chimera/README.md.",
+
+  "_about_lists": "Each core is a list at 40 cards. Every combination of the copies under 'vary' is counted on each core; a card added takes a non-engine slot and a card removed gives one back. Lists outside config/toon_chimera_build_space.json are left out.",
+  "deck_size": 40,
+  "cores": {
+    "imported": {
+      "Toon World the Perfect World": 3, "Toon Table of Contents": 1, "Toon Bookmark": 1,
+      "Funny Dark Rabbit": 3, "Comic Cat": 1, "Evil Box": 1,
+      "Dark-Eyes Illusionist Faceless Mage": 1, "Mind Scan": 1, "Toon Terror": 1,
+      "Gazelle the King of Mythical Claws": 1, "Mirror Swordknight": 1, "Big-Winged Berfomet": 1,
+      "Cornfield Coatl": 1, "Fleeting Phantom Mask Master": 1, "Chimera Fusion": 1,
+      "Terraforming": 1, "One for One": 1, "Rainbow Bridge Bifrost": 2, "Nightmare Apprentice": 0
+    },
+    "14 non-engine": {
+      "Toon World the Perfect World": 3, "Toon Table of Contents": 1, "Toon Bookmark": 1,
+      "Funny Dark Rabbit": 3, "Comic Cat": 1, "Evil Box": 1,
+      "Dark-Eyes Illusionist Faceless Mage": 1, "Mind Scan": 1, "Toon Terror": 1,
+      "Gazelle the King of Mythical Claws": 1, "Mirror Swordknight": 3, "Big-Winged Berfomet": 1,
+      "Cornfield Coatl": 3, "Fleeting Phantom Mask Master": 1, "Chimera Fusion": 1,
+      "Terraforming": 0, "One for One": 0, "Rainbow Bridge Bifrost": 0, "Nightmare Apprentice": 3
+    }
+  },
+  "vary": {
+    "Chimera Fusion": [1, 2, 3],
+    "Nightmare Apprentice": [0, 1, 2, 3],
+    "Rainbow Bridge Bifrost": [0, 1, 2, 3],
+    "Terraforming": [0, 1],
+    "One for One": [0, 1]
+  },
+
+  "_about_opponent": "Zach, 2026-12-02: three Ash Blossom, three Fuwalos, three Ghost Ogre, two each of Skull Meister, Effect Veiler and Infinite Impermanence, one Droll, one Nibiru, in 40 cards, five in hand. 'same_as': a card scored as another (the pilot found Veiler and Impermanence did the same thing). 'draws': the card that draws for our summons. 'answer': our card that negates it.",
+  "opponent": {
+    "deck_size": 40,
+    "hand_size": 5,
+    "cards": {
+      "Ash Blossom & Joyous Spring": 3,
+      "Mulcharmy Fuwalos": 3,
+      "Ghost Ogre & Snow Rabbit": 3,
+      "Skull Meister": 2,
+      "Effect Veiler": 2,
+      "Infinite Impermanence": 2,
+      "Droll & Lock Bird": 1,
+      "Nibiru, the Primal Being": 1
+    },
+    "same_as": {"Infinite Impermanence": "Effect Veiler"},
+    "draws": "Mulcharmy Fuwalos",
+    "answer": "Ash Blossom & Joyous Spring"
+  },
+
+  "_about_roles": "What a card does in a hand, from the runs in the README, not from card data: the three starters share the Normal Summon; the field fetchers add a Field Spell (Toon World); the Toon fetchers add a Toon card. 'fusion_materials' are the seven monsters the Chimera Fusion hands were scored with. A card with no role is not counted as playable by itself (Comic Cat, Gazelle and the rest were never scored against the eight hand traps).",
+  "roles": {
+    "starter": ["Funny Dark Rabbit", "Mirror Swordknight", "Cornfield Coatl"],
+    "apprentice": ["Nightmare Apprentice"],
+    "one_for_one": ["One for One"],
+    "toon_world": ["Toon World the Perfect World"],
+    "field_fetcher": ["Terraforming", "Rainbow Bridge Bifrost"],
+    "toon_fetcher": ["Toon Bookmark", "Toon Table of Contents"],
+    "fusion": ["Chimera Fusion"]
+  },
+  "fusion_materials": [
+    "Funny Dark Rabbit", "Mirror Swordknight", "Cornfield Coatl", "Nightmare Apprentice",
+    "Gazelle the King of Mythical Claws", "Big-Winged Berfomet", "Comic Cat"
+  ],
+  "starting_roles": ["starter", "apprentice"],
+
+  "_about_kinds": "A kind is the cards a hand must hold, one card for each role named. A scored hand counts towards a kind when its engine cards are exactly those. 'materials': Fusion materials held as well, and 'material_starts' whether one of them is a card of 'starting_roles'. 'spare_monster': the hand needs one more monster to send (One for One's cost). 'scored_as': no hand of this kind was scored against the hand traps, and another kind's numbers stand in for it.",
+  "kinds": [
+    {"name": "starter", "roles": ["starter"]},
+    {"name": "Apprentice", "roles": ["apprentice"]},
+    {"name": "Toon World", "roles": ["toon_world"]},
+    {"name": "field fetcher", "roles": ["field_fetcher"], "scored_as": "Toon World"},
+    {"name": "Toon fetcher", "roles": ["toon_fetcher"]},
+    {"name": "One for One", "roles": ["one_for_one"], "spare_monster": true},
+    {"name": "two starters", "roles": ["starter", "starter"]},
+    {"name": "starter, One for One", "roles": ["starter", "one_for_one"], "spare_monster": true},
+    {"name": "starter, field fetcher", "roles": ["starter", "field_fetcher"]},
+    {"name": "starter, Toon fetcher", "roles": ["starter", "toon_fetcher"]},
+    {"name": "starter, Apprentice", "roles": ["starter", "apprentice"]},
+    {"name": "starter, Toon World", "roles": ["starter", "toon_world"]},
+    {"name": "Toon World, Apprentice", "roles": ["toon_world", "apprentice"]},
+    {"name": "Toon World, One for One", "roles": ["toon_world", "one_for_one"], "spare_monster": true},
+    {"name": "Toon World, field fetcher", "roles": ["toon_world", "field_fetcher"]},
+    {"name": "Toon World, Toon fetcher", "roles": ["toon_world", "toon_fetcher"]},
+    {"name": "Apprentice, One for One", "roles": ["apprentice", "one_for_one"], "spare_monster": true},
+    {"name": "Chimera Fusion, two monsters, one a starter", "roles": ["fusion"], "materials": 2, "material_starts": true},
+    {"name": "Chimera Fusion, two monsters, neither a starter", "roles": ["fusion"], "materials": 2, "material_starts": false}
+  ]
+}

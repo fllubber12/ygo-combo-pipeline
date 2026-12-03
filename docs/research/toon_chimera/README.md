@@ -22,6 +22,11 @@ starter does not when both need the Normal Summon; and the numbers after a hand 
 are lower bounds whose slack is not yet measured, because the player's answer is
 searched far less than the opening. No list is ranked under the eight hand traps yet.
 
+2026-12-03: the lists were ranked by counting, with no engine ("Step 3, run"). Against
+the eight hand traps the ranking is the weight of a kept non-engine card: at 25 the
+most non-engine cards allowed win and no extender earns its slot; below a point
+between 15 and 20 the 14-non-engine core with Nightmare Apprentice and One for One wins.
+
 ## The question
 
 Zach's Toon Chimera deck (`config/toon_chimera_deck.json`) runs two engines that lead
@@ -1467,7 +1472,189 @@ starter; the starter alone keeps 5 to 35.
 often each candidate list opens each kind of hand, now that every kind has a score
 under one answer search (no engine needed); give the opponent's full search more than
 three points (`--keep`) and measure what that moves; then step 4. The kept-card weight and any
-extender from outside the build space are still Zach's to answer.
+extender from outside the build space are still Zach's to answer. (Answered 2026-12-03:
+"Step 3, run" below.)
+
+### Step 3, run (2026-12-03)
+
+Put to Zach as three questions with options; he chose, in each, the option
+recommended. These are selections, not typed sentences. What runs next: "Step 3: the
+count". The weight of a non-engine card kept in hand: "25, shown at 15/35/50 too".
+Extenders from outside the build space: "None for now". The count was also run at 10
+and 20, to find where the order of lists turns over; that and everything under "How it
+counts" are my choices, not rulings.
+
+No engine was run. Every table:
+[hand_kinds_2026-12-03.txt](hand_kinds_2026-12-03.txt), printed by
+`scripts/count_hand_kinds.py` (`src/ygo_combo/hand_kinds.py`, inputs in
+`config/toon_chimera_hand_kinds.json`) from eight result files of the runs above:
+`s1_all_default`, `s2_apprentice_all`, `s2_one_for_one_all`, `s2_third_fusion_all`,
+`g2_fetchers_all`, `g3_second_line`, `g1_fusion` and `pilot`, with `g3_second_line` for
+two hand traps and `g4_fuwalos` for Fuwalos. 3.5 minutes on one core.
+
+**How it counts.**
+
+- **Lists.** The imported list and the 14-non-engine list, each with one to three
+  Chimera Fusion, none to three Nightmare Apprentice, none to three Bifrost, and
+  Terraforming and One for One at none or one. 40 cards: a card added takes a
+  non-engine slot. 378 lists (six would hold more than the 19 non-engine cards the
+  build space allows). The two cores differ by two Swordknight and two Coatl.
+- **Kinds of hand.** 19: a starter (Rabbit, Swordknight or Coatl); Apprentice; Toon
+  World; a fetcher; One for One; each of those beside a starter or beside Toon World;
+  Chimera Fusion with two monsters. A kind's numbers are the mean of the scored hands
+  that were exactly that kind, 80 of the 99 hands in those files, at the answer search
+  under every known line where it exists. The three starters are one kind, and so are
+  Terraforming and Bifrost, which the runs could not tell apart.
+- **A hand is worth the best kind it holds**, judged over everything the opponent may
+  hold, since the player picks a line without seeing their hand. A hand with three
+  playable cards is valued as its best two.
+- **The opponent** holds five cards of the 40 with the 17 hand traps, counted exactly:
+  none 5.1%, one 22.9%, two 36.6%, three 26.1%, four or five 9.2%.
+- **Several hand traps.** A hand keeps what it keeps against the worst single card
+  held, times 0.68 for each further card. The 0.68 is `g3_second_line`: 14 hands
+  against four pairs of cards, at the default answer search, and none of them a One
+  for One, fetcher or Chimera Fusion hand. This is the count's weakest part and it
+  covers 72% of games, so everything was also counted with that share at 0 (a second
+  hand trap takes everything) and at 1 (it takes nothing more).
+- **Fuwalos.** With an Ash Blossom in our hand it is negated and that Ash is not kept.
+  Without one the hand keeps 0.42 of its board: the five `g4_fuwalos` hands at 50 a
+  draw, the price taken off. The price is still not derived (step 4).
+- **Kept cards.** A hand keeps its non-engine cards less those its line used, as
+  recorded in the scored hands. The hands were searched at 25 a card, so other weights
+  count them again and do not redo which card a line discards.
+
+**What each kind is worth** against everything the opponent may hold. The board, then
+the board given how many hand traps they hold; the other cards of the hand are
+non-engine cards.
+
+| Kind | Board | They hold none | One | Two | Three or more | Scored hands |
+|---|---|---|---|---|---|---|
+| Starter, One for One | 97 | 260 | 150 | 88 | 48 | 3 |
+| Toon World, Apprentice | 85 | 295 | 143 | 70 | 32 | 1 |
+| Starter, Toon World | 74 | 210 | 114 | 65 | 36 | 2 |
+| Chimera Fusion, two monsters, one a starter | 71 | 244 | 113 | 59 | 30 | 4 |
+| Starter, Apprentice | 70 | 257 | 118 | 57 | 26 | 3 |
+| Starter, Bookmark or Table of Contents | 68 | 259 | 107 | 54 | 29 | 7 |
+| Starter, Terraforming or Bifrost | 66 | 248 | 107 | 53 | 27 | 6 |
+| Apprentice | 65 | 260 | 113 | 50 | 22 | 1 |
+| Starter | 37 | 238 | 66 | 19 | 7 | 6 |
+| Two starters | 31 | 225 | 56 | 15 | 4 | 1 to 6 |
+| Toon World, or Terraforming or Bifrost | 27 | 113 | 51 | 20 | 6 | 2 |
+
+A full board is seen in one game in twenty. Over all games a starter alone ends on 37
+and the best two-card kind on 97.
+
+**How often each list opens each kind**, as the kind the hand is valued at:
+
+| Hand valued as | Imported list | 14-non-engine list |
+|---|---|---|
+| Nothing playable | 11.9% | 5.0% |
+| One playable card and nothing beside it | 41.3% | 37.3% |
+| Starter with Toon World | 13.8% | 21.1% |
+| Starter with a fetcher | 15.1% | 10.6% |
+| Starter with One for One | 5.3% | none in the list |
+| Starter with Apprentice | none in the list | 13.1% |
+| Toon World with a fetcher, One for One or Apprentice | 10.7% | 7.7% |
+| Chimera Fusion with two monsters | 1.8% | 5.1% |
+
+Two starters that share the Normal Summon are in the second row: the second adds
+nothing. "Nothing playable" is higher than the bricks counted earlier because Comic
+Cat, Gazelle and the other cards never scored against the eight hand traps count as
+nothing here.
+
+**The lists.**
+
+| List | Non-engine | Board | They hold none / one / two / three or more | Non-engine cards kept | Value at 25 | Rank of 378 |
+|---|---|---|---|---|---|---|
+| Imported core, Apprentice and One for One out, two field fetchers | 19 | 37 | 166 / 62 / 27 / 13 | 2.22 | 92.6 | 1 |
+| Imported list as it is | 17 | 41 | 170 / 69 / 32 / 15 | 1.94 | 89.7 | 50 |
+| 14-non-engine list as it is | 14 | 53 | 221 / 87 / 40 / 19 | 1.41 | 87.7 | 114 |
+| 14-non-engine core with every extender at its most | 7 | 61 | 228 / 100 / 50 / 25 | 0.63 | 77.1 | 378 |
+
+- **Engine raises the board and loses the count at 25.** From the first row to the
+  last the board rises from 37 to 61 and the cards kept fall from 2.2 to 0.6, which at
+  25 a card is 40 points. The whole range is 77 to 93, and the twelve best lists all
+  hold 18 or 19 non-engine cards.
+- **The best list is at the edge of the build space**: 19 non-engine cards is the most
+  it allows. That is the rule asking for more hand traps than it was offered, not a
+  list to play.
+- **This reverses the climb.** Against one Ash a third of the time the 14-non-engine
+  list led the imported list by 20 points. Against the eight hand traps, at the same
+  25, the imported list leads it by 2.
+
+**One more copy of a card in place of a non-engine card**: the mean change in a list's
+value, at each number of points for a kept card. Both cores.
+
+| Card | 10 | 15 | 20 | 25 | 35 | 50 | Earns its slot below |
+|---|---|---|---|---|---|---|---|
+| Nightmare Apprentice, each copy | +1.0 to +2.2 | +0.2 to +1.1 | 0.0 to -0.6 | -1.0 to -1.4 | -2.9 to -3.0 | -5.1 to -5.4 | 16 to 20 |
+| One for One | +1.0, +1.8 | +0.2, +0.9 | -0.6, +0.1 | -1.3, -0.6 | -2.8, -2.2 | -5.0, -4.4 | 16 on the imported core, 21 on the other |
+| Two more Swordknight and two more Coatl (the other core) | +4.0 | +1.8 | -0.5 | -2.7 | -7.3 | -15.0 | 19 |
+| Bifrost, each copy; Terraforming | 0.0 to +0.5 | -0.1 to -0.5 | -0.6 to -1.1 | -1.2 to -1.6 | -2.2 to -2.8 | -4.0 to -4.5 | 10 to 14 |
+| Chimera Fusion, second and third copy | -0.3 to -0.7 | -0.9 to -1.3 | -1.5 to -1.9 | -2.1 to -2.5 | -3.3 to -3.6 | -5.1 to -5.5 | nowhere from 10 up |
+
+- **The order of the extenders holds here too**: Apprentice and One for One, then the
+  fetchers, then a second Chimera Fusion, which adds half a point to a point of board a
+  copy because the hand that holds it with two monsters is usually worth nearly as much
+  without it.
+- **Apprentice does better in the count than beside a starter in step 2**, because it
+  is also a starter of its own that Ghost Ogre does not stop, and it is that in 6% of
+  the 14-non-engine list's hands.
+- **Nothing here earns a slot at 25. Apprentice, One for One and the extra starters
+  all turn over between 16 and 21.**
+
+**With the share for a second hand trap at 0 and at 1.** The best list:
+
+| Points for a kept card | Share 0 | Share 0.68, as measured | Share 1 |
+|---|---|---|---|
+| 10 | 14-non-engine core, 13 non-engine | 14-non-engine core, 11 | 14-non-engine core, 9 |
+| 15 | imported core, 19 | 14-non-engine core, 13 | 14-non-engine core, 12 |
+| 20 | imported core, 19 | imported core, 19 | 14-non-engine core, 13 |
+| 25 | imported core, 19 | imported core, 19 | imported core, 19 |
+| 35, 50 | imported core, 19 | imported core, 19 | imported core, 19 |
+
+At 25 and above the most non-engine cards win whatever a second hand trap does. The
+turn-over lies between 10 and 15 if it takes everything and between 20 and 25 if it
+takes nothing more. Below it the 14-non-engine core with all three Apprentice and One
+for One is best each time.
+
+**What it adds up to.**
+
+1. Zach's answer on the weight was to see whether it changes the order of lists. It
+   does, and 25 is next to the point where it turns over: the best list changes
+   between 15 and 20 as measured, and between 10 and 25 over the two extremes for a
+   second hand trap. The weight can no longer be left open: it is the ranking.
+2. At 25 a hand of five hand traps scores 125 and a starter with four scores 130. If
+   that is wrong at the table, the weight is too high. If it is right, the deck wants
+   every non-engine slot it can have, and the extenders are not worth theirs.
+3. Under either reading: a second and third Chimera Fusion do not earn a slot, the
+   fetchers do only below 14, and Apprentice, One for One and the third copies of
+   Swordknight and Coatl stand or fall together, between 16 and 21.
+4. Differences are small. The whole range is 16 points of about 90, the imported list
+   is 3 behind the best at 25, and a point or two is below what the search can tell
+   apart ("Why no second climb was run").
+
+**Limits.**
+
+- The share for a second hand trap, above. No One for One, fetcher or Chimera Fusion
+  hand has been scored against two hand traps.
+- The blind numbers are not lower bounds ("Steps 1 and 2, run"), and seven of the 19
+  kinds rest on one scored hand.
+- Fuwalos rests on five hands and a price that is not derived.
+- Rabbit is counted as the average starter. Alone it makes 215 against Swordknight's
+  240 and Coatl's 250 and keeps 60 after Skull Meister against their 240 and 230; the
+  imported core's starters are three Rabbit in five.
+- A hand's value does not depend on what is left in the Deck behind it.
+- Cards with no kind count as nothing (Comic Cat alone reached a board in the one-card
+  runs). That costs the lists with the fewest playable cards most.
+- Going first only, where a non-engine card is worth least.
+
+**Proposed next, not ruled.** Zach's number for the weight, now that the count shows
+what it decides. Then, if the ranking is to be trusted nearer than a few points: the
+One for One, fetcher, Apprentice and Chimera Fusion hands against the four pairs of
+hand traps, under every known line (about 16 hands; the time to be measured on one
+first), which replaces the 0.68 where it matters; more than three points for the
+opponent's full search (`--keep`); step 4.
 
 
 1. **Decide how hands are searched.** The one-card hands have now been run both ways
