@@ -26,6 +26,9 @@ searched far less than the opening. No list is ranked under the eight hand traps
 the eight hand traps the ranking is the weight of a kept non-engine card: at 25 the
 most non-engine cards allowed win and no extender earns its slot; below a point
 between 15 and 20 the 14-non-engine core with Nightmare Apprentice and One for One wins.
+Zach then set the scale: a full combo is about five hand traps, which is 50 a card
+("The weight, answered"). At 50 the same lists win by more, and the rule followed
+through says an engine card in hand is worth less than a hand trap in hand.
 
 ## The question
 
@@ -1626,7 +1629,8 @@ for One is best each time.
    second hand trap. The weight can no longer be left open: it is the ranking.
 2. At 25 a hand of five hand traps scores 125 and a starter with four scores 130. If
    that is wrong at the table, the weight is too high. If it is right, the deck wants
-   every non-engine slot it can have, and the extenders are not worth theirs.
+   every non-engine slot it can have, and the extenders are not worth theirs. (Zach's
+   answer moved the weight up, not down: "The weight, answered" below.)
 3. Under either reading: a second and third Chimera Fusion do not earn a slot, the
    fetchers do only below 14, and Apprentice, One for One and the third copies of
    Swordknight and Coatl stand or fall together, between 16 and 21.
@@ -1655,6 +1659,66 @@ One for One, fetcher, Apprentice and Chimera Fusion hands against the four pairs
 hand traps, under every known line (about 16 hands; the time to be measured on one
 first), which replaces the 0.68 where it matters; more than three points for the
 opponent's full search (`--keep`); step 4.
+
+### The weight, answered: a full combo is five hand traps (2026-12-03)
+
+Shown the count, Zach: "THat looks wrong uninterrupted full combo should be roughly as
+strong as 5 handtraps". A board with no hand trap against it scores 238 to 260 here
+(about 250), so on a straight line that is **50 a kept card, twice the 25 used so
+far**. The 50 is my arithmetic from his sentence; he has not named the number.
+`config/toon_chimera_evaluation.json` still says 25 and every scored hand was searched
+at 25; neither was changed.
+
+The count at 50, and at one other shape:
+[hand_kinds_2026-12-03_at_50.txt](hand_kinds_2026-12-03_at_50.txt)
+(`--headline 50 --curve curved=0,156,211,234,245,250`).
+
+| List | Non-engine | Board | Non-engine cards kept | Value at 50 | Rank of 378 |
+|---|---|---|---|---|---|
+| Imported core, Apprentice and One for One out, two field fetchers | 19 | 35 | 2.28 | 148.8 | 1 |
+| Imported list as it is | 17 | 39 | 2.01 | 139.1 | 40 |
+| 14-non-engine list as it is | 14 | 48 | 1.53 | 124.6 | 186 |
+| 14-non-engine core with every extender at its most | 7 | 59 | 0.69 | 93.5 | 378 |
+
+- **At 50 the answer is the same as at 25 and wider.** The twelve best lists all hold
+  19 non-engine cards. The imported list leads the 14-non-engine list by 14.5, and the
+  best list leads the imported list by 9.7. Most of that is cards counted exactly, not
+  boards searched: 2.01 against 1.53 kept cards is 24 points.
+- **One more copy of anything costs 4 to 5.5**: a field fetcher 4.0 to 4.5, One for One
+  4.4 to 5.0, Apprentice 5.1 to 5.4, a second or third Chimera Fusion 5.1 to 5.5. The
+  two extra Swordknight and two extra Coatl cost 15 together.
+- **It does not depend on a second hand trap**: the same list is best with that share
+  at 0 and at 1.
+- **It does not depend on the line being straight.** A straight line counts the fifth
+  hand trap like the first. Counted so that the first is worth most (156, 211, 234,
+  245, 250 for one to five, the shape of what hand traps did to our own boards, set to
+  250 at five), the same list is best and the 14-non-engine list is 25 behind it. A
+  list with few non-engine cards often opens none or one, which is where that shape is
+  steepest.
+- The boards differ a little from the table at 25 because at 50 some hands keep their
+  cards and play nothing: One for One alone, or a Toon fetcher alone, spends cards
+  worth more than the board it makes.
+
+**What the rule says when followed through.** At 50 a hand of five hand traps scores
+250 and the best hand with an engine card in it, a starter and four hand traps, scores
+223. Every kind of hand is below five hand traps. A starter adds 37 of board on average
+because the board with nothing against it, which is what the sentence compares, is
+seen in one game in twenty, and after a hand trap or two there is little left. So
+under this rule, against this opponent, an engine card in hand is worth less than a
+hand trap in hand, every time, and the count would go on cutting engine below what
+the build space allows. The best list is not a list to play; it is the floor.
+
+**Where the rule may be wrong, not ruled.** The two sides are not scored alike. Our
+board is scored after the opponent has used their hand traps on it at the worst
+moment. Our kept hand traps are scored as if each were worth its full points whatever
+the opponent's deck does about them, going first. Nothing in the pipeline plays the
+opponent's turn, so what a kept hand trap is worth after their answer is not measured
+and cannot be with what exists.
+
+**What stands either way.** Against the eight hand traps the Chimera package and the
+extenders do not earn their slots at 25, at 50, or on the curved count. The imported
+list is ahead of the 14-non-engine list, and the first cuts from it are One for One and
+one of Terraforming or Bifrost.
 
 
 1. **Decide how hands are searched.** The one-card hands have now been run both ways

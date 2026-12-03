@@ -46,6 +46,7 @@ from ygo_combo.hand_kinds import (
     Measurement,
     Model,
     kind_rows,
+    linear,
     list_numbers,
     share_kept,
     summarize,
@@ -185,16 +186,16 @@ def print_kinds(model: Model, config: Mapping) -> None:
         print(f"   {kind.name:47s}{cells}  {used}{note}")
 
 
-def print_kind_worth(model: Model, fill: Fill, weight: float) -> None:
+def print_kind_worth(model: Model, fill: Fill, counted: str, curve: Sequence[float]) -> None:
     chances = model.chances()
     print("\n3. THE OPPONENT holds 0 to 5 hand traps: " + ", ".join(f"{chance:.1%}" for chance in chances))
     print(f"   Each kind's board against all of it, and given they hold 0, 1, 2, 3 or more; the rest of the"
-          f"\n   hand non-engine cards of a list with {fill.cards}; value = board + {weight:g} a card kept")
+          f"\n   hand non-engine cards of a list with {fill.cards}; value = board + points for cards kept ({counted})")
     print(f"   {'':47s} {'board':>6s} {'0':>5s} {'1':>5s} {'2':>5s} {'3+':>5s} {'kept':>5s} {'value':>6s}")
     table = []
     for kind in model.kinds:
         worth = model.worth(kind, model.hand_size - len(kind.roles) - kind.materials, fill, False)
-        table.append((worth.value(weight), kind.name, worth))
+        table.append((worth.value(curve), kind.name, worth))
     for value, name, worth in sorted(table, reverse=True):
         parts = by_count(worth.board, chances)
         print(f"   {name:47s} {sum(worth.board):6.1f} " + " ".join(f"{part:5.0f}" for part in parts)
@@ -206,13 +207,13 @@ def label(core: str, choice: Mapping[str, int], build: Sequence[int]) -> str:
 
 
 def print_lists(lists: Sequence[tuple], numbers: Sequence[ListNumbers], chances: Sequence[float],
-                config: Mapping, weight: float, top: int) -> None:
+                config: Mapping, counted: str, top: int) -> None:
     varied = list(config["vary"])
     order = sorted(range(len(lists)), key=lambda index: -numbers[index].value)
     rank = {index: place for place, index in enumerate(order, 1)}
     as_is = [index for index, (core, choice, _) in enumerate(lists)
              if all(config["cores"][core][name] == copies for name, copies in choice.items())]
-    print(f"\n4. LISTS at {weight:g} a kept card: {len(lists)} lists, {config['deck_size']} cards. Copies of "
+    print(f"\n4. LISTS with kept cards counted at {counted}: {len(lists)} lists, {config['deck_size']} cards. Copies of "
           + ", ".join(varied) + "; non-engine cards (NE)."
           "\n   Value = board + points for cards kept. Then the board given the opponent holds 0, 1, 2, 3+.")
     print(f"   {'rank':>4s} {'core':14s} " + " ".join(f"{name[:3]:>3s}" for name in varied)
@@ -233,6 +234,10 @@ def print_lists(lists: Sequence[tuple], numbers: Sequence[ListNumbers], chances:
     print("   the cores as they are:")
     for index in as_is:
         print(line(index))
+    kept_of_board = [sum(number.board[cards] / chances[cards] / (number.board[0] / chances[0])
+                         for number in numbers) / len(numbers) for cards in range(len(chances))]
+    print("   What a list keeps of its board with no hand trap when the opponent holds 0, 1, ... (mean over"
+          " the lists): " + ", ".join(f"{share:.2f}" for share in kept_of_board))
 
     print("\n   WHAT EACH CARD DOES: mean value of a core's lists with that many copies (and how many lists)")
     for core in config["cores"]:
@@ -268,7 +273,10 @@ def main() -> int:
     parser.add_argument("--draw-price", type=float, default=50, help="The price a draw was scored at (default: 50)")
     parser.add_argument("--kept", type=float, default=25,
                         help="Points a non-engine card in hand was scored at in the result files (default: 25)")
-    parser.add_argument("--weight", type=float, default=25, help="Points for a kept card in the tables (default: 25)")
+    parser.add_argument("--headline", default="25",
+                        help="The weight or curve the main tables are printed at (default: 25)")
+    parser.add_argument("--curve", action="append", default=[], metavar="NAME=P0,P1,...",
+                        help="A curve to compare as well: what 0, 1, ... kept cards are worth (repeatable)")
     parser.add_argument("--weights", default="10,15,20,25,35,50",
                         help="Weights to compare (default: 10,15,20,25,35,50)")
     parser.add_argument("--second-hits", default="0,1",
@@ -312,61 +320,73 @@ def main() -> int:
           f"({draw_hands} hands at {args.draw_price:g} a draw, the price taken off)."
           f"\n   Answered by our {reader.label(opponent['answer'])}, it leaves the board and costs that card.")
 
+    curves = {f"{float(weight):g}": linear(float(weight), opponent["hand_size"])
+              for weight in args.weights.split(",")}
+    for given in args.curve:
+        name, _, points = given.partition("=")
+        curves[name] = tuple(float(point) for point in points.split(","))
+        if len(curves[name]) != opponent["hand_size"] + 1:
+            raise SystemExit(f"--curve {name}: {opponent['hand_size'] + 1} numbers wanted")
+    if args.headline not in curves:
+        raise SystemExit(f"--headline {args.headline} is not one of {list(curves)}")
+    print("\n   KEPT CARDS are counted at: " + "; ".join(
+        f"{name}: " + " ".join(f"{point:g}" for point in points) for name, points in curves.items())
+          + "\n   (what 0, 1, ... kept non-engine cards are worth)")
+
     lists = lists_of(space, config)
     fills = [fill_of(build[-1], order, opponent["answer"], monsters) for _, _, build in lists]
     reference = next(fill for (core, choice, _), fill in zip(lists, fills)
                      if all(config["cores"][core][n] == c for n, c in choice.items()) and core == list(config["cores"])[-1])
-    print_kind_worth(model, reference, args.weight)
+    print_kind_worth(model, reference, args.headline, curves[args.headline])
 
-    weights = sorted({args.weight, *(float(weight) for weight in args.weights.split(","))})
     class_list = [classes.get(name) for name in space.types]
 
-    def all_numbers(m: Model) -> list[dict[float, ListNumbers]]:
-        return [list_numbers(m, class_list, build, fill, weights, config["starting_roles"])
+    def all_numbers(m: Model) -> list[dict[str, ListNumbers]]:
+        return [list_numbers(m, class_list, build, fill, curves, config["starting_roles"])
                 for (_, _, build), fill in zip(lists, fills)]
 
     measured = all_numbers(model)
-    print_lists(lists, [numbers[args.weight] for numbers in measured], model.chances(), config,
-                args.weight, args.top)
+    print_lists(lists, [numbers[args.headline] for numbers in measured], model.chances(), config,
+                args.headline, args.top)
 
-    print_one_more_copy(lists, measured, config, weights)
+    print_one_more_copy(lists, measured, config, list(curves))
 
     print("\n5. HOW THE RANKING MOVES with the points for a kept card and the second-hit share"
           f"\n   (the measured share is {second_hit:.2f}; 0 = a second hand trap takes everything, 1 = it takes"
           " nothing more).\n   The best list, its lead over each core as it is, and where the best list of"
-          f" the main table\n   ({args.weight:g} a card, measured share) then ranks.")
+          f" the main table\n   ({args.headline}, measured share) then ranks.")
     varied = list(config["vary"])
-    head = order_of(measured, args.weight)[0]
+    head = order_of(measured, args.headline)[0]
     as_is = [index for index, (core, choice, _) in enumerate(lists)
              if all(config["cores"][core][name] == copies for name, copies in choice.items())]
-    print(f"   {'kept':>5s} {'share':>6s}  {'core':14s} " + " ".join(f"{name[:3]:>3s}" for name in varied)
+    print(f"   {'kept':>6s} {'share':>5s}  {'core':14s} " + " ".join(f"{name[:3]:>3s}" for name in varied)
           + f" {'NE':>4s} {'value':>6s}  " + "  ".join(f"{'over ' + lists[i][0]:>20s}" for i in as_is)
           + "  main best ranks")
     for share in [second_hit, *(float(value) for value in args.second_hits.split(",") if value)]:
         numbers = measured if share == second_hit else all_numbers(model_with(share))
-        for weight in weights:
+        for weight in curves:
             ranked = order_of(numbers, weight)
             best = ranked[0]
             core, choice, build = lists[best]
-            print(f"   {weight:5g} {share:6.2f}  {label(core, choice, build)} {numbers[best][weight].value:6.1f}  "
+            print(f"   {weight:>6s} {share:5.2f}  {label(core, choice, build)} {numbers[best][weight].value:6.1f}  "
                   + "  ".join(f"{numbers[best][weight].value - numbers[i][weight].value:20.1f}" for i in as_is)
                   + f"  {ranked.index(head) + 1:4d}")
     return 0
 
 
-def print_one_more_copy(lists: Sequence[tuple], numbers: Sequence[Mapping[float, ListNumbers]],
-                        config: Mapping, weights: Sequence[float]) -> None:
+def print_one_more_copy(lists: Sequence[tuple], numbers: Sequence[Mapping[str, ListNumbers]],
+                        config: Mapping, weights: Sequence[str]) -> None:
     """What one more copy of each varied card is worth at each weight, and the cores against each other."""
     varied = list(config["vary"])
     where = {(core, tuple(choice.values())): index for index, (core, choice, _) in enumerate(lists)}
 
-    def mean_gain(pairs: Sequence[tuple[int, int]], weight: float) -> float:
+    def mean_gain(pairs: Sequence[tuple[int, int]], weight: str) -> float:
         return sum(numbers[more][weight].value - numbers[fewer][weight].value
                    for fewer, more in pairs) / len(pairs)
 
     print("\n   ONE MORE COPY in place of a non-engine card: mean change in value over the pairs of lists"
           "\n   that differ by that copy alone (pairs), at each number of points for a kept card")
-    print(f"   {'':14s} {'':30s} {'pairs':>5s} " + " ".join(f"{weight:>6g}" for weight in weights))
+    print(f"   {'':14s} {'':30s} {'pairs':>5s} " + " ".join(f"{weight:>6s}" for weight in weights))
     for core in config["cores"]:
         for position, name in enumerate(varied):
             for copies in config["vary"][name][1:]:
@@ -391,7 +411,7 @@ def print_one_more_copy(lists: Sequence[tuple], numbers: Sequence[Mapping[float,
               f"\n   {'':45s} {len(pairs):5d} " + " ".join(f"{mean_gain(pairs, weight):+6.1f}" for weight in weights))
 
 
-def order_of(numbers: Sequence[Mapping[float, ListNumbers]], weight: float) -> list[int]:
+def order_of(numbers: Sequence[Mapping[str, ListNumbers]], weight: str) -> list[int]:
     """List indices, best value first at this weight."""
     return sorted(range(len(numbers)), key=lambda index: -numbers[index][weight].value)
 

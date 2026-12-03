@@ -15,6 +15,7 @@ from ygo_combo.hand_kinds import (
     Model,
     blank_mixes,
     kind_rows,
+    linear,
     list_numbers,
     opposing_hands,
     share_kept,
@@ -209,7 +210,8 @@ class TestWorth:
             for held, chance in opposing_hands(OPPONENT, 40))
         assert sum(worth.board) == pytest.approx(expected)
         assert worth.board[0] == pytest.approx(200 * m.chances()[0])
-        assert worth.value(25) == pytest.approx(sum(worth.board) + 25 * sum(worth.kept))
+        assert worth.value(linear(25)) == pytest.approx(sum(worth.board) + 25 * sum(worth.kept))
+        assert sum(worth.levels) == pytest.approx(1.0)
 
     def test_nothing_to_play_keeps_every_blank(self):
         worth = model().worth(None, 3, self.FILL, False)
@@ -225,9 +227,26 @@ class TestWorth:
     def test_the_best_kind_is_judged_over_everything_the_opponent_may_hold(self):
         m = model()
         both = hand(STARTER, EXTENDER)
-        assert m.best(both, 3, self.FILL, 25)[0] == TWO
-        assert m.best(hand(STARTER), 4, self.FILL, 25)[0] == ONE
-        assert m.best(hand(BRICK), 4, self.FILL, 25)[0] is None
+        assert m.best(both, 3, self.FILL, linear(25))[0] == TWO
+        assert m.best(hand(STARTER), 4, self.FILL, linear(25))[0] == ONE
+        assert m.best(hand(BRICK), 4, self.FILL, linear(25))[0] is None
+
+    def test_a_curve_can_count_the_first_kept_card_for_more_than_the_rest(self):
+        m = model(rows=None, **{"starter": cells(40, 0, 0), "starter, extender": cells(240, 120, 100)})
+        flat, first = linear(50), (0, 150, 175, 190, 200, 201)
+        nothing, starter = m.worth(None, 5, self.FILL, False), m.worth(ONE, 4, self.FILL, False)
+        assert nothing.value(flat) == pytest.approx(250)
+        assert nothing.value(first) == pytest.approx(201)
+        # Every card the same: five kept cards beat a starter and four. The first worth most: they do not
+        assert nothing.value(flat) > starter.value(flat)
+        assert nothing.value(first) < starter.value(first)
+
+    def test_cards_used_in_part_are_split_between_two_levels(self):
+        m = model(rows=None, **{"starter": cells(200, 10, 20, used=1.5),
+                                "starter, extender": cells(240, 120, 100)})
+        worth = m.worth(ONE, 4, Fill(answers=0, monsters=8, others=6), False)
+        assert worth.levels == pytest.approx((0, 0, 0.5, 0.5, 0, 0))
+        assert worth.value((0, 10, 20, 40, 0, 0)) == pytest.approx(sum(worth.board) + 30)
 
     def test_a_spare_monster_among_the_engine_cards(self):
         m = model()
@@ -239,7 +258,8 @@ class TestListNumbers:
     FILL = Fill(answers=3, monsters=10, others=1)
 
     def numbers(self, m, classes, build, weights=(25.0,)):
-        return list_numbers(m, classes, build, self.FILL, weights, STARTS)
+        curves = {weight: linear(weight) for weight in weights}
+        return list_numbers(m, classes, build, self.FILL, curves, STARTS)
 
     def test_kind_shares_add_up_and_count_the_hands(self):
         classes, build = [STARTER, BRICK, None], [6, 20, 14]
@@ -266,7 +286,8 @@ class TestListNumbers:
         """README, 'Steps 1 and 2, run': 6.3%, 12.1% and 17.5% of hands with one to three copies."""
         m = model(kinds=(FUSES_COLD,), rows=None, **{"fusion, no starter": cells(200, 60, 90)})
         fill = Fill(answers=3, monsters=10, others=40 - 15 - copies - 13)
-        numbers = list_numbers(m, [BEAST, FUSION, None], [15, copies, fill.cards], fill, (25.0,), STARTS)
+        numbers = list_numbers(m, [BEAST, FUSION, None], [15, copies, fill.cards], fill,
+                               {25.0: linear(25)}, STARTS)
         by_hand = sum(
             math.comb(copies, held) * math.comb(15, monsters) * math.comb(fill.cards, 5 - held - monsters)
             for held in range(1, copies + 1) for monsters in range(2, 6 - held)

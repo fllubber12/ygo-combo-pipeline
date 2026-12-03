@@ -235,13 +235,21 @@ class Worth(NamedTuple):
 
     board[n], kept[n]: the part of the average board, and of the average number of
     non-engine cards kept, that comes from the opponent holding n hand traps. Each
-    list adds up to the average.
+    list adds up to the average. levels[k]: the chance of ending with k non-engine
+    cards kept (a mean of 1.3 cards used counts as 0.7 of one level and 0.3 of the next).
     """
     board: tuple[float, ...]
     kept: tuple[float, ...]
+    levels: tuple[float, ...]
 
-    def value(self, weight: float) -> float:
-        return sum(self.board) + weight * sum(self.kept)
+    def value(self, curve: Sequence[float]) -> float:
+        """The board plus the points for the cards kept; curve[k] is what k kept cards are worth."""
+        return sum(self.board) + sum(chance * points for chance, points in zip(self.levels, curve))
+
+
+def linear(weight: float, hand_size: int = HAND_SIZE) -> tuple[float, ...]:
+    """The curve that counts every kept card the same."""
+    return tuple(weight * cards for cards in range(hand_size + 1))
 
 
 @dataclass
@@ -313,6 +321,7 @@ class Model:
         if key not in self._worth:
             board = [0.0] * (self.hand_size + 1)
             kept = [0.0] * (self.hand_size + 1)
+            levels = [0.0] * (self.hand_size + 2)
             for answers, monster, mix in blank_mixes(fill, blanks):
                 played = kind if kind is not None and (
                     not kind.spare_monster or spare_monster or monster) else None
@@ -324,18 +333,21 @@ class Model:
                         got, left = 0.0, float(blanks)
                     board[cards] += mix * chance * got
                     kept[cards] += mix * chance * left
-            self._worth[key] = Worth(tuple(board), tuple(kept))
+                    whole = int(left)
+                    levels[whole] += mix * chance * (1 - (left - whole))
+                    levels[whole + 1] += mix * chance * (left - whole)
+            self._worth[key] = Worth(tuple(board), tuple(kept), tuple(levels[:-1]))
         return self._worth[key]
 
     def best(self, hand: Summary, blanks: int, fill: Fill,
-             weight: float) -> tuple[Kind | None, Worth]:
-        """The kind a hand is worth most as, at this weight for a kept card."""
+             curve: Sequence[float]) -> tuple[Kind | None, Worth]:
+        """The kind a hand is worth most as, at these points for the cards kept."""
         chosen: tuple[Kind | None, Worth] = (None, self.worth(None, blanks, fill, False))
         for kind in self.kinds:
             if not kind.held_by(hand):
                 continue
             worth = self.worth(kind, blanks, fill, self.spare(kind, hand))
-            if worth.value(weight) > chosen[1].value(weight):
+            if worth.value(curve) > chosen[1].value(curve):
                 chosen = (kind, worth)
         return chosen
 
@@ -346,7 +358,7 @@ class Model:
 
 
 class ListNumbers(NamedTuple):
-    """One list at one weight for a kept card."""
+    """One list at one curve for the cards kept."""
     value: float
     board: tuple[float, ...]        # as Worth.board, averaged over the list's opening hands
     kept: tuple[float, ...]
@@ -354,20 +366,21 @@ class ListNumbers(NamedTuple):
 
 
 def list_numbers(model: Model, classes: Sequence[CardClass | None], build: Sequence[int],
-                 fill: Fill, weights: Sequence[float],
-                 starting_roles: Sequence[str]) -> dict[float, ListNumbers]:
-    """A list's numbers at each weight, from every opening hand it can be dealt.
+                 fill: Fill, curves: Mapping[str, Sequence[float]],
+                 starting_roles: Sequence[str]) -> dict[str, ListNumbers]:
+    """A list's numbers at each curve, from every opening hand it can be dealt.
 
     Args:
         model: The kinds and the opponent.
         classes: For each card of the build, its class; None for the non-engine cards.
         build: Copies of each card.
         fill: The list's non-engine cards.
-        weights: Points for a non-engine card kept in hand.
+        curves: Name -> what 0, 1, ... non-engine cards kept in hand are worth
+            (linear(25) counts each at 25).
         starting_roles: Roles whose cards count as a material that starts.
 
     Returns:
-        weight -> ListNumbers.
+        curve name -> ListNumbers.
     """
     # Cards alike in class are dealt as one card: far fewer distinct hands, same chances
     merged: dict[CardClass | None, int] = {}
@@ -381,19 +394,21 @@ def list_numbers(model: Model, classes: Sequence[CardClass | None], build: Seque
     blank = len(engine)
     total = math.comb(sum(counts), model.hand_size)
     size = model.hand_size + 1
-    sums: dict[float, tuple[list[float], list[float], dict[str, float]]] = {
-        weight: ([0.0] * size, [0.0] * size, {}) for weight in weights}
+    sums: dict[str, tuple[list[float], list[float], dict[str, float]]] = {
+        name: ([0.0] * size, [0.0] * size, {}) for name in curves}
+    values = dict.fromkeys(curves, 0.0)
     for hand, ways in hands_of(counts):
         blanks = sum(1 for card in hand if card == blank)
         summary = summarize((engine[card] for card in hand if card != blank), starting_roles)
         chance = ways / total
-        for weight in weights:
-            kind, worth = model.best(summary, blanks, fill, weight)
-            board, kept, kinds = sums[weight]
+        for curve, points in curves.items():
+            kind, worth = model.best(summary, blanks, fill, points)
+            values[curve] += chance * worth.value(points)
+            board, kept, kinds = sums[curve]
             for cards in range(size):
                 board[cards] += chance * worth.board[cards]
                 kept[cards] += chance * worth.kept[cards]
             name = kind.name if kind else NOTHING
             kinds[name] = kinds.get(name, 0.0) + chance
-    return {weight: ListNumbers(sum(board) + weight * sum(kept), tuple(board), tuple(kept), kinds)
-            for weight, (board, kept, kinds) in sums.items()}
+    return {curve: ListNumbers(values[curve], tuple(board), tuple(kept), kinds)
+            for curve, (board, kept, kinds) in sums.items()}
