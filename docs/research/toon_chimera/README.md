@@ -1343,6 +1343,49 @@ Blossom in the second's place. Means over the four pairs:
   0.4% of hands with two copies and 1.3% with three. Each copy adds about one hand in
   18 where `g1_fusion` measured the card's effect, for a non-engine slot.
 
+**Step 2 again, the answer searched under every known line** (`s2_*_all`; the same
+hands, decks, cards and seeds, 200 lines). The openings are the same as in the first
+pass, so the two passes differ only in the answer.
+
+One for One, blind, the default and then every known line:
+
+| Hand | Ash | Veiler | Ghost Ogre |
+|---|---|---|---|
+| Rabbit alone | 5, 5 | 5, 5 | 20, 20 |
+| Rabbit, One for One | 35, 130 | 35, 105 | 20, 20 |
+| Swordknight alone | 10, 10 | 15, 15 | 10, 10 |
+| Swordknight, One for One | 55, 170 | 135, 200 | 215, 135 |
+| Coatl alone | 15, 10 | 25, 25 | 20, 20 |
+| Coatl, One for One | 105, 120 | 95, 180 | 135, 175 |
+| Nightmare Apprentice alone | 35, 35 | 35, 35 | 220, 190 |
+| Nightmare Apprentice, One for One | 35, 35 | 35, 35 | 220, 190 |
+| Toon World alone | 0, 0 | 5, 70 | 0, 0 |
+| Toon World, One for One | 70, 40 | 35, 105 | 35, 35 |
+| Mean of the five alone | 13, 12 | 17, 30 | 54, 48 |
+| Mean of the five with One for One | 60, 99 | 67, 125 | 125, 111 |
+
+- **One for One is the largest second line measured, and the default answer search
+  understated it.** Beside Rabbit, Swordknight or Coatl it keeps 120 to 170 after Ash
+  and 105 to 200 after Veiler, where the starter alone keeps 5 to 25. Aware and blind
+  agree on these hands (130 / 130, 170 / 170, 120 / 120 after Ash).
+- **So step 1's "blind does not rise" does not carry to every hand.** It held on step
+  1's eight hands. It fails here, where the second card opens a line that another
+  known line's search already knows: One for One reaches Comic Cat and through it the
+  Rabbit line, and the search that found a Swordknight or Coatl line does not find
+  that in 200 lines by itself. Rabbit, Swordknight and Coatl alone have no second line,
+  and their numbers do not move.
+- **This puts the morning's fetcher results in doubt.** `g2_fetchers` was scored at
+  the default, and a fetcher beside a starter is the same kind of hand. Those hands
+  have not been scored under every known line.
+- Against Ghost Ogre the two passes disagree in both directions (Swordknight with One
+  for One 215 and 135, Coatl with One for One 135 and 175), which is the opponent's
+  short list of points again.
+
+Nightmare Apprentice as the second card stays small under every known line: Coatl with
+Apprentice keeps 55 after Ash and 85 after Veiler (55 and 55 at the default), Toon
+World with Apprentice 55 and 90 (75 and 55). One for One beside Apprentice adds nothing
+under either search.
+
 
 1. **Decide how hands are searched.** The one-card hands have now been run both ways
    and each way wins somewhere. Options: run the two-card hands both ways and keep the

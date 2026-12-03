@@ -298,6 +298,98 @@ Swordknight + Rabbit + Chimera Fusion [AA]                   Ash: Swordknight @3
 
 SECONDS a hand, one process: mean 598, max 831, sum 4781
 
+################ s2_one_for_one_all
+
+
+BOARD ALONE (kept cards taken out): no hand trap, then after each card or pair, blind/aware   [6 hands]
+hand                              none         Ash      Veiler        Ogre       Droll     Meister      Nibiru
+One for One [AAOO]                 160     0/0        35/35       10/0        35/70      160/160      15/105  
+One for One + Rabbit [AAO]         215   130/130     105/105      20/20       70/105     160/190      35/80   
+One for One + Swordknight [AAO]    285   170/170     200/200     135/135     140/140     215/210     125/190  
+One for One + Coatl [AAO]          280   120/120     180/180     175/175      55/55      250/255      45/75   
+One for One + Apprentice [AAO]     265    35/35       35/45      190/190      55/55      190/190      35/55   
+One for One + Toon World [AAO]     120    40/40      105/105      35/100      35/70      120/120      35/135  
+mean, 1 engine cards (n=1)         160     0/0        35/35       10/0        35/70      160/160      15/105  
+mean, 2 engine cards (n=5)         233    99/99      125/127     111/124      71/85      187/193      55/107  
+
+TOTAL (board + 25 a kept non-engine card): no hand trap, then after each card or pair, blind/aware   [6 hands]
+hand                              none         Ash      Veiler        Ogre       Droll     Meister      Nibiru
+One for One [AAOO]                 210    75/75       85/85       60/75      110/145     210/210      65/180  
+One for One + Rabbit [AAO]         290   180/180     180/180      95/95      120/155     185/215      85/105  
+One for One + Swordknight [AAO]    335   195/195     225/225     210/210     190/190     265/285     175/215  
+One for One + Coatl [AAO]          330   170/170     230/230     250/250     105/105     300/305     120/125  
+One for One + Apprentice [AAO]     340    85/85       85/95      265/265     130/130     265/265     110/130  
+One for One + Toon World [AAO]     195    90/90      180/180     110/150     110/120     195/195      85/185  
+mean, 1 engine cards (n=1)         210    75/75       85/85       60/75      110/145     210/210      65/180  
+mean, 2 engine cards (n=5)         298   144/144     180/182     186/194     131/140     242/253     115/152  
+
+SEED SCATTER (total): what each seed reached, per search
+One for One [AAOO]               unaided: 85/110/100   rabbit: 200/200/210   swordknight: 100/180/110
+One for One + Rabbit [AAO]       unaided: 215/185/170   rabbit: 290/290/225   swordknight: 175/170/205
+One for One + Swordknight [AAO]  unaided: 335/295/290   rabbit: 250/305/280   swordknight: 315/300/315
+One for One + Coatl [AAO]        unaided: 290/230/330   rabbit: 230/210/300   swordknight: 255/325/265
+One for One + Apprentice [AAO]   unaided: 195/265/275   rabbit: 210/275/200   swordknight: 115/325/340
+One for One + Toon World [AAO]   unaided: 100/100/100   rabbit: 195/180/175   swordknight: 170/185/145
+spread between seeds of one search: median 50, max 225, over 18 searches
+
+WHERE EACH LANDED on the best line (in answer to what, after how many of our actions)
+One for One [AAOO]               Ash: One for One @3 | Veiler: Comic Cat @7 | Ogre: A Bao A Qu, the Li @60 | Droll: Toon World @16 | Meister: never offered | Nibiru: A Bao A Qu, the Li @60
+One for One + Rabbit [AAO]       Ash: Evil Box @31 | Veiler: A Bao A Qu, the Li @77 | Ogre: A Bao A Qu, the Li @77 | Droll: Rabbit @21 | Meister: Fleeting Phantom M @65 | Nibiru: Dark-Eyes Illusion @49
+One for One + Swordknight [AAO]  Ash: Swordknight @3 | Veiler: Berfomet @7 | Ogre: Berfomet @7 | Droll: Berfomet @9 | Meister: Chimera Fusion @44 | Nibiru: Chimera Fusion @44
+One for One + Coatl [AAO]        Ash: Swordknight @5 | Veiler: Berfomet @9 | Ogre: Berfomet @9 | Droll: Coatl @2 | Meister: Gazelle @22 | Nibiru: Fleeting Phantom M @37
+One for One + Apprentice [AAO]   Ash: Apprentice @5 | Veiler: Apprentice @5 | Ogre: Toon World @55 | Droll: Apprentice @6 | Meister: Chimera Fusion @79 | Nibiru: Dark-Eyes Illusion @32
+One for One + Toon World [AAO]   Ash: Toon World @2 | Veiler: Toon World @13 | Ogre: Toon World @26 | Droll: Toon World @3 | Meister: never offered | Nibiru: Evil Box @54
+
+SECONDS a hand, one process: mean 848, max 1670, sum 5088
+
+################ s2_apprentice_all
+
+
+BOARD ALONE (kept cards taken out): no hand trap, then after each card or pair, blind/aware   [7 hands]
+hand                            none         Ash      Veiler        Ogre       Droll     Meister      Nibiru
+Rabbit [AAOO]                    215     5/5         5/5        20/100      40/40       60/140       5/140  
+Swordknight [AAOO]               240    10/10       15/15       10/10      110/110     240/240      35/35   
+Coatl [AAOO]                     250    10/10       25/25       20/20       25/25      230/230      35/45   
+Apprentice [AAOO]                260    35/35       35/35      190/205      65/65      190/190      35/75   
+Toon World [AAOO]                120     0/0        70/70        0/0         5/5       120/120       5/100  
+Coatl + Apprentice [AAO]         260    55/55       85/85      190/190      55/75      190/230      45/45   
+Toon World + Apprentice [AAO]    295    55/65       90/95      230/230      45/55      225/250      65/85   
+mean, 1 engine cards (n=5)       217    12/12       30/30       48/67       49/49      168/184      23/79   
+mean, 2 engine cards (n=2)       278    55/60       88/90      210/210      50/65      208/240      55/65   
+
+TOTAL (board + 25 a kept non-engine card): no hand trap, then after each card or pair, blind/aware   [7 hands]
+hand                            none         Ash      Veiler        Ogre       Droll     Meister      Nibiru
+Rabbit [AAOO]                    315   105/105     105/105     120/200     140/140     160/240     105/240  
+Swordknight [AAOO]               340   110/110     115/115     110/110     210/210     340/340     135/135  
+Coatl [AAOO]                     350   110/110     125/125     120/120     125/125     330/330     135/145  
+Apprentice [AAOO]                335    85/85       85/85      265/280     140/140     265/265     110/150  
+Toon World [AAOO]                220   100/100     170/170     100/100     105/105     220/220     105/200  
+Coatl + Apprentice [AAO]         335   105/105     135/135     265/265     105/125     265/305     120/120  
+Toon World + Apprentice [AAO]    345   105/115     140/145     280/280      95/105     275/275     115/135  
+mean, 1 engine cards (n=5)       312   102/102     120/120     143/162     144/144     263/279     118/174  
+mean, 2 engine cards (n=2)       340   105/110     138/140     272/272     100/115     270/290     118/128  
+
+SEED SCATTER (total): what each seed reached, per search
+Rabbit [AAOO]                  unaided: 195/175/240   rabbit: 290/290/315   swordknight: 185/210/230
+Swordknight [AAOO]             unaided: 240/305/340   rabbit: 340/230/230   swordknight: 305/305/305
+Coatl [AAOO]                   unaided: 230/240/340   rabbit: 310/350/300   swordknight: 315/325/325
+Apprentice [AAOO]              unaided: 150/115/115   rabbit: 270/115/270   swordknight: 335/335/325
+Toon World [AAOO]              unaided: 120/120/120   rabbit: 205/220/205   swordknight: 195/165/200
+Coatl + Apprentice [AAO]       unaided: 305/305/150   rabbit: 255/230/260   swordknight: 335/320/335
+Toon World + Apprentice [AAO]  unaided: 155/180/335   rabbit: 260/220/250   swordknight: 285/315/345
+spread between seeds of one search: median 40, max 180, over 21 searches
+
+WHERE EACH LANDED on the best line (in answer to what, after how many of our actions)
+Rabbit [AAOO]                  Ash: Rabbit @3 | Veiler: Card#0 @2 | Ogre: A Bao A Qu, the Li @76 | Droll: Rabbit @21 | Meister: Fleeting Phantom M @64 | Nibiru: Dark-Eyes Illusion @48
+Swordknight [AAOO]             Ash: Swordknight @3 | Veiler: Berfomet @7 | Ogre: Berfomet @7 | Droll: Berfomet @9 | Meister: Chimera Fusion @82 | Nibiru: Dark-Eyes Illusion @30
+Coatl [AAOO]                   Ash: Coatl @1 | Veiler: Berfomet @9 | Ogre: Berfomet @9 | Droll: Coatl @2 | Meister: Chimera Fusion @34 | Nibiru: Chimera Fusion @34
+Apprentice [AAOO]              Ash: Apprentice @5 | Veiler: Apprentice @5 | Ogre: Berfomet @13 | Droll: Apprentice @6 | Meister: Chimera Fusion @69 | Nibiru: Dark-Eyes Illusion @32
+Toon World [AAOO]              Ash: Toon World @2 | Veiler: Toon World @5 | Ogre: Toon World @2 | Droll: Toon World @3 | Meister: never offered | Nibiru: Toon World @54
+Coatl + Apprentice [AAO]       Ash: Swordknight @5 | Veiler: Berfomet @9 | Ogre: Berfomet @9 | Droll: Coatl @2 | Meister: Chimera Fusion @63 | Nibiru: Evil Box @48
+Toon World + Apprentice [AAO]  Ash: Swordknight @12 | Veiler: Berfomet @16 | Ogre: Toon World @62 | Droll: Toon World @3 | Meister: Chimera Fusion @84 | Nibiru: Chimera Fusion @84
+
+SECONDS a hand, one process: mean 709, max 1508, sum 4962
+
 ################ step 1 (1) against the same hands at the default answer search (2): same openings
 
 BOARD ALONE, blind/aware: s1_answer_test.json (1) and s1_control_default.json (2)
@@ -393,6 +485,48 @@ Rabbit + Swordknight [AAO]              1   225     5/10        5/15       20/70
 mean, s1_answer_test.json                   244    65/102      66/116     122/164  
 mean, g3_second_line.json                   256    52/54       61/75      147/148  
 (1) higher/lower, blind                     1/5         5/1         4/2         4/3
+
+################ s2_one_for_one: every known line at the short budget (1) against the default answer search (2)
+
+BOARD ALONE, blind/aware: s2_one_for_one_all.json (1) and s2_one_for_one.json (2)
+                                    none         Ash      Veiler        Ogre       Droll     Meister      Nibiru
+One for One [AAOO]               1   160     0/0        35/35       10/0        35/70      160/160      15/105  
+                                 2   160     0/0         5/35       10/0        35/70      160/160      15/105  
+One for One + Rabbit [AAO]       1   215   130/130     105/105      20/20       70/105     160/190      35/80   
+                                 2   215    35/100      35/125      20/20       35/105     160/190      35/35   
+One for One + Swordknight [AAO]  1   285   170/170     200/200     135/135     140/140     215/210     125/190  
+                                 2   285    55/90      135/95      215/215     140/140     215/210     110/110  
+One for One + Coatl [AAO]        1   280   120/120     180/180     175/175      55/55      250/255      45/75   
+                                 2   280   105/105      95/105     135/230      55/55      250/250      45/75   
+One for One + Apprentice [AAO]   1   265    35/35       35/45      190/190      55/55      190/190      35/55   
+                                 2   265    35/35       35/45      220/220      45/45      190/190      35/55   
+One for One + Toon World [AAO]   1   120    40/40      105/105      35/100      35/70      120/120      35/135  
+                                 2   120    70/70       35/105      35/55       40/70      120/120      35/135  
+mean, s2_one_for_one_all.json        221    82/82      110/112      94/103      65/82      182/188      48/107  
+mean, s2_one_for_one.json            221    50/67       57/85      106/123      58/81      182/187      46/86   
+(1) higher/lower, blind              0/0         3/1         5/0         1/2         2/1         0/0         1/0
+
+################ s2_apprentice: every known line at the short budget (1) against the default answer search (2)
+
+BOARD ALONE, blind/aware: s2_apprentice_all.json (1) and s2_apprentice.json (2)
+                                  none         Ash      Veiler        Ogre       Droll     Meister      Nibiru
+Rabbit [AAOO]                  1   215     5/5         5/5        20/100      40/40       60/140       5/140  
+                               2   215     5/5         5/5        20/100       5/35       60/140       5/140  
+Swordknight [AAOO]             1   240    10/10       15/15       10/10      110/110     240/240      35/35   
+                               2   240    10/10       15/15       10/10      100/110     240/240      35/35   
+Coatl [AAOO]                   1   250    10/10       25/25       20/20       25/25      230/230      35/45   
+                               2   250    15/10       25/25       20/20       25/25      230/230      35/45   
+Apprentice [AAOO]              1   260    35/35       35/35      190/205      65/65      190/190      35/75   
+                               2   260    35/35       35/35      220/220      45/45      190/190      35/75   
+Toon World [AAOO]              1   120     0/0        70/70        0/0         5/5       120/120       5/100  
+                               2   120     0/0         5/70        0/0         5/5       120/120       5/100  
+Coatl + Apprentice [AAO]       1   260    55/55       85/85      190/190      55/75      190/230      45/45   
+                               2   260    55/55       55/85      230/230      55/75      190/225      45/45   
+Toon World + Apprentice [AAO]  1   295    55/65       90/95      230/230      45/55      225/250      65/85   
+                               2   295    75/55       55/70      230/230      45/45      225/225      65/120  
+mean, s2_apprentice_all.json       234    24/26       46/47       94/108      49/54      179/200      32/75   
+mean, s2_apprentice.json           234    28/24       28/44      104/116      40/49      179/196      32/80   
+(1) higher/lower, blind            0/0         0/2         3/0         0/2         3/0         0/0         0/0
 
 ################ s2_third_fusion, each pair of monsters with two Chimera Fusion (1) and with one and an Ash Blossom in its place (2)
 
