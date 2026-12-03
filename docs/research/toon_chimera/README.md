@@ -1074,14 +1074,19 @@ answer is a long new line: the second starter and the fetcher.
 - Rabbit with Nightmare Apprentice: Ash lands on Apprentice's search and the answer
   found is a board of 35, Rabbit sent to the Graveyard for a Link Monster with its own
   effect unused. Rabbit alone makes 215 in the same group, and that Ash does nothing
-  to it. This is an inference from the result file, not a measurement.
+  to it. This is an inference from the result file, not a measurement. (Measured that
+  evening and wrong: the line discards Rabbit to Special Summon Apprentice. See "Steps
+  1 and 2, run".)
 - The two lists' unrepeatable single numbers and the fetchers reaching a third of the
   Toon World line, above.
 - The opening falls short too: Rabbit with Toon World scored 130 and 145 with no hand
   trap on the two lists, Rabbit alone 215. Seeds of one search differed by a median of
   28 to 55 points and up to 225 across the five groups.
 
-So the numbers after a hand trap are lower bounds, and how low is not measured. The
+So the numbers after a hand trap are lower bounds, and how low is not measured.
+(Measured that evening: the blind numbers do not rise under six times the answer
+search, and they are not strictly lower bounds, since the opponent's choice of point
+is searched short as well. See "Steps 1 and 2, run".) The
 Chimera Fusion result is the least exposed, since fusing from the hand is a short
 answer, but its comparison hands with Nightmare Apprentice are exposed.
 
@@ -1145,7 +1150,8 @@ are reproduced by the same commands.
 
 **Next (2026-12-02).** Zach signed off steps 1 and 2: "go ahead with steps 1 and 2
 after we handoff and do in a fresh session and save all of our work and analysis".
-Steps 3 and 4 are proposed and not ruled. Neither run has started. Decks, hands and
+Steps 3 and 4 are proposed and not ruled. Steps 1 and 2 were run that evening: see
+"Steps 1 and 2, run" below. Decks, hands and
 the launcher for both are in
 [hand_trap_next_inputs_2026-12-02.tar.gz](hand_trap_next_inputs_2026-12-02.tar.gz)
 and unpacked in `results/toon_chimera_hand_traps/` (`run_2026-12-02b.sh 1`, then
@@ -1177,7 +1183,166 @@ use).
 
 Not proposed: the 205 one- and two-card hands. The run answered its questions on 73.
 
-## Open problems, in order
+### Steps 1 and 2, run (2026-12-02, evening)
+
+Zach, before leaving the computer: "start everything when its ready I'll trust you to
+direct I'll be away from computer for about an hour to 90 minutes". Run on that
+sentence: step 1; two controls for it that the plan did not have; step 2 at the
+default answer search; step 2 again with the answer searched under every known line.
+The controls and the second pass of step 2 are my choices under it, not rulings.
+
+Every table: [hand_trap_steps_2026-12-02.txt](hand_trap_steps_2026-12-02.txt). Raw
+results, logs, hands, decks and launchers:
+[hand_trap_steps_2026-12-02_results.tar.gz](hand_trap_steps_2026-12-02_results.tar.gz).
+Numbers are the board alone, blind / aware, as in the section above.
+
+**Step 1: does a fuller answer search raise the boards after a hand trap?** The eight
+hands against Ash, Veiler and Ghost Ogre on the 14-non-engine list, scored three
+times. Only the answer search differs: the openings are identical in the three files
+(checked line by line). Means over the eight hands:
+
+| Answer search | Ash | Veiler | Ghost Ogre | Seconds a hand |
+|---|---|---|---|---|
+| The default: the search that found the line, 200 lines (`s1_control_default`) | 75 / 82 | 74 / 81 | 126 / 154 | 306 |
+| Every known line, 200 lines (`s1_all_default`) | 63 / 82 | 62 / 88 | 121 / 153 | 732 |
+| Every known line, 1,800 lines: step 1 as planned (`s1_answer_test`) | 65 / 102 | 66 / 116 | 122 / 164 | 1,818 |
+
+- **Blind does not rise.** The plan's test was "if the boards after a hit rise, the
+  second-line and fetcher results above are replaced; if not, they stand". On the
+  blind numbers, which are the ones those results were stated in, they stand. Hand by
+  hand, step 1 against the default: higher on four and lower on one against Ash, two
+  and two against Veiler, two and two against Ghost Ogre; no rise above 35.
+- **Rabbit with Swordknight, the hand whose two starters share the Normal Summon,
+  keeps 5 / 10 after Ash under all three.** That finding holds at six times the search.
+- **Aware rises with the 1,800 lines, on the hands of three starters.** Between the
+  two searches under every known line, Rabbit, Swordknight and Apprentice goes from
+  100 to 250 after Ash and from 130 to 230 after Veiler, and Rabbit, Coatl and Toon
+  World from 105 to 180 after Veiler. (The default has the first of these hands at 270
+  and 190; see the number that fell, below.) On the six hands of two engine cards
+  the 200-line search under every known line is within 20 of the 1,800-line one after
+  Ash on every hand and within 30 after Veiler, and it is where the gain over the
+  default comes from: Rabbit with Apprentice 35 to 105 after Ash, Table of Contents
+  with Coatl 30 to 65.
+- **One number fell, and it shows the numbers are not lower bounds.** Rabbit,
+  Swordknight and Apprentice kept 270 after Ash at the default and 95 under both
+  fuller searches, on the same opening line. The default's opponent used Ash on Toon
+  World after 37 actions; the fuller searches found Mirror Swordknight after 58. The
+  opponent gives the full search only to the three points whose 24-line first pass
+  came out worst (`--screen 6,4`, `--keep 3`), so points where a short answer is
+  falsely poor can crowd out the point that is really worst. A number after a hand
+  trap is short on the player's side and on the opponent's, and either can be the
+  larger. This corrects "lower bounds" in the section above.
+- **The hand that prompted step 1 was misread.** Rabbit with Nightmare Apprentice,
+  35 after Ash: the earlier section inferred that Rabbit sat unused and the answer
+  search missed its line. Replayed, the best line Special Summons Apprentice by
+  discarding Rabbit ("You can Special Summon this card (from your hand) by discarding
+  1 card", `cards.cdb`). Ash on Apprentice's search then leaves a hand of hand traps,
+  and five searches of 1,800 lines from that point all end with one monster from the
+  Extra Deck and nothing else (`diag_answer_2026-12-02.py` in the results archive). The
+  35 is that line's real board. The search discards Rabbit because the score counts 25
+  for every hand trap kept and nothing for a starter the line does not need, so the
+  kept-card weight, still a choice, decides which card pays a cost.
+- A line made to pay with Ghost Ogre and then play the Rabbit line makes 265 with no
+  hand trap. The opponent then holds Ash for Rabbit and it keeps 55 (200-line answers
+  under every known line; one hand, one diagnostic, `diag_sequenced_2026-12-02.py` in
+  the results archive). The best
+  measured for this hand after Ash is 105, aware, on the line that Normal Summons
+  Rabbit first.
+- **Why single numbers did not repeat between runs.** With the same hand, deck and
+  seeds, the opening found depends on the list of cards the opponent holds: this
+  hand's unaided search reached 360, 235 and 180 in `g3_second_line` (six cards and
+  four pairs) and 325, 315 and 220 here (three cards). Why is not established. With
+  the options the same a hand repeats exactly: this hand was scored twice at the step 1
+  settings and every number matched. So hands are comparable only inside files scored
+  with the same options, and the plan's comparison of step 1 with `g3_second_line`
+  was not clean. The controls exist for that reason.
+
+**Cost of step 1.** Eight hands in 60 minutes on eight workers, 711 to 3,572 seconds a
+hand, against an estimate of 20 minutes. Per hand, against three cards, the 1,800-line
+search under every known line is six times the default and the 200-line one 2.4 times.
+
+**What step 1 supports for step 2.** The default for blind numbers. Every known line
+at 200 lines for aware numbers on hands of one or two engine cards, which all of step
+2's are. The 1,800 lines only for hands of three starters, of which step 2 has none.
+Step 2 was run both ways.
+
+**Step 2 at the default answer search** (21 hands in 32 minutes). Droll is in the
+files and left out here, as ruled. Where aware is below blind, the line taken was
+chosen on the total and keeps more hand traps.
+
+One for One beside each starter (`s2_one_for_one`; 14-non-engine list with One for One
+in place of Effect Veiler). The starters alone are from `s2_apprentice` on the
+14-non-engine list, so the two decks differ by that card.
+
+| Hand | No hand trap | Ash | Veiler | Ghost Ogre | Skull Meister | Nibiru |
+|---|---|---|---|---|---|---|
+| One for One alone | 160 | 0 / 0 | 5 / 35 | 10 / 0 | 160 / 160 | 15 / 105 |
+| Rabbit | 215 | 5 / 5 | 5 / 5 | 20 / 100 | 60 / 140 | 5 / 140 |
+| Rabbit, One for One | 215 | 35 / 100 | 35 / 125 | 20 / 20 | 160 / 190 | 35 / 35 |
+| Swordknight | 240 | 10 / 10 | 15 / 15 | 10 / 10 | 240 / 240 | 35 / 35 |
+| Swordknight, One for One | 285 | 55 / 90 | 135 / 95 | 215 / 215 | 215 / 210 | 110 / 110 |
+| Coatl | 250 | 15 / 10 | 25 / 25 | 20 / 20 | 230 / 230 | 35 / 45 |
+| Coatl, One for One | 280 | 105 / 105 | 95 / 105 | 135 / 230 | 250 / 250 | 45 / 75 |
+| Nightmare Apprentice | 260 | 35 / 35 | 35 / 35 | 220 / 220 | 190 / 190 | 35 / 75 |
+| Nightmare Apprentice, One for One | 265 | 35 / 35 | 35 / 45 | 220 / 220 | 190 / 190 | 35 / 55 |
+| Toon World | 120 | 0 / 0 | 5 / 70 | 0 / 0 | 120 / 120 | 5 / 100 |
+| Toon World, One for One | 120 | 70 / 70 | 35 / 105 | 35 / 55 | 120 / 120 | 35 / 135 |
+| Mean of the five alone | 217 | 13 / 12 | 17 / 30 | 54 / 70 | 168 / 184 | 23 / 79 |
+| Mean of the five with One for One | 233 | 60 / 80 | 67 / 95 | 125 / 148 | 187 / 192 | 52 / 82 |
+
+- **One for One is a starter by itself when the hand holds a monster to send**, and
+  Ash Blossom and Ghost Ogre are monsters: 160 with nothing else. It Special Summons
+  Comic Cat (Level 1) from the Deck, which Tributes a monster to bring out one that
+  mentions Toon World (card texts in `cards.cdb`).
+- **As a second card it is a second line of the fetchers' size.** Blind, the five
+  starters go from 13 to 60 after Ash, 17 to 67 after Veiler and 54 to 125 after Ghost
+  Ogre; higher on four of five against Ash and Veiler and on three against Ghost Ogre.
+  On the four starters `g2_fetchers` used it takes them from 8 to 66 after Ash, 12 to
+  75 after Veiler and 12 to 101 after Ghost Ogre, where Terraforming took them from 8
+  to 40, 12 to 66 and 12 to 105 on the imported list. Different lists, so not a clean
+  comparison, and One for One is Limited to one copy.
+- It adds nothing beside Nightmare Apprentice.
+
+Nightmare Apprentice beside a starter (`s2_apprentice`, and the default control of
+step 1 for the two hands it covers, which faced three cards and not six):
+
+| Hand | No hand trap | Ash | Veiler | Ghost Ogre |
+|---|---|---|---|---|
+| Nightmare Apprentice alone | 260 | 35 / 35 | 35 / 35 | 220 / 220 |
+| Coatl, Apprentice | 260 | 55 / 55 | 55 / 85 | 230 / 230 |
+| Toon World, Apprentice | 295 | 75 / 55 | 55 / 70 | 230 / 230 |
+| Rabbit, Apprentice | 260 | 35 / 35 | 35 / 55 | 230 / 205 |
+| Swordknight, Apprentice | 250 | 25 / 45 | 45 / 75 | 230 / 230 |
+
+- **Apprentice is a starter of its own that Ghost Ogre does not stop** (260, and 220
+  after Ghost Ogre, where Rabbit, Swordknight, Coatl and Toon World alone keep 0 to
+  20), and it takes no Normal Summon.
+- **As a second card against Ash or Veiler it adds little at the default**: the pair
+  keeps 25 to 75 where Apprentice alone keeps 35. With the answer searched under every
+  known line Rabbit with Apprentice reaches 105, aware (step 1). Its Special Summon
+  costs a card from the hand, and the opponent can hold the hand trap for the other
+  starter.
+
+A second Chimera Fusion in the hand (`s2_third_fusion`; 14-non-engine list with three
+copies). Four pairs of monsters, each with two copies and with one copy and an Ash
+Blossom in the second's place. Means over the four pairs:
+
+| | No hand trap | Ash | Veiler | Ghost Ogre | Skull Meister | Nibiru |
+|---|---|---|---|---|---|---|
+| Two copies in hand | 262 | 59 / 96 | 120 / 188 | 184 / 186 | 158 / 202 | 62 / 88 |
+| One copy, Ash Blossom in the second's place | 244 | 50 / 102 | 85 / 136 | 142 / 208 | 175 / 201 | 45 / 95 |
+| Pairs where two copies are higher / lower, blind | 3 / 1 | 2 / 1 | 3 / 1 | 3 / 1 | 1 / 3 | 3 / 1 |
+
+- **Holding a second copy shows nothing clear.** Blind leans its way and aware does
+  not; single pairs differ by more than the means do (Swordknight with Rabbit after
+  Veiler: 10 with two copies, 175 with one), and the Ash Blossom it replaces is 25 in
+  hand.
+- So the case for a second and third copy is opening the first one more often. By
+  counting, five cards hold Chimera Fusion and two of the 15 monsters in 6.3% of hands
+  with one copy, 12.1% with two and 17.5% with three; two copies and two monsters in
+  0.4% of hands with two copies and 1.3% with three. Each copy adds about one hand in
+  18 where `g1_fusion` measured the card's effect, for a non-engine slot.
+
 
 1. **Decide how hands are searched.** The one-card hands have now been run both ways
    and each way wins somewhere. Options: run the two-card hands both ways and keep the
