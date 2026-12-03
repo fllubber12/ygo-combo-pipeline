@@ -1943,6 +1943,45 @@ a starter and an extender adds nothing in the count.
 Coatl and Apprentice, each with three hand traps, and the same four with a hand trap
 in its place, under every known line against the six cards. Eight hands; the three
 groups of six to eight hands in step 2 took 25 to 39 minutes each on eight workers.
+(Widened to Zach's targets, below.)
+
+**Zach's targets.** Asked what his 22 are: "Anything that is a beast or a fiend or
+searches a beast or a fiend or searches for something that seareches for a beast or a
+fiend". Read from the card texts and Types in `cards.cdb`, for the cards of the build
+space:
+
+| | Cards |
+|---|---|
+| A Beast or a Fiend | Funny Dark Rabbit, Comic Cat, Gazelle (Beast); Evil Box, Big-Winged Berfomet (Fiend) |
+| Brings one from the Deck | Toon World (a card that mentions a Toon card's name: Rabbit, Comic Cat, Evil Box), Toon Bookmark (a card that lists "Toon World"), Mirror Swordknight and Cornfield Coatl (a monster that mentions "Chimera Fusion": Gazelle, Berfomet), One for One (a Level 1 monster: Comic Cat) |
+| Brings one of those | Toon Table of Contents (a "Toon" card: Toon World, Bookmark), Terraforming and Bifrost (a Field Spell: Toon World), Nightmare Apprentice (an Illusion monster: Swordknight, Coatl) |
+| Not counted | Faceless Mage, Mind Scan, Toon Terror; Mask Master, which sends a Fiend from the Deck to the Graveyard and not to the hand or field |
+
+That is 18 targets in the imported list, 18 in the list with two Rabbit, three
+Swordknight, three Coatl and One for One, and 21 in the 14-non-engine list, so his 22
+is a list of that last kind. A copy in the opening hand with at least one target:
+
+| Chimera Fusion copies | 18 targets | 21 | 22 |
+|---|---|---|---|
+| 1 | 11.6% | 12.0% | 12.1% |
+| 2 | 22.1% | 22.9% | 23.1% |
+| 3 | 31.5% | 32.7% | 32.9% |
+
+So by his definition the card has a target in 93% to 97% of the hands that hold it,
+and a third copy puts it in a third of opening hands. What is not known is what it is
+worth there: a target that has to be searched can be stopped by the hand trap before
+the Beast or Fiend arrives (Ash on Swordknight left 10 in the one hand scored), and one
+held in the hand cannot.
+
+**Prepared for that, not run** (the laptop was on battery; engine runs wait for Zach's
+word and for power). `results/toon_chimera_hand_traps/run_2026-12-03.sh`: twelve
+targets, four of each row above (Rabbit, Comic Cat, Gazelle, Berfomet; Toon World,
+Bookmark, Swordknight, Coatl, One for One; Table of Contents, Terraforming,
+Apprentice), each with Chimera Fusion and two Ash Blossom and a Ghost Ogre, and each
+with a second Ghost Ogre in Chimera Fusion's place: 24 hands, six cards, the answer
+searched under every known line, on the 14-non-engine list with One for One, a second
+Chimera Fusion and Terraforming. Step 2's 21 hands took 92 minutes at those settings
+on eight workers.
 
 
 1. **Decide how hands are searched.** The one-card hands have now been run both ways
