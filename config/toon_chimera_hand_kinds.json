@@ -48,7 +48,7 @@
     "answer": "Ash Blossom & Joyous Spring"
   },
 
-  "_about_roles": "What a card does in a hand, from the runs in the README, not from card data: the three starters share the Normal Summon; the field fetchers add a Field Spell (Toon World); the Toon fetchers add a Toon card. 'fusion_materials' are the seven monsters the Chimera Fusion hands were scored with. A card with no role is not counted as playable by itself (Comic Cat, Gazelle and the rest were never scored against the eight hand traps).",
+  "_about_roles": "What a card does in a hand, from the runs in the README, not from card data: the three starters share the Normal Summon; the field fetchers add a Field Spell (Toon World); the Toon fetchers add a Toon card. 'fusion_materials' are the seven monsters the Chimera Fusion hands were scored with. Comic Cat, Gazelle and Big-Winged Berfomet have a role of their own since the run of 2026-12-03 scored them alone and beside Chimera Fusion. A card with no role is not counted as playable by itself.",
   "roles": {
     "starter": ["Funny Dark Rabbit", "Mirror Swordknight", "Cornfield Coatl"],
     "apprentice": ["Nightmare Apprentice"],
@@ -56,7 +56,10 @@
     "toon_world": ["Toon World the Perfect World"],
     "field_fetcher": ["Terraforming", "Rainbow Bridge Bifrost"],
     "toon_fetcher": ["Toon Bookmark", "Toon Table of Contents"],
-    "fusion": ["Chimera Fusion"]
+    "fusion": ["Chimera Fusion"],
+    "comic_cat": ["Comic Cat"],
+    "gazelle": ["Gazelle the King of Mythical Claws"],
+    "berfomet": ["Big-Winged Berfomet"]
   },
   "fusion_materials": [
     "Funny Dark Rabbit", "Mirror Swordknight", "Cornfield Coatl", "Nightmare Apprentice",
@@ -64,12 +67,12 @@
   ],
   "starting_roles": ["starter", "apprentice"],
 
-  "_about_kinds": "A kind is the cards a hand must hold, one card for each role named. A scored hand counts towards a kind when its engine cards are exactly those. 'materials': Fusion materials held as well, and 'material_starts' whether one of them is a card of 'starting_roles'. 'spare_monster': the hand needs one more monster to send (One for One's cost). 'scored_as': no hand of this kind was scored against the hand traps, and another kind's numbers stand in for it.",
+  "_about_kinds": "A kind is the cards a hand must hold, one card for each role named. A scored hand counts towards a kind when its engine cards are exactly those. 'materials': Fusion materials held as well, and 'material_starts' whether one of them is a card of 'starting_roles'. 'spare_monster': the hand needs one more monster to send (One for One's cost). 'scored_as': no hand of this kind was scored against the hand traps, and another kind's numbers stand in for it. The kinds from Comic Cat down were added on 2026-12-03 from f1_fusion_targets_all (Chimera Fusion beside one target; it fuses with monsters among the non-engine cards, so it needs one); the tables of the README sections before that run were printed without them (commit a0cceb5).",
   "kinds": [
     {"name": "starter", "roles": ["starter"]},
     {"name": "Apprentice", "roles": ["apprentice"]},
     {"name": "Toon World", "roles": ["toon_world"]},
-    {"name": "field fetcher", "roles": ["field_fetcher"], "scored_as": "Toon World"},
+    {"name": "field fetcher", "roles": ["field_fetcher"]},
     {"name": "Toon fetcher", "roles": ["toon_fetcher"]},
     {"name": "One for One", "roles": ["one_for_one"], "spare_monster": true},
     {"name": "two starters", "roles": ["starter", "starter"]},
@@ -84,6 +87,17 @@
     {"name": "Toon World, Toon fetcher", "roles": ["toon_world", "toon_fetcher"]},
     {"name": "Apprentice, One for One", "roles": ["apprentice", "one_for_one"], "spare_monster": true},
     {"name": "Chimera Fusion, two monsters, one a starter", "roles": ["fusion"], "materials": 2, "material_starts": true},
-    {"name": "Chimera Fusion, two monsters, neither a starter", "roles": ["fusion"], "materials": 2, "material_starts": false}
+    {"name": "Chimera Fusion, two monsters, neither a starter", "roles": ["fusion"], "materials": 2, "material_starts": false},
+    {"name": "Comic Cat", "roles": ["comic_cat"], "spare_monster": true},
+    {"name": "Gazelle", "roles": ["gazelle"], "spare_monster": true},
+    {"name": "Chimera Fusion, starter", "roles": ["fusion", "starter"], "spare_monster": true},
+    {"name": "Chimera Fusion, Apprentice", "roles": ["fusion", "apprentice"], "spare_monster": true},
+    {"name": "Chimera Fusion, Toon World", "roles": ["fusion", "toon_world"], "spare_monster": true},
+    {"name": "Chimera Fusion, Toon fetcher", "roles": ["fusion", "toon_fetcher"], "spare_monster": true},
+    {"name": "Chimera Fusion, field fetcher", "roles": ["fusion", "field_fetcher"], "spare_monster": true},
+    {"name": "Chimera Fusion, One for One", "roles": ["fusion", "one_for_one"], "spare_monster": true},
+    {"name": "Chimera Fusion, Comic Cat", "roles": ["fusion", "comic_cat"], "spare_monster": true},
+    {"name": "Chimera Fusion, Gazelle", "roles": ["fusion", "gazelle"], "spare_monster": true},
+    {"name": "Chimera Fusion, Berfomet", "roles": ["fusion", "berfomet"], "spare_monster": true}
   ]
 }

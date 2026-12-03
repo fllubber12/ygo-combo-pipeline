@@ -37,6 +37,11 @@ stands is the imported core with as many non-engine cards as the build space all
 Asked whether a larger Chimera package is worth it when Bifrost, Terraforming and a
 Rabbit pay for it and not hand traps: yes, by 2 to 6 points at the same non-engine
 count ("A larger Chimera package paid for with Toon-side cards").
+Zach doubted that Chimera Fusion matters in one hand in sixteen; it was scored beside
+one target of each kind he named ("Chimera Fusion beside one target, run"). He was
+right: it keeps three times the board after Veiler and Ghost Ogre. With those hands
+counted a second copy is about level with the engine card it replaces and a third is
+1.6 to 2.5 behind.
 
 ## The question
 
@@ -1982,6 +1987,99 @@ with a second Ghost Ogre in Chimera Fusion's place: 24 hands, six cards, the ans
 searched under every known line, on the 14-non-engine list with One for One, a second
 Chimera Fusion and Terraforming. Step 2's 21 hands took 92 minutes at those settings
 on eight workers.
+
+### Chimera Fusion beside one target, run (2026-12-03)
+
+Zach: "yes go ahead, laptop is plugged in". The run above, as prepared: 24 hands in 26
+minutes on eight workers (12:46 to 13:12), 422 seconds a hand, none failed. The Mac
+reported no charger at the start, so it ran under a guard that would have stopped it
+on battery below 40%; it was on power from about 13:00. Every hand's numbers:
+[hand_trap_fusion_targets_2026-12-03.txt](hand_trap_fusion_targets_2026-12-03.txt);
+raw results, hands, deck, launcher and log:
+[hand_trap_fusion_targets_2026-12-03_results.tar.gz](hand_trap_fusion_targets_2026-12-03_results.tar.gz).
+
+The board alone, blind: with Chimera Fusion, then with a Ghost Ogre in its place.
+
+| Target held with it | No hand trap | Ash | Veiler | Ghost Ogre |
+|---|---|---|---|---|
+| Rabbit (a Beast) | 225, 215 | 65, 5 | 65, 5 | 30, 20 |
+| Comic Cat (a Beast) | 190, 160 | 65, 5 | 65, 5 | 40, 10 |
+| Gazelle (a Beast) | 185, 95 | 95, 5 | 100, 5 | 95, 0 |
+| Berfomet (a Fiend) | 65, 0 | 65, 0 | 65, 0 | 65, 0 |
+| Toon World | 140, 120 | 0, 0 | 135, 70 | 0, 0 |
+| Toon Bookmark | 235, 225 | 10, 10 | 75, 15 | 40, 30 |
+| Swordknight | 240, 260 | 10, 10 | 130, 15 | 135, 10 |
+| Coatl | 215, 255 | 10, 10 | 200, 25 | 165, 20 |
+| One for One | 190, 160 | 0, 0 | 35, 35 | 0, 10 |
+| Table of Contents | 235, 120 | 0, 0 | 75, 55 | 30, 0 |
+| Terraforming | 150, 105 | 0, 0 | 165, 105 | 0, 0 |
+| Nightmare Apprentice | 260, 260 | 45, 35 | 45, 35 | 190, 180 |
+| Mean of the twelve | 194, 165 | 30, 7 | 96, 31 | 66, 23 |
+| Targets where it is higher / lower | 9 / 2 | 5 / 0 | 11 / 0 | 9 / 1 |
+
+After Droll the means are 57 and 28 (higher on 10, lower on none), after Skull Meister
+141 and 107, after Nibiru 40 and 35.
+
+- **Zach was right, and the earlier count was wrong about this card.** Beside one
+  target it keeps three times the board after Veiler and after Ghost Ogre, and it never
+  did worse against Veiler or Droll.
+- **Against Ash it helps only when the Beast or Fiend is already in the hand**: Rabbit,
+  Comic Cat, Gazelle and Berfomet keep 65 to 95 where they kept 0 to 5. A target that
+  has to be searched keeps what it kept without it, because the Ash stops the search.
+  That is the line between the first row of his targets and the other two.
+- **It pays in hand traps.** It fuses with monsters among the non-engine cards: after
+  Ash, Rabbit with it ends on 65 with one hand trap kept of three, where Rabbit alone
+  ends on 5 with four kept of four. At 25 a card that is 90 against 105.
+
+**The count with these hands.** The twelve hands and their twelve controls were added
+as kinds (`config/toon_chimera_hand_kinds.json`: Chimera Fusion beside a starter,
+Apprentice, Toon World, each kind of fetcher, One for One, Comic Cat, Gazelle and
+Berfomet; Comic Cat and Gazelle alone, which had counted as nothing; Terraforming
+alone on its own numbers). At 25 against the 17 hand traps:
+[hand_kinds_2026-12-03_with_fusion.txt](hand_kinds_2026-12-03_with_fusion.txt).
+
+| | Before this run | With it |
+|---|---|---|
+| A starter with Chimera Fusion, board over everything the opponent may hold | not counted (a starter alone: 37) | 67 |
+| The same starter with a fetcher / Apprentice / One for One | 66 to 68 / 70 / 97 | the same |
+| One more Chimera Fusion in place of a non-engine card | -2.0 to -2.5 | -1.6 to -1.9 |
+| One more Bifrost or Terraforming / Apprentice / One for One, the same way | -1.2 to -1.6 / -1.0 to -1.4 / -0.6, -1.3 | within 0.2 of that |
+| Imported list as it is | 89.7 | 91.3 |
+| Best list of the 378 | imported core at 19 non-engine, 92.6 | the same list, 94.1 |
+
+The same number of hand traps, engine cards traded for each other (two or three
+Rabbit; one to three each of Swordknight and Coatl; none to two Apprentice and
+Bifrost; Terraforming and One for One; one to three Chimera Fusion):
+
+| Chimera Fusion copies in the list | Best list at 17 non-engine | Best list at 19 non-engine |
+|---|---|---|
+| 1 | 92.7 | 94.5 |
+| 2 | 92.0 | 93.5 |
+| 3 | 91.1 | 92.0 |
+
+- **A second copy is now about level**: 0.7 to 1.0 behind in place of another engine
+  card, inside what the search can tell apart. A third is 1.6 to 2.5 behind. Before the
+  run it was the worst use of a slot; now it is level with Bifrost and Terraforming.
+- **Why it is not ahead, when it keeps so much more board than a hand trap in its
+  place.** Beside a starter it adds what a fetcher or Apprentice adds, 67 of board
+  against 66 to 70, and less than One for One. With nothing beside it, it is nothing,
+  where a fetcher is Toon World and Apprentice is a starter. And it spends half a hand
+  trap more than they do.
+- **The larger Chimera package still leads**: at 17 non-engine cards two Rabbit, three
+  Swordknight, three Coatl and One for One is 92.7 against the imported list's 91.3,
+  and 1.5 to 2.1 ahead with a second hand trap taking everything or nothing more. The
+  lead was 2.0 before Comic Cat and Gazelle counted for the imported list.
+
+**The limit that now matters most for this card.** A hand with three playable cards is
+valued as its best two. Chimera Fusion is most often drawn beside a starter and
+something else, and there it adds nothing in the count, whatever it would do in play.
+No hand of that shape has been scored with and without it. So "level" is a floor for
+the second copy, and how far above it the card really sits is not measured.
+
+**Corrections to the sections above.** "A second and third Chimera Fusion lose a slot
+at every opponent and every weight tried" rested on crediting the card in one hand in
+sixteen. It is live, by Zach's targets, in 93% to 97% of the hands that hold it. The
+weights and opponents of those sections were not counted again with these hands.
 
 
 1. **Decide how hands are searched.** The one-card hands have now been run both ways

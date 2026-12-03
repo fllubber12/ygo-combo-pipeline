@@ -1,0 +1,145 @@
+################ f1_fusion_targets_all: each target with Chimera Fusion (1) and with a Ghost Ogre in its place (2)
+BOARD ALONE, blind/aware: first of each two (1) and second of each two (2)
+                 none         Ash      Veiler        Ogre       Droll     Meister      Nibiru
+Rabbit        1   225    65/65       65/65       30/75      100/100      60/140      25/140  
+              2   215     5/5         5/5        20/100      40/40       60/140      25/140  
+Comic Cat     1   190    65/65       65/65       40/40       70/70       85/170      45/95   
+              2   160     5/5         5/5        10/0         5/40      160/160      15/95   
+Gazelle       1   185    95/95      100/100      95/95       75/75       75/105      25/105  
+              2    95     5/5         5/5         0/0        65/65       65/65       95/95   
+Berfomet      1    65    65/65       65/65       65/65       65/65       65/65       65/65   
+              2     0     0/0         0/0         0/0         0/0         0/0         0/0    
+Toon World    1   140     0/0       135/135       0/0        15/15      140/140      35/120  
+              2   120     0/0        70/70        0/0         5/5       120/120       5/100  
+Bookmark      1   235    10/10       75/75       40/140      25/75      180/145      35/125  
+              2   225    10/10       15/15       30/95       15/15       70/110      35/110  
+Swordknight   1   240    10/10      130/110     135/160     110/110     110/210      35/35   
+              2   260    10/10       15/15       10/10      105/110     110/220      35/35   
+Coatl         1   215    10/10      200/200     165/245      85/85      215/215      55/150  
+              2   255    10/10       25/25       20/20       25/25      120/230      45/45   
+One for One   1   190     0/0        35/35        0/0        85/85      150/150      45/105  
+              2   160     0/0        35/35       10/0        35/70      160/160      15/105  
+Contents      1   235     0/0        75/130      30/30        0/0       235/235      35/140  
+              2   120     0/0        55/55        0/45        0/0       120/120       5/85   
+Terraforming  1   150     0/0       165/165       0/0         0/0       120/120      35/110  
+              2   105     0/0       105/105       0/0         0/0       105/105     105/105  
+Apprentice    1   260    45/45       45/45      190/190      55/95      260/260      45/45   
+              2   260    35/35       35/35      180/180      45/55      190/190      35/65   
+mean, first of each two     194    30/30       96/99       66/87       57/65      141/163      40/103  
+mean, second of each two     165     7/7        31/31       23/38       28/35      107/135      35/82   
+(1) higher/lower, blind     9/2         5/0        11/0         9/1        10/0         8/2         7/2
+
+################ f1_fusion_targets_all
+
+BOARD ALONE (kept cards taken out): no hand trap, then after each card or pair, blind/aware   [24 hands]
+hand                                  none         Ash      Veiler        Ogre       Droll     Meister      Nibiru
+Chimera Fusion + Rabbit [AAO]          225    65/65       65/65       30/75      100/100      60/140      25/140  
+Rabbit [AAOO]                          215     5/5         5/5        20/100      40/40       60/140      25/140  
+Chimera Fusion + Comic Cat [AAO]       190    65/65       65/65       40/40       70/70       85/170      45/95   
+Comic Cat [AAOO]                       160     5/5         5/5        10/0         5/40      160/160      15/95   
+Chimera Fusion + Gazelle [AAO]         185    95/95      100/100      95/95       75/75       75/105      25/105  
+Gazelle [AAOO]                          95     5/5         5/5         0/0        65/65       65/65       95/95   
+Chimera Fusion + Berfomet [AAO]         65    65/65       65/65       65/65       65/65       65/65       65/65   
+Berfomet [AAOO]                          0     0/0         0/0         0/0         0/0         0/0         0/0    
+Chimera Fusion + Toon World [AAO]      140     0/0       135/135       0/0        15/15      140/140      35/120  
+Toon World [AAOO]                      120     0/0        70/70        0/0         5/5       120/120       5/100  
+Chimera Fusion + Bookmark [AAO]        235    10/10       75/75       40/140      25/75      180/145      35/125  
+Bookmark [AAOO]                        225    10/10       15/15       30/95       15/15       70/110      35/110  
+Chimera Fusion + Swordknight [AAO]     240    10/10      130/110     135/160     110/110     110/210      35/35   
+Swordknight [AAOO]                     260    10/10       15/15       10/10      105/110     110/220      35/35   
+Chimera Fusion + Coatl [AAO]           215    10/10      200/200     165/245      85/85      215/215      55/150  
+Coatl [AAOO]                           255    10/10       25/25       20/20       25/25      120/230      45/45   
+Chimera Fusion + One for One [AAO]     190     0/0        35/35        0/0        85/85      150/150      45/105  
+One for One [AAOO]                     160     0/0        35/35       10/0        35/70      160/160      15/105  
+Chimera Fusion + Contents [AAO]        235     0/0        75/130      30/30        0/0       235/235      35/140  
+Contents [AAOO]                        120     0/0        55/55        0/45        0/0       120/120       5/85   
+Chimera Fusion + Terraforming [AAO]    150     0/0       165/165       0/0         0/0       120/120      35/110  
+Terraforming [AAOO]                    105     0/0       105/105       0/0         0/0       105/105     105/105  
+Chimera Fusion + Apprentice [AAO]      260    45/45       45/45      190/190      55/95      260/260      45/45   
+Apprentice [AAOO]                      260    35/35       35/35      180/180      45/55      190/190      35/65   
+mean, 1 engine cards (n=12)            165     7/7        31/31       23/38       28/35      107/135      35/82   
+mean, 2 engine cards (n=12)            194    30/30       96/99       66/87       57/65      141/163      40/103  
+
+TOTAL (board + 25 a kept non-engine card): no hand trap, then after each card or pair, blind/aware   [24 hands]
+hand                                  none         Ash      Veiler        Ogre       Droll     Meister      Nibiru
+Chimera Fusion + Rabbit [AAO]          300    90/90       90/90      105/150     125/125     135/215     100/215  
+Rabbit [AAOO]                          290   105/105     105/105      95/200     140/140     160/240     100/240  
+Chimera Fusion + Comic Cat [AAO]       265    90/90       90/90      115/115     145/145     135/220     120/170  
+Comic Cat [AAOO]                       235   105/105     105/105      85/100     105/140     235/235      90/195  
+Chimera Fusion + Gazelle [AAO]         260   120/120     125/125     120/120     150/150     150/180     100/180  
+Gazelle [AAOO]                         145   105/105     105/105     100/100     115/115     115/115     145/145  
+Chimera Fusion + Berfomet [AAO]         90    90/90       90/90       90/90       90/90       90/90       90/90   
+Berfomet [AAOO]                        100   100/100     100/100     100/100     100/100     100/100     100/100  
+Chimera Fusion + Toon World [AAO]      215    75/75      160/160      75/75       90/90      215/215     110/195  
+Toon World [AAOO]                      220   100/100     170/170     100/100     105/105     220/220     105/200  
+Chimera Fusion + Bookmark [AAO]        310    85/85      100/100     115/215     100/100     180/220     110/200  
+Bookmark [AAOO]                        300   110/110     115/115     105/195     115/115     170/210     110/210  
+Chimera Fusion + Swordknight [AAO]     315    85/85      180/185     210/235     185/185     185/285     110/110  
+Swordknight [AAOO]                     360   110/110     115/115     110/110     205/210     210/320     135/135  
+Chimera Fusion + Coatl [AAO]           290    85/85      250/250     240/270     110/110     290/290     130/225  
+Coatl [AAOO]                           355   110/110     125/125     120/120     125/125     220/330     145/145  
+Chimera Fusion + One for One [AAO]     240    50/50       60/60       50/50      135/135     200/200      95/130  
+One for One [AAOO]                     210    75/75       85/85       60/75      110/145     210/210      65/180  
+Chimera Fusion + Contents [AAO]        285    75/75      100/155      80/80       75/75      260/260      85/215  
+Contents [AAOO]                        220   100/100     155/155     100/120     100/100     220/220     105/185  
+Chimera Fusion + Terraforming [AAO]    225    75/75      190/190      75/75       75/75      195/195     110/185  
+Terraforming [AAOO]                    205   100/100     205/205     100/100     100/100     205/205     205/205  
+Chimera Fusion + Apprentice [AAO]      335    95/95       95/95      265/265     130/145     335/335     120/120  
+Apprentice [AAOO]                      335    85/85       85/85      255/255     120/130     265/265     110/115  
+mean, 1 engine cards (n=12)            248   100/100     122/122     111/131     120/127     194/222     118/171  
+mean, 2 engine cards (n=12)            261    85/85      128/132     128/145     118/119     198/225     107/170  
+
+SEED SCATTER (total): what each seed reached, per search
+Chimera Fusion + Rabbit [AAO]        unaided: 170/160/180   rabbit: 300/300/235   swordknight: 160/160/215
+Rabbit [AAOO]                        unaided: 195/175/240   rabbit: 290/290/290   swordknight: 185/210/230
+Chimera Fusion + Comic Cat [AAO]     unaided: 170/170/170   rabbit: 235/230/265   swordknight: 205/180/220
+Comic Cat [AAOO]                     unaided: 195/195/195   rabbit: 235/235/235   swordknight: 225/185/205
+Chimera Fusion + Gazelle [AAO]       unaided: 170/180/170   rabbit: 160/170/170   swordknight: 170/170/260
+Gazelle [AAOO]                       unaided: 145/145/145   rabbit: 145/145/145   swordknight: 145/145/145
+Chimera Fusion + Berfomet [AAO]      unaided: 90/90/90   rabbit: 90/90/90   swordknight: 90/90/90
+Berfomet [AAOO]                      unaided: 100/100/100   rabbit: 100/100/100   swordknight: 100/100/100
+Chimera Fusion + Toon World [AAO]    unaided: 160/150/140   rabbit: 215/160/165   swordknight: 170/195/150
+Toon World [AAOO]                    unaided: 120/120/120   rabbit: 205/220/205   swordknight: 195/165/200
+Chimera Fusion + Bookmark [AAO]      unaided: 200/160/180   rabbit: 310/275/275   swordknight: 160/180/220
+Bookmark [AAOO]                      unaided: 120/195/145   rabbit: 300/235/300   swordknight: 120/120/210
+Chimera Fusion + Swordknight [AAO]   unaided: 215/205/315   rabbit: 280/195/305   swordknight: 295/280/280
+Swordknight [AAOO]                   unaided: 360/240/230   rabbit: 340/290/270   swordknight: 305/305/310
+Chimera Fusion + Coatl [AAO]         unaided: 190/215/225   rabbit: 205/250/205   swordknight: 290/290/290
+Coatl [AAOO]                         unaided: 355/240/310   rabbit: 340/310/350   swordknight: 310/325/310
+Chimera Fusion + One for One [AAO]   unaided: 175/100/85   rabbit: 240/220/185   swordknight: 195/185/190
+One for One [AAOO]                   unaided: 85/110/100   rabbit: 200/200/210   swordknight: 100/180/110
+Chimera Fusion + Contents [AAO]      unaided: 100/110/100   rabbit: 130/285/185   swordknight: 140/215/150
+Contents [AAOO]                      unaided: 120/120/120   rabbit: 220/205/205   swordknight: 120/185/120
+Chimera Fusion + Terraforming [AAO]  unaided: 180/105/150   rabbit: 225/205/160   swordknight: 185/160/150
+Terraforming [AAOO]                  unaided: 120/120/120   rabbit: 205/205/205   swordknight: 175/185/175
+Chimera Fusion + Apprentice [AAO]    unaided: 205/125/255   rabbit: 210/275/255   swordknight: 325/295/335
+Apprentice [AAOO]                    unaided: 115/115/115   rabbit: 300/115/115   swordknight: 335/335/325
+spread between seeds of one search: median 35, max 185, over 72 searches
+
+WHERE EACH LANDED on the best line (in answer to what, after how many of our actions)
+Chimera Fusion + Rabbit [AAO]        Ash: Rabbit @3 | Veiler: Card#0 @2 | Ogre: A Bao A Qu, the Li @77 | Droll: Rabbit @27 | Meister: Fleeting Phantom M @65 | Nibiru: Evil Box @51
+Rabbit [AAOO]                        Ash: Rabbit @3 | Veiler: Card#0 @2 | Ogre: A Bao A Qu, the Li @77 | Droll: Rabbit @21 | Meister: Fleeting Phantom M @65 | Nibiru: A Bao A Qu, the Li @77
+Chimera Fusion + Comic Cat [AAO]     Ash: Comic Cat @3 | Veiler: Comic Cat @7 | Ogre: A Bao A Qu, the Li @72 | Droll: Contents @44 | Meister: Fleeting Phantom M @60 | Nibiru: Fleeting Phantom M @63
+Comic Cat [AAOO]                     Ash: Comic Cat @3 | Veiler: Comic Cat @3 | Ogre: A Bao A Qu, the Li @53 | Droll: Toon World @12 | Meister: never offered | Nibiru: A Bao A Qu, the Li @53
+Chimera Fusion + Gazelle [AAO]       Ash: Gazelle @3 | Veiler: Gazelle @3 | Ogre: Gazelle @3 | Droll: Gazelle @4 | Meister: Gazelle @13 | Nibiru: Chaos Angel @55
+Gazelle [AAOO]                       Ash: Gazelle @3 | Veiler: Gazelle @3 | Ogre: Gazelle @3 | Droll: Gazelle @4 | Meister: Gazelle @13 | Nibiru: never offered
+Chimera Fusion + Berfomet [AAO]      Ash: never offered | Veiler: Card#0 @2 | Ogre: never offered | Droll: never offered | Meister: never offered | Nibiru: never offered
+Berfomet [AAOO]                      Ash: never offered | Veiler: never offered | Ogre: never offered | Droll: never offered | Meister: never offered | Nibiru: never offered
+Chimera Fusion + Toon World [AAO]    Ash: Toon World @2 | Veiler: Comic Cat @14 | Ogre: Toon World @2 | Droll: Toon World @3 | Meister: never offered | Nibiru: Berfomet the Mythi @55
+Toon World [AAOO]                    Ash: Toon World @2 | Veiler: Toon World @5 | Ogre: Toon World @2 | Droll: Toon World @3 | Meister: never offered | Nibiru: Toon World @54
+Chimera Fusion + Bookmark [AAO]      Ash: Bookmark @2 | Veiler: Bookmark @5 | Ogre: A Bao A Qu, the Li @80 | Droll: Bookmark @3 | Meister: Fleeting Phantom M @68 | Nibiru: Dark-Eyes Illusion @52
+Bookmark [AAOO]                      Ash: Bookmark @2 | Veiler: Bookmark @5 | Ogre: A Bao A Qu, the Li @80 | Droll: Bookmark @3 | Meister: Fleeting Phantom M @68 | Nibiru: A Bao A Qu, the Li @80
+Chimera Fusion + Swordknight [AAO]   Ash: Swordknight @3 | Veiler: Comic Cat @35 | Ogre: Toon World @60 | Droll: Berfomet @9 | Meister: Gazelle @20 | Nibiru: Dark-Eyes Illusion @30
+Swordknight [AAOO]                   Ash: Swordknight @3 | Veiler: Berfomet @7 | Ogre: Berfomet @7 | Droll: Berfomet @9 | Meister: Gazelle @20 | Nibiru: Dark-Eyes Illusion @30
+Chimera Fusion + Coatl [AAO]         Ash: Coatl @1 | Veiler: Coatl @4 | Ogre: Toon World @58 | Droll: Coatl @2 | Meister: never offered | Nibiru: Dark-Eyes Illusion @32
+Coatl [AAOO]                         Ash: Coatl @1 | Veiler: Berfomet @9 | Ogre: Berfomet @9 | Droll: Coatl @2 | Meister: Gazelle @22 | Nibiru: Dark-Eyes Illusion @32
+Chimera Fusion + One for One [AAO]   Ash: One for One @3 | Veiler: Comic Cat @7 | Ogre: Comic Cat @7 | Droll: Toon World @16 | Meister: Fleeting Phantom M @55 | Nibiru: A Bao A Qu, the Li @75
+One for One [AAOO]                   Ash: One for One @3 | Veiler: Comic Cat @7 | Ogre: A Bao A Qu, the Li @60 | Droll: Toon World @16 | Meister: never offered | Nibiru: A Bao A Qu, the Li @60
+Chimera Fusion + Contents [AAO]      Ash: Contents @2 | Veiler: Bookmark @8 | Ogre: A Bao A Qu, the Li @79 | Droll: Contents @3 | Meister: Chimera Fusion @76 | Nibiru: Proxy F Magician @69
+Contents [AAOO]                      Ash: Contents @2 | Veiler: Toon World @16 | Ogre: Toon World @5 | Droll: Contents @3 | Meister: never offered | Nibiru: Toon World @57
+Chimera Fusion + Terraforming [AAO]  Ash: Terraforming @2 | Veiler: Comic Cat @17 | Ogre: Toon World @5 | Droll: Terraforming @3 | Meister: Fleeting Phantom M @64 | Nibiru: Chimera Fusion @70
+Terraforming [AAOO]                  Ash: Terraforming @2 | Veiler: Toon World @8 | Ogre: Toon World @5 | Droll: Terraforming @3 | Meister: never offered | Nibiru: never offered
+Chimera Fusion + Apprentice [AAO]    Ash: Apprentice @5 | Veiler: Apprentice @5 | Ogre: Berfomet @15 | Droll: Apprentice @6 | Meister: Chimera Fusion @69 | Nibiru: Dark-Eyes Illusion @34
+Apprentice [AAOO]                    Ash: Apprentice @5 | Veiler: Apprentice @5 | Ogre: Berfomet @13 | Droll: Apprentice @6 | Meister: Chimera Fusion @70 | Nibiru: Evil Box @52
+
+SECONDS a hand, one process: mean 422, max 909, sum 10133
