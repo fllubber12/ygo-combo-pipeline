@@ -1,0 +1,264 @@
+Opponent: each hand trap at its first good chance; 47 sets of cards scored for the first kind
+
+130 scored hands read from 10 files; 116 are exactly one of the 35 kinds
+
+1. KINDS: the board with no hand trap and after each card, aware; mean of the scored hands
+   that are exactly the kind (how many); * = scored at the default answer search only
+                                                        none       Ash      Ogre   Meister    Veiler     Droll    Nibiru   cards used, none / Ash
+   starter                                          228(17)      8(17)    178(17)    182(17)     14(17)     66(17)     78(17)    0.4 / 0.0
+   Apprentice                                       254(4)     35(4)    245(4)    191(4)     35(4)     65(4)    159(4)    1.0 / 2.0
+   Toon World                                       120(3)      0(3)      0(3)    120(3)    120(3)      5(3)    110(3)    0.0 / 0.0
+   field fetcher                                    120(1)      0(1)      0(1)    120(1)    105(1)      0(1)     95(1)    0.0 / 0.0
+   Toon fetcher                                     217(3)      3(3)    207(3)    130(3)     78(3)      5(3)    110(3)    1.3 / 0.0
+   One for One                                      170(2)      0(2)    160(2)    170(2)     35(2)    120(2)    160(2)    2.0 / 1.0
+   two starters                                     244(7)    102(7)    221(7)    177(7)     19(7)    109(7)    193(7)    0.0 / 0.3
+   starter, One for One                             258(3)    198(3)    247(3)    232(3)    202(3)     90(3)    193(3)    0.7 / 2.0
+   starter, field fetcher                           248(6)    159(6)    195(6)    217(6)    117(6)     68(6)    166(6)    0.0 / 0.0
+   starter, Toon fetcher                            256(9)    194(9)    245(9)    224(9)     94(9)     59(9)    165(9)    0.0 / 0.2
+   starter, Apprentice                              265(7)    154(7)    250(7)    226(7)     99(7)     89(7)    189(7)    0.1 / 1.1
+   starter, Toon World                              205(4)    178(4)    148(4)    192(4)    135(4)     85(4)    145(4)    0.5 / 0.5
+   Toon World, Apprentice                           250(1)    250(1)    250(1)    225(1)    225(1)     65(1)    150(1)    0.0 / 1.0
+   Toon World, One for One                          145(1)    135(1)    135(1)    145(1)    145(1)    100(1)    145(1)    1.0 / 2.0
+   Toon World, field fetcher                        120(2)     68(2)     65(2)    120(2)    122(2)     65(2)    108(2)    0.0 / 0.0
+   Toon World, Toon fetcher                         155(2)    118(2)    122(2)    155(2)    162(2)     18(2)    145(2)    0.0 / 0.0
+   Apprentice, One for One                          260(1)    165(1)    230(1)    190(1)    170(1)     70(1)     80(1)    0.0 / 3.0
+   Chimera Fusion, two monsters, one a starter      245(15)    144(15)    234(15)    223(15)    231(15)    111(15)    198(15)    0.1 / 0.3
+   Chimera Fusion, two monsters, neither a starter  170(1)    110(1)    170(1)    170(1)    110(1)    110(1)    110(1)    0.0 / 0.0
+   Comic Cat                                        145(1)      5(1)    110(1)    145(1)      5(1)     40(1)     95(1)    0.0 / 0.0
+   Gazelle                                           95(1)      5(1)     95(1)     65(1)      5(1)     65(1)     95(1)    2.0 / 0.0
+   Chimera Fusion, starter                          235(4)     24(4)    200(4)    178(4)    198(4)     96(4)    182(4)    0.5 / 0.5
+   Chimera Fusion, Apprentice                       260(1)     45(1)    240(1)    190(1)     45(1)     95(1)     55(1)    0.0 / 1.0
+   Chimera Fusion, Toon World                       150(1)      0(1)      0(1)    130(1)    150(1)     15(1)    100(1)    0.0 / 0.0
+   Chimera Fusion, Toon fetcher                     225(2)      5(2)    220(2)    180(2)    225(2)     12(2)    105(2)    1.0 / 0.0
+   Chimera Fusion, field fetcher                    100(1)      0(1)      0(1)    110(1)    140(1)      0(1)     95(1)    0.0 / 0.0
+   Chimera Fusion, One for One                      180(1)      0(1)    160(1)    170(1)     35(1)     85(1)    160(1)    1.0 / 1.0
+   Chimera Fusion, Comic Cat                        260(1)     65(1)    120(1)    260(1)    170(1)     85(1)    105(1)    0.0 / 2.0
+   Chimera Fusion, Gazelle                          138(2)     95(2)    138(2)    142(2)     95(2)     70(2)     98(2)    0.0 / 2.0
+   Chimera Fusion, Berfomet                          65(1)     65(1)     65(1)     65(1)     65(1)     65(1)     65(1)    2.0 / 2.0
+   starter, Gazelle                                 241(5)     47(5)    214(5)    175(5)     17(5)     95(5)    165(5)    0.0 / 0.8
+   Apprentice, Gazelle                              220(2)    100(2)    220(2)    182(2)    100(2)     75(2)    175(2)    1.0 / 1.0
+   Gazelle, Berfomet                                125(2)      5(2)    105(2)     90(2)      5(2)     75(2)    105(2)    0.0 / 0.0
+   Toon World, Gazelle                              170(1)     70(1)     95(1)    120(1)    100(1)     65(1)    105(1)    1.0 / 0.0
+   Toon fetcher, Gazelle                            225(1)    105(1)    215(1)     85(1)     45(1)     45(1)    105(1)    2.0 / 2.0
+
+   WITH 2 OR MORE Gazelle the King of Mythical Claws in the list (130 scored hands, 10 files):
+1. KINDS: the board with no hand trap and after each card, aware; mean of the scored hands
+   that are exactly the kind (how many); * = scored at the default answer search only
+                                                        none       Ash      Ogre   Meister    Veiler     Droll    Nibiru   cards used, none / Ash
+   starter                                          231(17)      8(17)    180(17)    185(17)     14(17)     67(17)     59(17)    0.4 / 0.0
+   Apprentice                                       252(4)     35(4)    252(4)    185(4)     35(4)     65(4)    176(4)    1.0 / 2.0
+   Toon World                                       120(3)      0(3)      0(3)    120(3)    120(3)      5(3)    110(3)    0.0 / 0.0
+   field fetcher                                    120(1)      0(1)      0(1)    120(1)    105(1)      0(1)     95(1)    0.0 / 0.0
+   Toon fetcher                                     225(3)      3(3)    215(3)    110(3)     78(3)      5(3)    110(3)    0.7 / 0.0
+   One for One                                      180(2)      0(2)    160(2)    180(2)     35(2)    110(2)    155(2)    2.5 / 1.0
+   two starters                                     264(7)    104(7)    234(7)    229(7)     19(7)    111(7)    199(7)    0.0 / 0.3
+   starter, One for One                             260(3)    188(3)    217(3)    232(3)    230(3)     98(3)    203(3)    0.7 / 2.0
+   starter, field fetcher                           248(6)    170(6)    188(6)    215(6)     93(6)     68(6)    175(6)    0.0 / 0.5
+   starter, Toon fetcher                            255(9)    211(9)    238(9)    232(9)    111(9)     59(9)    163(9)    0.0 / 0.2
+   starter, Apprentice                              249(7)     93(7)    241(7)    239(7)    126(7)    111(7)    167(7)    0.0 / 1.0
+   starter, Toon World                              205(4)    178(4)    155(4)    205(4)    132(4)     88(4)    125(4)    0.5 / 0.5
+   Toon World, Apprentice                           250(1)    250(1)    260(1)    180(1)    235(1)     55(1)    200(1)    0.0 / 1.0
+   Toon World, One for One                          145(1)    135(1)    135(1)    145(1)    145(1)    100(1)    145(1)    1.0 / 2.0
+   Toon World, field fetcher                        120(2)     68(2)     65(2)    120(2)    122(2)     65(2)    108(2)    0.0 / 0.0
+   Toon World, Toon fetcher                         155(2)    118(2)    122(2)    155(2)    162(2)     18(2)    145(2)    0.0 / 0.0
+   Apprentice, One for One                          250(1)    185(1)    230(1)    230(1)    140(1)     45(1)    210(1)    0.0 / 3.0
+   Chimera Fusion, two monsters, one a starter      242(15)    150(15)    221(15)    214(15)    239(15)    123(15)    167(15)    0.1 / 0.4
+   Chimera Fusion, two monsters, neither a starter  180(1)    100(1)    150(1)    210(1)    110(1)    100(1)    120(1)    0.0 / 0.0
+   Comic Cat                                        145(1)      5(1)    110(1)    145(1)      5(1)     40(1)     95(1)    0.0 / 0.0
+   Gazelle                                           95(1)      5(1)     95(1)     65(1)      5(1)     65(1)     95(1)    2.0 / 0.0
+   Chimera Fusion, starter                          225(4)     24(4)    190(4)    191(4)    199(4)     95(4)    131(4)    0.2 / 0.5
+   Chimera Fusion, Apprentice                       275(1)     45(1)    265(1)    210(1)     45(1)     75(1)    185(1)    0.0 / 1.0
+   Chimera Fusion, Toon World                       145(1)      0(1)      0(1)    130(1)    150(1)     15(1)    145(1)    0.0 / 0.0
+   Chimera Fusion, Toon fetcher                     225(2)      5(2)    215(2)    142(2)    225(2)     12(2)    105(2)    1.0 / 0.0
+   Chimera Fusion, field fetcher                    105(1)      0(1)      0(1)    105(1)    140(1)      0(1)    105(1)    0.0 / 0.0
+   Chimera Fusion, One for One                      190(1)      0(1)    170(1)    270(1)    150(1)     45(1)    185(1)    1.0 / 1.0
+   Chimera Fusion, Comic Cat                        205(1)     65(1)    135(1)    205(1)    205(1)     80(1)    105(1)    1.0 / 2.0
+   Chimera Fusion, Gazelle                          105(2)     95(2)    105(2)     95(2)     95(2)     75(2)    105(2)    0.0 / 2.0
+   Chimera Fusion, Berfomet                          65(1)     65(1)     65(1)     65(1)     65(1)     65(1)     65(1)    2.0 / 2.0
+   starter, Gazelle                                 238(5)     47(5)    207(5)    192(5)     17(5)    102(5)    141(5)    0.2 / 0.8
+   Apprentice, Gazelle                              240(2)    162(2)    240(2)    185(2)    115(2)     70(2)    172(2)    0.0 / 1.0
+   Gazelle, Berfomet                                180(2)      5(2)    165(2)     95(2)      5(2)     75(2)    105(2)    0.0 / 0.0
+   Toon World, Gazelle                              170(1)     70(1)     95(1)    120(1)    105(1)     65(1)     95(1)    1.0 / 0.0
+   Toon fetcher, Gazelle                            225(1)    105(1)    215(1)     85(1)     45(1)     65(1)    105(1)    0.0 / 2.0
+
+2. SHARES
+   A further hand trap leaves 0.91 of what the worst set one card smaller left (130 hands, 6110 sets of cards;
+   0.95 as scored, before holding a set to no more than the worst set inside it; applied once for each hand trap
+   beyond the largest set scored. Further copies of Ash, Ogre, Nibiru count for nothing).
+   Fuwalos not answered leaves 0.42 of the board (5 hands at 50 a draw, the price taken off).
+   Answered by our Ash, it leaves the board and costs that card.
+
+   KEPT CARDS are counted at: 10: 0 10 20 30 40 50; 15: 0 15 30 45 60 75; 20: 0 20 40 60 80 100; 25: 0 25 50 75 100 125; 35: 0 35 70 105 140 175; 50: 0 50 100 150 200 250
+   (what 0, 1, ... kept non-engine cards are worth)
+
+3. THE OPPONENT holds 0 to 5 hand traps: 5.1%, 22.9%, 36.6%, 26.1%, 8.3%, 0.9%
+   Each kind's board against all of it, and given they hold 0, 1, 2, 3 or more; the rest of the
+   hand non-engine cards of a list with 14; value = board + points for cards kept (25)
+                                                    board     0     1     2    3+  kept  value
+   Toon World, Apprentice                           140.9   250   213   140    79  1.94  189.6
+   starter, Toon fetcher                            120.6   256   173   116    73  2.74  189.1
+   Chimera Fusion, two monsters, one a starter      144.2   245   194   144    98  1.70  186.7
+   starter, field fetcher                           105.3   248   161    98    55  2.80  175.2
+   starter, One for One                             135.7   258   203   134    76  1.53  173.9
+   Toon World, Toon fetcher                         101.9   155   129   103    76  2.79  171.7
+   starter, Toon World                              106.8   205   152   105    65  2.58  171.2
+   starter, Apprentice                              121.0   265   172   115    73  1.98  170.6
+   Apprentice, One for One                          119.6   260   175   115    69  1.40  154.7
+   starter                                           59.6   228    99    48    22  3.73  152.9
+   Chimera Fusion, starter                          105.4   235   154   100    61  1.88  152.3
+   two starters                                      79.7   244   132    68    34  2.79  149.4
+   Toon fetcher                                      62.8   217   108    52    22  3.41  148.0
+   Apprentice, Gazelle                              101.1   220   145    96    61  1.87  147.8
+   Chimera Fusion, two monsters, neither a starter  102.9   170   128   101    79  1.79  147.6
+   Toon World, One for One                          110.6   145   132   113    89  1.32  143.6
+   Chimera Fusion, Toon fetcher                      92.7   225   150    86    44  1.91  140.4
+   Chimera Fusion, Apprentice                        86.6   260   126    74    49  2.12  139.8
+   Apprentice                                        85.3   254   130    74    44  2.13  138.5
+   starter, Gazelle                                  72.1   241   117    60    31  2.65  138.3
+   Toon World, field fetcher                         67.1   120    92    67    43  2.81  137.4
+   Toon World                                        39.2   120    66    35    14  3.77  133.4
+   Comic Cat                                         39.1   145    67    31    14  3.77  133.3
+   Chimera Fusion, Comic Cat                         98.0   260   148    90    50  1.36  132.0
+   Toon fetcher, Gazelle                             79.1   225   115    70    44  2.03  129.9
+   field fetcher                                     35.1   120    62    30    11  3.77  129.2
+   Chimera Fusion, Gazelle                           87.2   138   108    86    68  1.48  124.2
+   Toon World, Gazelle                               67.7   170    99    64    37  2.21  123.0
+   Chimera Fusion, Toon World                        45.0   150    77    39    16  2.81  115.3
+   One for One                                       59.3   170    97    53    25  1.97  108.4
+   Chimera Fusion, field fetcher                     38.0   100    64    35    15  2.81  108.3
+   Gazelle                                           30.1    95    49    26    13  3.05  106.2
+   Gazelle, Berfomet                                 35.3   125    58    29    14  2.81  105.6
+   Chimera Fusion, One for One                       56.9   180    94    49    23  1.16   86.0
+   Chimera Fusion, Berfomet                          58.4    65    62    59    55  0.82   78.8
+
+4. LISTS with kept cards counted at 25: 1138 lists, 40 cards. Copies of Chimera Fusion, Nightmare Apprentice, Rainbow Bridge Bifrost, Terraforming, One for One, Gazelle the King of Mythical Claws; non-engine cards (NE).
+   Value = board + points for cards kept. Then the board given the opponent holds 0, 1, 2, 3+.
+   rank core           Chi Nig Rai Ter One Gaz   NE  value  board  kept      0    1    2   3+
+      1 14 non-engine    3   3   0   0   0   1   12  127.5   99.9  1.10    226  147   94   57
+      2 14 non-engine    2   3   0   0   0   1   13  127.1   96.7  1.22    225  144   91   54
+      3 14 non-engine    3   3   0   0   1   1   11  127.0  103.5  0.94    229  153   98   59
+      4 14 non-engine    3   3   0   0   0   2   11  127.0  102.2  0.99    227  150   97   59
+      5 14 non-engine    3   2   0   0   0   1   13  126.9   95.5  1.25    220  141   90   54
+      6 14 non-engine    3   3   0   0   1   2   10  126.8  105.9  0.84    229  155  101   62
+      7 14 non-engine    2   3   0   0   1   1   12  126.7  100.5  1.05    228  149   95   56
+      8 14 non-engine    3   2   0   0   0   2   12  126.7   98.2  1.14    222  145   93   56
+      9 14 non-engine    2   2   0   0   0   1   14  126.6   92.2  1.38    220  138   86   51
+     10 14 non-engine    2   3   0   0   0   2   12  126.5   98.8  1.10    226  147   93   56
+     11 14 non-engine    3   2   0   0   1   2   11  126.4  102.2  0.97    225  150   97   59
+     12 14 non-engine    3   2   0   0   1   1   12  126.4   99.4  1.08    224  147   94   56
+   ...
+   1136 imported         3   0   3   1   0   3   13  113.6   79.8  1.35    189  118   75   44
+   1137 imported         2   0   3   1   1   3   13  113.5   80.8  1.31    192  120   76   45
+   1138 imported         3   0   3   1   1   3   12  112.8   83.4  1.17    193  123   79   47
+   the cores as they are:
+    946 imported         1   0   2   1   1   1   17  118.5   73.0  1.82    186  112   67   38
+     13 14 non-engine    1   3   0   0   0   1   14  126.4   93.0  1.33    225  140   86   51
+   What a list keeps of its board with no hand trap when the opponent holds 0, 1, ... (mean over the lists): 1.00, 0.63, 0.40, 0.26, 0.17, 0.12
+
+   WHAT EACH CARD DOES: mean value of a core's lists with that many copies (and how many lists)
+   imported: 569 lists, mean 119.6
+      Chimera Fusion           1: 119.9 (186)   2: 119.7 (191)   3: 119.2 (192)
+      Nightmare Apprentice     0: 117.8 (138)   1: 119.2 (143)   2: 120.3 (144)   3: 121.0 (144)
+      Rainbow Bridge Bifrost   0: 121.5 (138)   1: 120.4 (143)   2: 119.0 (144)   3: 117.5 (144)
+      Terraforming             0: 120.2 (282)   1: 118.9 (287)
+      One for One              0: 119.9 (282)   1: 119.3 (287)
+      Gazelle the King of Mythical Claws 1: 120.4 (186)   2: 119.9 (191)   3: 118.5 (192)
+   14 non-engine: 569 lists, mean 122.5
+      Chimera Fusion           1: 122.2 (192)   2: 122.6 (191)   3: 122.8 (186)
+      Nightmare Apprentice     0: 121.8 (144)   1: 122.4 (144)   2: 122.8 (143)   3: 123.1 (138)
+      Rainbow Bridge Bifrost   0: 124.6 (144)   1: 123.3 (144)   2: 121.9 (143)   3: 120.2 (138)
+      Terraforming             0: 123.3 (287)   1: 121.8 (282)
+      One for One              0: 122.7 (287)   1: 122.4 (282)
+      Gazelle the King of Mythical Claws 1: 123.5 (192)   2: 122.9 (191)   3: 121.2 (186)
+
+   HOW OFTEN each list opens a hand valued as each kind: (1) imported as it is; (2) 14 non-engine as it is; (3) the best list
+   Chimera Fusion, two monsters, one a starter       2.0%   6.1%  17.2%
+   starter, Toon fetcher                            10.1%  13.8%  12.4%
+   starter, Toon World                               8.6%  13.2%  11.9%
+   starter, Apprentice                               0.0%  13.1%  10.5%
+   two starters                                      4.0%  11.8%   9.1%
+   Toon World, Apprentice                            0.0%   9.3%   8.4%
+   starter                                           8.1%   8.2%   5.3%
+   Chimera Fusion, starter                           1.2%   1.3%   3.4%
+   (nothing playable)                                6.2%   2.9%   2.7%
+   Apprentice                                        0.0%   3.8%   2.7%
+   Toon World                                        5.8%   3.4%   2.2%
+   Toon fetcher                                      6.7%   3.1%   2.0%
+   Toon World, Toon fetcher                          4.3%   2.0%   2.0%
+   Chimera Fusion, Toon fetcher                      1.1%   0.6%   1.6%
+   Chimera Fusion, Toon World                        0.9%   0.6%   1.6%
+   starter, Gazelle                                  1.5%   1.8%   1.3%
+   Chimera Fusion, Apprentice                        0.0%   0.4%   1.1%
+   Apprentice, Gazelle                               0.0%   0.9%   0.7%
+   Chimera Fusion, Comic Cat                         0.6%   0.3%   0.7%
+   Chimera Fusion, Gazelle                           0.5%   0.2%   0.6%
+   Comic Cat                                         3.1%   0.9%   0.6%
+   Toon World, Gazelle                               1.1%   0.7%   0.5%
+   Chimera Fusion, Berfomet                          0.3%   0.2%   0.4%
+   Gazelle                                           1.1%   0.6%   0.4%
+   Chimera Fusion, two monsters, neither a starter   0.2%   0.1%   0.4%
+   Toon fetcher, Gazelle                             1.1%   0.4%   0.3%
+   Gazelle, Berfomet                                 0.4%   0.1%   0.1%
+   Chimera Fusion, One for One                       0.2%   0.0%   0.0%
+   Chimera Fusion, field fetcher                     1.0%   0.0%   0.0%
+   One for One                                       1.7%   0.0%   0.0%
+   Toon World, One for One                           1.9%   0.0%   0.0%
+   Toon World, field fetcher                         4.4%   0.0%   0.0%
+   field fetcher                                     6.7%   0.0%   0.0%
+   starter, One for One                              4.2%   0.0%   0.0%
+   starter, field fetcher                           10.9%   0.0%   0.0%
+
+   ONE MORE COPY in place of a non-engine card: mean change in value over the pairs of lists
+   that differ by that copy alone (pairs), at each number of points for a kept card
+                                                 pairs     10     15     20     25     35     50
+   imported       Chimera Fusion, copy 2           186   +1.7   +1.0   +0.3   -0.3   -1.6   -3.6
+   imported       Chimera Fusion, copy 3           191   +1.4   +0.8   +0.1   -0.5   -1.8   -3.8
+   imported       Nightmare Apprentice, copy 1     138   +4.1   +3.2   +2.2   +1.3   -0.5   -3.1
+   imported       Nightmare Apprentice, copy 2     143   +3.6   +2.7   +1.9   +1.0   -0.7   -3.2
+   imported       Nightmare Apprentice, copy 3     144   +3.2   +2.3   +1.5   +0.7   -0.9   -3.3
+   imported       Rainbow Bridge Bifrost, copy 1   138   +0.4   -0.1   -0.6   -1.2   -2.2   -3.9
+   imported       Rainbow Bridge Bifrost, copy 2   143   +0.3   -0.3   -0.8   -1.3   -2.4   -4.1
+   imported       Rainbow Bridge Bifrost, copy 3   144   +0.1   -0.5   -1.0   -1.5   -2.6   -4.3
+   imported       Terraforming, copy 1             282   +0.3   -0.3   -0.8   -1.3   -2.4   -4.1
+   imported       One for One, copy 1              282   +2.2   +1.2   +0.3   -0.7   -2.4   -4.8
+   imported       Gazelle the King of Mythical Claws, copy 2   186   +1.3   +0.6   +0.0   -0.6   -1.8   -3.5
+   imported       Gazelle the King of Mythical Claws, copy 3   191   +0.4   -0.2   -0.8   -1.4   -2.7   -4.6
+   14 non-engine  Chimera Fusion, copy 2           191   +2.3   +1.6   +1.0   +0.4   -0.8   -2.8
+   14 non-engine  Chimera Fusion, copy 3           186   +1.9   +1.3   +0.7   +0.1   -1.1   -2.9
+   14 non-engine  Nightmare Apprentice, copy 1     144   +3.1   +2.3   +1.4   +0.6   -1.0   -3.4
+   14 non-engine  Nightmare Apprentice, copy 2     143   +2.7   +1.9   +1.1   +0.3   -1.2   -3.4
+   14 non-engine  Nightmare Apprentice, copy 3     138   +2.3   +1.6   +0.9   +0.1   -1.3   -3.4
+   14 non-engine  Rainbow Bridge Bifrost, copy 1   144   +0.3   -0.3   -0.8   -1.3   -2.3   -4.0
+   14 non-engine  Rainbow Bridge Bifrost, copy 2   143   +0.1   -0.4   -1.0   -1.5   -2.5   -4.2
+   14 non-engine  Rainbow Bridge Bifrost, copy 3   138   -0.1   -0.6   -1.1   -1.7   -2.7   -4.4
+   14 non-engine  Terraforming, copy 1             282   +0.1   -0.4   -1.0   -1.5   -2.5   -4.2
+   14 non-engine  One for One, copy 1              282   +2.3   +1.4   +0.5   -0.4   -2.0   -4.4
+   14 non-engine  Gazelle the King of Mythical Claws, copy 2   191   +1.2   +0.6   -0.0   -0.6   -1.8   -3.5
+   14 non-engine  Gazelle the King of Mythical Claws, copy 3   186   +0.0   -0.6   -1.1   -1.7   -2.9   -4.7
+   The 14 non-engine core in place of the imported core, the varied cards the same (+2 Mirror Swordknight, +2 Cornfield Coatl,
+   for as many non-engine cards):
+                                                   562   +9.4   +7.2   +5.1   +2.9   -1.6   -8.6
+
+5. HOW THE RANKING MOVES with the points for a kept card and the second-hit share
+   (the measured share is 0.91; 0 = a second hand trap takes everything, 1 = it takes nothing more).
+   The best list, its lead over each core as it is, and where the best list of the main table
+   (25, measured share) then ranks.
+     kept share  core           Chi Nig Rai Ter One Gaz   NE  value         over imported    over 14 non-engine  main best ranks
+       10  0.91  14 non-engine    3   3   0   0   1   3    9  114.7                  23.3                   8.2    79
+       15  0.91  14 non-engine    3   3   0   0   1   2   10  118.5                  18.1                   5.4    24
+       20  0.91  14 non-engine    3   3   0   0   1   2   10  122.6                  13.2                   2.9     4
+       25  0.91  14 non-engine    3   3   0   0   0   1   12  127.5                   9.0                   1.1     1
+       35  0.91  imported         1   2   0   0   0   1   19  143.9                   6.9                   4.0   150
+       50  0.91  imported         1   0   1   1   0   1   19  174.7                   9.5                  14.3   489
+       10  0.00  14 non-engine    3   3   0   0   1   3    9  113.3                  22.7                   7.9    79
+       15  0.00  14 non-engine    3   3   0   0   1   2   10  117.2                  17.6                   5.1    23
+       20  0.00  14 non-engine    3   3   0   0   1   2   10  121.3                  12.7                   2.6     4
+       25  0.00  14 non-engine    3   3   0   0   0   1   12  126.2                   8.5                   0.9     1
+       35  0.00  imported         1   2   0   0   0   1   19  143.1                   6.9                   4.2   172
+       50  0.00  imported         1   0   1   1   0   1   19  174.0                   9.5                  14.6   492
+       10  1.00  14 non-engine    3   3   0   0   1   3    9  114.8                  23.4                   8.3    79
+       15  1.00  14 non-engine    3   3   0   0   1   2   10  118.6                  18.2                   5.5    24
+       20  1.00  14 non-engine    3   3   0   0   1   2   10  122.8                  13.3                   3.0     4
+       25  1.00  14 non-engine    3   3   0   0   0   1   12  127.6                   9.1                   1.1     1
+       35  1.00  imported         1   2   0   0   0   1   19  143.9                   6.9                   4.0   147
+       50  1.00  imported         1   0   1   1   0   1   19  174.8                   9.5                  14.3   489

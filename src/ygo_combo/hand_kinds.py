@@ -283,6 +283,7 @@ class Model:
     one_a_turn: frozenset[str] = frozenset()
     _hands: list[tuple[tuple[tuple[str, int], ...], float]] = field(default_factory=list, repr=False)
     _worth: dict[tuple, Worth] = field(default_factory=dict, repr=False)
+    _against: dict[tuple, tuple[Cell, int]] = field(default_factory=dict, repr=False)
 
     def __post_init__(self) -> None:
         self._hands = opposing_hands(self.opponent, self.deck_size, self.hand_size)
@@ -315,7 +316,10 @@ class Model:
         hits = sorted(card for card, copies in held.items() if card != self.draws
                       for _ in range(1 if card in self.one_a_turn else copies))
         if hits:
-            cell, beyond = self.against(row, hits)
+            key = (kind.row, tuple(hits))
+            if key not in self._against:
+                self._against[key] = self.against(row, hits)
+            cell, beyond = self._against[key]
             board = cell.board * self.second_hit ** beyond
         else:
             cell = row[NO_HAND_TRAP]

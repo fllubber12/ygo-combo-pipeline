@@ -14,8 +14,9 @@ same lines. There are two opponents (--opponent):
   own first chance; "up to N" scores every set of the cards of that size or smaller.
 - worst: the opponent sees our hand and the line we will take, and uses each card at
   the point and on the target that leaves the player worst off after their best answer
-  (PolicySearch.worst_interruption). Every table dated before 2026-12-04 was made this
-  way. --pairs uses two cards one after the other, each at its worst point.
+  (PolicySearch.worst_interruption). Every table of the Toon Chimera README above
+  "The first-chance opponent, built" was made this way. --pairs uses two cards one
+  after the other, each at its worst point.
 
 The answer is searched far less than the opening by default (--trap-iterations 20,10
 against --iterations 30,60) and only by the search that found the line hit, so the
@@ -267,7 +268,7 @@ def main() -> int:
     parser.add_argument("--opponent", choices=("first", "worst"), default="first",
                         help="'first' (default): each hand trap is used at its first good chance, by an "
                              "opponent who cannot see our hand. 'worst': at the point that leaves us worst "
-                             "off, by one who can (every table before 2026-12-04)")
+                             "off, by one who can (the tables made before the first was built)")
     parser.add_argument("--rule", default=str(FIRST_CHANCE),
                         help="What a good chance is for each card, for --opponent first "
                              "(default: config/hand_trap_first_chance.json)")

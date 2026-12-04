@@ -50,6 +50,16 @@ Zach then ruled that the opponent uses a hand trap at the first good chance they
 so every number after a hand trap, and every ranking, is to be redone; and his line
 needs a second Gazelle, which no list counted here runs.
 
+That opponent was built and the hands scored again the same evening ("The first-chance
+opponent, built", "The first-chance run, read"), against every hand trap alone and
+every set of two or three, on decks with one Gazelle and with two. **The answer above
+does not stand.** At 25 a kept card the best lists are the 14-non-engine core with 12
+to 15 non-engine cards; the imported list as it is sits mid-table or lower; Bifrost and
+Terraforming each cost a slot; a second Chimera Fusion is level. The number of
+non-engine cards is flat between 12 and 19 at 25. Apprentice and a second Gazelle are
+not decided: the second Gazelle paid only in a three-card hand, which the count does
+not value.
+
 ## The question
 
 Zach's Toon Chimera deck (`config/toon_chimera_deck.json`) runs two engines that lead
@@ -2180,6 +2190,207 @@ first good chance they see".
   it answers; several cards each at their own first chance, which also lets hands be
   scored against two and three hand traps directly in place of the 0.68.
 
+### The first-chance opponent, built (2026-12-03, evening)
+
+Built: `src/ygo_combo/search/first_chance.py`, `config/hand_trap_first_chance.json`,
+`PolicySearch.first_chances`, `scripts/score_hand_traps.py --opponent first --sets`,
+and the count's reading of the result (`hand_kinds.py`, `count_hand_kinds.py`). Commit
+e9ac174. The opponent of every section above is still there as `--opponent worst`.
+
+**What a good chance is, card by card.** Put to Zach as first proposed (every card at
+the first activation the engine lets it answer, Ash before Veiler). His answer:
+"Typically people imperm or veiler the first monster effect and wait on the ash, and
+they typically wait to ghost ogre until there is a field spell, although sometimes
+they'll also ghost ogre teh first thing they see but ther rest of that looks good".
+As built from that:
+
+| Card | Used at |
+|---|---|
+| Effect Veiler, Infinite Impermanence | the first effect of a monster of ours that activates on the field, on that monster |
+| Ash Blossom | the first effect it can negate; if a Veiler or Impermanence held fits the same activation, that is used and the Ash waits for the next |
+| Ghost Ogre | the first effect of a Field Spell of ours (Toon World); never, in a hand that plays none |
+| Skull Meister | the first effect of ours that activates in the Graveyard |
+| Droll & Lock Bird | as soon as it can be: after the first card added from the Deck |
+| Nibiru | as soon as it can be: at the fifth summon |
+| Fuwalos | as before, at its first chance (`g4_fuwalos`) |
+
+One card answers one activation. A second copy is used at its own next chance; the
+engine never offers a second Ash, Ghost Ogre or Nibiru in the turn, which the card
+texts say (`cards.cdb`: "once per turn").
+
+My readings, not ruled: Ash held with no Veiler or Impermanence goes on the first
+effect it can negate ("wait on the ash" read as waiting behind those two cards, not as
+waiting for a particular search). Ghost Ogre is built as the typical use only; "the
+first thing they see" is one word in the file (`"when": "effect"`) and was what the
+trial below ran. The order among the other cards.
+
+**The player.** Asked whether the player knows what else the opponent holds once a
+hand trap has landed. Zach: "Ideally we want the turn player to make the best plays
+based on information they don't have, so if there are lines that are safer against
+certain handtraps without minimal loss in ceiling they should take those".
+
+- Built: neither side sees the other's hand. Each hand has up to three lines (unaided
+  and under each known line). All three are played against every set of hand traps,
+  and `count_hand_kinds.py --read expected` gives the hand the one line that is worth
+  most on average over everything the opponent may hold, each set at its chance. That
+  line is taken before any hand trap is seen, so with no hand trap the hand scores
+  that line and not its ceiling.
+- Not built: after a hand trap lands the player takes the best continuation found
+  without weighing a further hand trap. In his Rahamu hand that is the difference
+  between Normal Summoning Gazelle, which takes the Impermanence, and making Rahamu at
+  once, which loses everything to it. Doing it means keeping each search's
+  continuation as a candidate and playing the further hand traps on all of them:
+  about two and a half times the run below if done after the first hand trap only.
+  Proposed, not started.
+- Three lines is a small choice of lines. A hand whose three searches all found the
+  same fragile line has no safer one to take.
+
+**Trial** (the two Rahamu hands, the rule as first proposed, the opponent holding
+Ash, Ghost Ogre, two Veiler, two Skull Meister, Droll and Nibiru; every card alone
+and all 47 sets of two or three): 7 to 8 minutes a hand on one core, about what one
+hand cost against six cards alone under the other opponent. Ash and Veiler together
+were used exactly as in Zach's scenario, Ash on Apprentice and Veiler on Gazelle, and
+the Berfomet hand ended on 115 (a board of 90 and one hand trap kept), the number of
+the pinned check above. With answers searched four and a half times longer (900 lines
+for 200) the mean over the 53 cards and sets moved from 120 to 127 on one hand and
+from 141 to 138 on the other, for twice the time, so the run uses 200. Single numbers
+still moved by up to 140 between the two.
+
+**Counting sets directly.** A kind against several hand traps is now the mean of the
+hands scored against exactly those cards. A set larger than three is the worst of the
+three-card sets inside it times the share for each further card; that share is
+measured again from the sets. Further copies of Ash, Ghost Ogre and Nibiru count for
+nothing; before, each took the 0.68.
+
+**Gazelle.** Copies are now varied in the lists, one to three. A second Gazelle
+changes what a hand can do, which no kind shows, so every hand is scored twice: on its
+deck, and on the same deck with a second Gazelle in place of one non-engine card.
+Lists with two or three Gazelle are valued from the second set
+(`--scores-more`). A third copy is taken to add nothing in the Deck beyond the second.
+
+**The run** (`run_2026-12-04.sh`, named for the day it was expected to end; 2026-12-03
+19:34 to 23:38): the 123 hands behind the count, the two Rahamu hands and, added when
+the first pass showed the need, seven hands of Gazelle beside one other card. Each on
+both decks, eight cards, every set of two or three, the answer under every known line
+at 200 lines. 264 hand scorings, none failed, 5.2 to 5.4 minutes a hand on one core.
+The laptop was on battery for part of it (90% at 21:25, 51% at 22:06, charging again
+by 23:28); nothing stopped.
+
+### The first-chance run, read (2026-12-03, night)
+
+Tables: [first_chance_run_2026-12-03.txt](first_chance_run_2026-12-03.txt) (the same
+hands under the two opponents, and with one or two Gazelle); the count three ways,
+[expected](hand_kinds_first_chance_2026-12-03_expected.txt),
+[blind](hand_kinds_first_chance_2026-12-03_blind.txt) and
+[aware](hand_kinds_first_chance_2026-12-03_aware.txt). Raw results, hands, decks,
+launchers and logs:
+[first_chance_run_2026-12-03_results.tar.gz](first_chance_run_2026-12-03_results.tar.gz).
+
+**The same 123 hands under the two opponents** (board alone, the hand's best line hit,
+mean):
+
+| | No hand trap | Ash | Veiler | Ghost Ogre | Droll | Skull Meister | Nibiru |
+|---|---|---|---|---|---|---|---|
+| Uses it at the worst point for us | 225 | 39 | 62 | 83 | 62 | 155 | 48 |
+| Uses it at the first good chance | 224 | 63 | 91 | 180 | 67 | 163 | 95 |
+
+- Every card takes less. Ghost Ogre and Nibiru change most: one now waits for Toon
+  World, the other comes at the fifth summon and not at the worst one.
+- **One Ash or Veiler still ends a hand that has one card to play.** A starter alone
+  keeps 8 of 223 after Ash and 14 after Veiler (the expected reading, below), because
+  the first effect it activates is the one that matters. The hands that changed are those with a second card: a starter
+  with a Toon fetcher keeps 148 of 237 after Ash, with One for One 193 of 245, with
+  Apprentice 136 of 255.
+- Over everything the opponent may hold, a list keeps 0.61 of its board against one hand
+  trap, 0.36 against two, 0.23 against three.
+- A further hand trap beyond the three scored leaves 0.90 of what was left. The 0.68 of
+  the sections above is gone, and so is its hold on the result: with that share at 0 or
+  at 1 the best list of the main table is still first or second.
+
+**Zach's two hands** (total, kept cards at 25; the best line hit, then the best of the
+three lines once hit):
+
+| | Berfomet hand, one Gazelle | two Gazelle | Coatl hand, one Gazelle | two Gazelle |
+|---|---|---|---|---|
+| No hand trap | 230 | 305 | 335 | 335 |
+| Ash | 135, 220 | 220, 230 | 225, 225 | 310, 310 |
+| Veiler | 135, 145 | 235, 240 | 135, 135 | 135, 280 |
+| Ash and Veiler | 115, 115 | 240, 240 | 100, 100 | 70, 230 |
+| Droll | 135, 140 | 135, 135 | 105, 145 | 105, 115 |
+
+With Ash and Veiler both held, the Veiler goes on Gazelle and the Ash on Apprentice:
+his scenario with the two cards the other way round, as his answer has it. The
+Berfomet hand ends on 115 with one Gazelle, the number of the pinned check, and on 240
+with two. Under the other opponent a run gave this hand 15 to 25.
+
+**The count** (1,138 lists: both cores, the copies varied before and one to three
+Gazelle; 35 kinds, 116 of the 130 hands exactly one of them). The reading that follows
+Zach's player is "expected": each hand takes the one line worth most over everything
+the opponent may hold. In 44 of the 130 hands that is not the hand's highest line, and
+it gives up 27 points with no hand trap there (90 at most). At 25 a kept card:
+
+| | Expected | Blind (highest line, hit) | Aware (best line once hit) |
+|---|---|---|---|
+| Best list | 14-non-engine core, 2 Chimera Fusion, 3 Apprentice, 13 non-engine: 117.5 | 14-non-engine core, no Apprentice, One for One, 2 Gazelle, 15 non-engine: 113.4 | 14-non-engine core, 3 Chimera Fusion, 3 Apprentice, 12 non-engine: 127.5 |
+| 14-non-engine list as it is | 117.4 (2nd of 1,138) | 109.6 (224th) | 126.4 (13th) |
+| Imported list as it is | 110.6 (674th) | 108.1 (472nd) | 118.5 (946th) |
+| The 14-non-engine core for the imported one, the rest the same | +1.1 | +0.1 | +2.9 |
+| One more Bifrost for a non-engine card | -1.3 to -1.8 | -1.5 to -1.9 | -1.2 to -1.7 |
+| Terraforming (imported core, 14-non-engine core) | -1.5, -1.7 | -1.7, -1.8 | -1.3, -1.5 |
+| A second Chimera Fusion (the two cores) | -0.5, 0.0 | -0.4, +0.1 | -0.3, +0.4 |
+| A first Apprentice (the two cores) | +0.7, +0.2 | -0.2, -0.7 | +1.3, +0.6 |
+| One for One (the two cores) | -0.8, -0.4 | -0.7, -0.1 | -0.7, -0.4 |
+| A second Gazelle (the two cores) | -1.8, -1.5 | -0.2, +0.9 | -0.6, -0.6 |
+
+- **The answer of the sections above does not stand.** "The imported core with as many
+  non-engine cards as the build space allows" was the other opponent's answer. Under
+  this one the imported list as it is sits between 472nd and 946th of the 1,138 lists,
+  and the 14-non-engine list near the top in two readings of three.
+- **What holds in all three readings.** Bifrost and Terraforming each cost a slot,
+  1.2 to 1.9 a copy; the imported list runs three of them. The larger Chimera package
+  (three Swordknight, three Coatl) is level or ahead at the same non-engine count. A
+  second Chimera Fusion is level (-0.5 to +0.4) and One for One a little behind. The
+  best list holds 12 to 15 non-engine cards, not 19.
+- **The number of non-engine cards is flat at 25.** The twelve best lists of the
+  expected count run from 12 to 19 non-engine cards within 0.8 of each other, which is
+  less than the search can tell apart. Below 25 a card the best lists hold 9 to 12, at
+  35 and 50 the imported core at 19 is best again. So the weight still decides the
+  count of non-engine cards, but at Zach's 25 it no longer pushes it to the top.
+- **What the readings disagree on, and so is not decided:** Apprentice and the second
+  Gazelle. Each is within a point of level, with the sign changing between readings.
+  These rest on few hands (Apprentice alone on four) whose single numbers move by 30 or
+  more from one search to the next.
+
+**Gazelle.** A second copy in the Deck changes little for most hands: the mean of the
+123 moves by -1 to +11 points card by card. Beside one other card it lifts the total
+with no hand trap by 30 to 50 on four hands of seven (and lowers it by 15 and 20 on
+two, which is the search), and after Ash or Veiler six of the seven end on the same
+number with either deck, 80 to 130; the seventh, with Apprentice, fell from 155 to 85.
+Where it paid is Zach's three-card hand: 115 to 240 against Ash and Veiler. **The count cannot see that**: it
+values a hand with three playable cards as its best two. So its "-1.5 for a second
+Gazelle" is the price of the slot with the gain left out, and the question it leaves is
+how often a list opens Gazelle beside two other playable cards and what those hands do,
+which no run here has scored.
+
+**Limits, in order of weight.**
+
+1. Three-card hands (above, and for Chimera Fusion as before).
+2. The opening search. The Berfomet hand's best line with no hand trap came out at 230
+   in this run and 265 in the trial an hour earlier. The opponent held one card more
+   in the trial; that changes the search's random path (likely through the names Mind
+   Scan may declare; not checked further). Single hands are not repeatable; means over a kind are steadier,
+   and kinds with one or two hands are not means.
+3. The player after a hand trap lands does not weigh a further one ("The player",
+   above). Not built.
+4. Ash with no Veiler or Impermanence beside it is used on the first effect it can
+   negate. That is my reading of "wait on the ash". If the opponent holds it past a
+   starter's first search, the Ash column rises and one-card hands are worth more.
+5. The Fuwalos numbers are the old ones (`g4_fuwalos`): Fuwalos was already used at its
+   first chance, but those five hands were not scored again and their price is still
+   not derived.
+
+
+## Open problems, in order
 
 1. **Decide how hands are searched.** The one-card hands have now been run both ways
    and each way wins somewhere. Options: run the two-card hands both ways and keep the

@@ -1,0 +1,54 @@
+The same hands under the two opponents and with one or two Gazelle in the Deck (first-chance run, 2026-12-03).
+Printed by results/toon_chimera_hand_traps/compare_opponents.py and compare_gazelle.py (in the archive).
+
+1. BOARD ALONE, the hand's best line hit: the opponent who picks the worst point > the opponent who uses each
+   card at its first good chance. The 123 hands behind the count, on their decks (one Gazelle).
+   group              hands         none          Ash       Veiler         Ogre        Droll      Meister       Nibiru   (old > new)
+   s1                     8    244 > 251     63 >  80     62 >  69    121 > 207            -            -            -
+   s2_apprentice          7    234 > 222     24 >  51     46 >  46     94 > 167     49 >  54    179 > 161     32 >  69
+   s2_one_for_one         6    221 > 225     82 > 126    110 > 137     94 > 193     65 >  89    182 > 188     48 >  89
+   s2_third_fusion        8    253 > 256     53 >  82    132 > 218    162 > 208    106 > 110    162 > 203     55 > 152
+   g2_fetchers           20    223 > 221     51 >  92     63 >  83     71 > 173     40 >  53    156 > 168     63 >  90
+   g3_second_line        14    252 > 246     37 >  67     44 >  48    121 > 202     78 >  67    183 > 175     62 > 114
+   g1_fusion             24    243 > 239     38 >  71     55 > 114     78 > 203     82 >  83    164 > 170     47 > 135
+   pilot                 12    219 > 219     26 >  32     34 >  40     59 > 169     52 >  71    133 > 134     33 >  50
+   f1_fusion_targets     24    179 > 183     19 >  19     64 >  92     45 > 139     43 >  47    124 > 138     37 >  60
+   all                  123    225 > 224     39 >  63     62 >  91     83 > 180     62 >  67    155 > 163     48 >  95
+
+2. TOTAL (kept cards at 25), the hand's best line hit, first-chance opponent. 'two' and 'three': mean over the
+   17 sets of two and the 30 sets of three cards. z1_rahamu: Zach's two hands. gz_gazelle: Gazelle beside one
+   other card. Neither is in 'the 123'.
+   blind: one Gazelle > two Gazelle
+   group              hands       none        Ash      Ghost     Effect      Skull      Droll     Nibiru        two      three
+   z1_rahamu              2  282 > 320  180 > 265  260 > 295  135 > 185  230 > 282  120 > 120  222 > 220  140 > 168  116 > 134
+   gz_gazelle             7  268 > 284  111 > 101  227 > 240   96 >  86  169 > 181  123 > 129  181 > 168  115 > 111   99 >  96
+   s1                     8  317 > 310  142 > 171  272 > 284  129 > 138  259 > 292  147 > 154  209 > 201  142 > 144  118 > 117
+   s2_apprentice          7  308 > 316  130 > 160  256 > 266  124 > 124  251 > 267  139 > 135  159 > 166  135 > 139  116 > 117
+   s2_one_for_one         6  283 > 282  159 > 156  243 > 240  182 > 195  238 > 242  148 > 143  143 > 128  138 > 141  109 > 114
+   s2_third_fusion        8  293 > 288  116 > 132  242 > 245  256 > 259  231 > 216  148 > 148  196 > 185  154 > 155  129 > 128
+   g2_fetchers           20  300 > 296  171 > 159  250 > 245  162 > 160  248 > 250  133 > 132  168 > 176  147 > 147  126 > 124
+   g3_second_line        14  320 > 318  139 > 156  278 > 279  118 > 123  249 > 269  144 > 149  189 > 176  140 > 141  119 > 117
+   g1_fusion             24  294 > 300  126 > 132  258 > 270  169 > 178  219 > 241  142 > 148  193 > 198  138 > 144  117 > 120
+   pilot                 12  298 > 308  108 > 109  248 > 274  115 > 114  217 > 240  158 > 165  138 > 142  133 > 133  116 > 115
+   f1_fusion_targets     24  255 > 250   92 >  92  210 > 203  152 > 154  209 > 206  124 > 122  137 > 135  120 > 120  105 > 105
+   the 123              123  292 > 292  129 > 134  248 > 252  155 > 158  231 > 242  140 > 142  169 > 168  137 > 139  117 > 117
+   c1 Big-Winged {'none': 230, 'Ash': 135, 'Ghost': 215, 'Effect': 135, 'Skull': 185, 'Droll': 135, 'Nibiru': 215, 'two': 124, 'three': 101} Ash+Veiler 115.0 each seed {'unaided': [175.0, 165.0, 165.0], 'toon_ch': [165.0, 105.0, 105.0]}
+   c1 Cornfield  {'none': 335, 'Ash': 225, 'Ghost': 305, 'Effect': 135, 'Skull': 275, 'Droll': 105, 'Nibiru': 230, 'two': 157, 'three': 131} Ash+Veiler 100.0 each seed {'unaided': [175.0, 165.0, 335.0], 'toon_ch': [175.0, 325.0, 295.0]}
+   c2 Big-Winged {'none': 305, 'Ash': 220, 'Ghost': 285, 'Effect': 235, 'Skull': 230, 'Droll': 135, 'Nibiru': 220, 'two': 181, 'three': 149} Ash+Veiler 240.0 each seed {'unaided': [165.0, 165.0, 165.0], 'toon_ch': [165.0, 265.0, 270.0]}
+   c2 Cornfield  {'none': 335, 'Ash': 310, 'Ghost': 305, 'Effect': 135, 'Skull': 335, 'Droll': 105, 'Nibiru': 220, 'two': 156, 'three': 120} Ash+Veiler 70.0 each seed {'unaided': [175.0, 335.0, 175.0], 'toon_ch': [315.0, 310.0, 315.0]}
+
+3. The same, the best of the hand's lines once hit.
+   aware: one Gazelle > two Gazelle
+   group              hands       none        Ash      Ghost     Effect      Skull      Droll     Nibiru        two      three
+   z1_rahamu              2  282 > 320  222 > 270  260 > 295  140 > 260  230 > 290  142 > 125  232 > 245  154 > 208  131 > 171
+   gz_gazelle             7  268 > 284  115 > 119  231 > 250  114 > 109  202 > 209  142 > 140  214 > 207  129 > 130  110 > 110
+   s1                     8  317 > 310  218 > 198  289 > 285  172 > 181  277 > 294  162 > 159  256 > 241  171 > 170  138 > 138
+   s2_apprentice          7  308 > 316  161 > 160  265 > 276  151 > 149  261 > 274  139 > 141  214 > 213  151 > 150  125 > 125
+   s2_one_for_one         6  283 > 282  178 > 177  252 > 242  197 > 206  254 > 248  152 > 148  211 > 223  152 > 158  121 > 125
+   s2_third_fusion        8  293 > 288  211 > 173  271 > 258  282 > 275  279 > 255  154 > 162  240 > 228  195 > 186  165 > 155
+   g2_fetchers           20  300 > 296  202 > 208  258 > 253  179 > 179  276 > 276  139 > 139  222 > 222  164 > 166  137 > 139
+   g3_second_line        14  320 > 318  195 > 184  291 > 290  144 > 148  277 > 289  160 > 160  242 > 226  162 > 161  134 > 133
+   g1_fusion             24  294 > 300  160 > 166  283 > 280  193 > 196  262 > 270  159 > 161  238 > 227  162 > 167  134 > 139
+   pilot                 12  298 > 308  115 > 115  266 > 277  128 > 128  252 > 267  166 > 167  203 > 195  146 > 145  124 > 123
+   f1_fusion_targets     24  255 > 250   92 >  92  210 > 209  157 > 162  223 > 217  127 > 125  177 > 186  128 > 128  109 > 110
+   the 123              123  292 > 292  161 > 158  261 > 259  174 > 176  259 > 262  149 > 149  219 > 215  156 > 156  130 > 130
