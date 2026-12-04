@@ -46,6 +46,9 @@ Asked whether a known line is calculated correctly, with his Rahamu line as the
 example ("Zach's Rahamu line"): the search finds it, and it keeps 90 to 100 where a run
 reports 15 to 25 for the same hand, because the run's opponent sees our hand and waits
 for the worst moment. Every ranking here rests on that opponent.
+Zach then ruled that the opponent uses a hand trap at the first good chance they see,
+so every number after a hand trap, and every ranking, is to be redone; and his line
+needs a second Gazelle, which no list counted here runs.
 
 ## The question
 
@@ -2149,6 +2152,33 @@ point for us, by an opponent who sees everything". The other reading is an oppon
 who uses a hand trap at the first good chance it sees. Scoring the hands that way is a
 change to the search and a run of the size of step 2; it would say how much of the
 ranking is the opponent's foresight.
+
+**Zach's answers (2026-12-03), and what they change.** "That is just the normal line
+that you would go with starting with mirror sword knight I don't understand the
+question. In this case it would search a second copy of gazelle, and just go the
+standard line that still ends on full toon combo. And yes hands are supposed to be at
+first good chance they see".
+
+- **The line stopped short because every list here runs one Gazelle.** Gazelle had gone
+  to Rahamu, so Big-Winged Berfomet had no second copy to add and took Rabbit. With a
+  second Gazelle in the Deck (`chimera14_two_gazelle.deck.json`, in the archive), the
+  same pinned scenario with Berfomet in hand reaches a board of 195 to 205 under the
+  1,800-line searches: Berfomet the Mythical King, Comic Cat, Rabbit, Nightmare-Eyes
+  Restrict, Rahamu, Toon Terror and Toon World, where one Gazelle gave 90. The Coatl
+  hand was started and stopped unfinished for the handoff.
+- **Copies of Gazelle have never been varied.** Both cores and every one of the lists
+  counted run one. The build space allows one to three. Nothing above says what a
+  second copy is worth; this hand says it can be worth a hundred points.
+- **The 200-line answer still found 90 with the second Gazelle in the Deck.** The line
+  is there and the short unaided answer search does not reach it. What the answer under
+  every known line finds there was not run.
+- **RULED: the opponent uses a hand trap at the first good chance they see**, not at
+  the point that turns out worst for us. Every number after a hand trap in this
+  document, and every ranking, was produced under the other reading and is to be
+  redone. Not built yet. Proposed, not ruled: the first point at which the engine
+  offers the card against an effect of ours that it stops, on the monster whose effect
+  it answers; several cards each at their own first chance, which also lets hands be
+  scored against two and three hand traps directly in place of the 0.68.
 
 
 1. **Decide how hands are searched.** The one-card hands have now been run both ways
