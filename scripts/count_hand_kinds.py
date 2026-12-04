@@ -80,8 +80,11 @@ def card_classes(space: Space, config: Mapping, monsters: set[str]) -> dict[str,
 
 
 def measurements(paths: Sequence[str], classes: Mapping[str, CardClass], config: Mapping,
-                 kept: float) -> list[Measurement]:
-    """Every scored hand as its engine cards and its blind numbers against each card."""
+                 kept: float, which: str = "blind") -> list[Measurement]:
+    """Every scored hand as its engine cards and its numbers against each card.
+
+    which: "blind" (the hand's best line, hit) or "aware" (the best of its lines once hit).
+    """
     opponent = config["opponent"]
     found = []
     for path in paths:
@@ -94,7 +97,7 @@ def measurements(paths: Sequence[str], classes: Mapping[str, CardClass], config:
             for card, entry in record["cards"].items():
                 if card == opponent["draws"] or card in opponent["same_as"]:
                     continue
-                total, board = reader.after(record, entry, "blind", kept)
+                total, board = reader.after(record, entry, which, kept)
                 columns[card] = (board, (total - board) / kept)
             found.append(Measurement(
                 summarize(engine, config["starting_roles"]), len(record["hand"]) - len(engine),
@@ -102,7 +105,8 @@ def measurements(paths: Sequence[str], classes: Mapping[str, CardClass], config:
     return found
 
 
-def second_hit_share(paths: Sequence[str], kept: float) -> tuple[float, float, int, int]:
+def second_hit_share(paths: Sequence[str], kept: float,
+                     which: str = "blind") -> tuple[float, float, int, int]:
     """What two cards leave of what the worse of them alone left.
 
     Returns (share, share as scored, hands, pairs). In the share used, two cards never
@@ -115,11 +119,11 @@ def second_hit_share(paths: Sequence[str], kept: float) -> tuple[float, float, i
             if "best_line" not in record or not record.get("pairs"):
                 continue
             hands += 1
-            alone = {card: reader.after(record, entry, "blind", kept)[1]
+            alone = {card: reader.after(record, entry, which, kept)[1]
                      for card, entry in record["cards"].items()}
             for pair, entry in record["pairs"].items():
                 worse = min(alone[card] for card in pair.split(" + "))
-                after = reader.after(record, entry, "blind", kept)[1]
+                after = reader.after(record, entry, which, kept)[1]
                 pairs.append((min(worse, after), worse))
                 raw.append((after, worse))
     return share_kept(pairs), share_kept(raw), hands, len(pairs)
@@ -175,9 +179,9 @@ def by_count(parts: Sequence[float], chances: Sequence[float]) -> list[float]:
     return [sum(parts[low:high]) / sum(chances[low:high]) for low, high in groups]
 
 
-def print_kinds(model: Model, config: Mapping) -> None:
+def print_kinds(model: Model, config: Mapping, which: str) -> None:
     columns = [NO_HAND_TRAP] + [card for card in model.opponent if card != model.draws]
-    print("1. KINDS: the board with no hand trap and after each card, blind; mean of the scored hands"
+    print(f"1. KINDS: the board with no hand trap and after each card, {which}; mean of the scored hands"
           "\n   that are exactly the kind (how many); * = scored at the default answer search only")
     print(f"   {'':47s}" + "".join(f"{reader.label(c) if c != NO_HAND_TRAP else 'none':>10s}" for c in columns)
           + "   cards used, none / Ash")
@@ -285,6 +289,10 @@ def main() -> int:
                         help="Weights to compare (default: 10,15,20,25,35,50)")
     parser.add_argument("--second-hits", default="0,1",
                         help="Second-hit shares to compare with the measured one (default: 0,1)")
+    parser.add_argument("--read", choices=("blind", "aware"), default="blind",
+                        help="Which number of each scored hand to count with: blind, the hand's best line hit by "
+                             "the card (default); aware, the best of its lines once hit, as if the player knew "
+                             "the card was there")
     parser.add_argument("--non-engine", default="",
                         help="Count only the lists with these numbers of non-engine cards, e.g. 17,19 "
                              "(to compare engines at the same number of hand traps)")
@@ -305,9 +313,9 @@ def main() -> int:
         cards[name] = cards.get(name, 0) + copies
     monster_roles = tuple(role for role, names in config["roles"].items() if all(n in monsters for n in names))
 
-    scored = measurements(args.scores, classes, config, args.kept)
+    scored = measurements(args.scores, classes, config, args.kept, args.read)
     rows = kind_rows(kinds, scored)
-    second_hit, as_scored, pair_hands, pairs = second_hit_share(args.pairs, args.kept)
+    second_hit, as_scored, pair_hands, pairs = second_hit_share(args.pairs, args.kept, args.read)
     unanswered, draw_hands = unanswered_draws_share(args.draws, opponent["draws"], args.draw_price, args.kept)
 
     def model_with(share: float) -> Model:
@@ -319,7 +327,7 @@ def main() -> int:
     print(f"{len(scored)} scored hands read from {len(args.scores)} files; "
           f"{sum(1 for m in scored if any(k.is_exactly(m.hand) for k in kinds))} are exactly one of the "
           f"{len(kinds)} kinds\n")
-    print_kinds(model, config)
+    print_kinds(model, config, args.read)
     print(f"\n2. SHARES\n   A second hand trap leaves {second_hit:.2f} of what the worse of the two alone left "
           f"({pair_hands} hands, {pairs} pairs of cards;\n   {as_scored:.2f} as scored, before holding a pair to"
           f" no more than the worse card alone; applied once for each hand trap\n   after the first)."

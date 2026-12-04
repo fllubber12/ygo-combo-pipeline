@@ -42,6 +42,10 @@ one target of each kind he named ("Chimera Fusion beside one target, run"). He w
 right: it keeps three times the board after Veiler and Ghost Ogre. With those hands
 counted a second copy is about level with the engine card it replaces and a third is
 1.6 to 2.5 behind.
+Asked whether a known line is calculated correctly, with his Rahamu line as the
+example ("Zach's Rahamu line"): the search finds it, and it keeps 90 to 100 where a run
+reports 15 to 25 for the same hand, because the run's opponent sees our hand and waits
+for the worst moment. Every ranking here rests on that opponent.
 
 ## The question
 
@@ -2080,6 +2084,71 @@ the second copy, and how far above it the card really sits is not measured.
 at every opponent and every weight tried" rested on crediting the card in one hand in
 sixteen. It is live, by Zach's targets, in 93% to 97% of the hands that hold it. The
 weights and opponents of those sections were not counted again with these hands.
+
+### Zach's Rahamu line: is a known line calculated correctly? (2026-12-03)
+
+Zach: "I want to make sure that we are calculaitng correctly our combo lines. LEt me
+give you an example of a common combo line, lets say we go apprentice and it gets ashed
+and we normal summon gazell and it gets impermed. If we also have coatl or a berfomet
+in hand, we can link the two off into rahamu and normal the berfomet and still go combo
+that way". Rahamu, Envoy of the Sacred Tome is in the Extra Deck: two Effect Monsters,
+and it lets one Level 5 or higher monster be Normal Summoned without Tributing
+(`cards.cdb`). Diagnostics, hands and results:
+[rahamu_line_2026-12-03.tar.gz](rahamu_line_2026-12-03.tar.gz). 14-non-engine list; the
+two hands are Nightmare Apprentice and Gazelle with Big-Winged Berfomet or with
+Cornfield Coatl, and an Ash Blossom and a Ghost Ogre.
+
+**His scenario, pinned** (`diag_rahamu_2026-12-03.py`): Apprentice Special Summoned,
+Ash Blossom on its search; Gazelle Normal Summoned, Infinite Impermanence on Gazelle.
+The continuation was then searched three ways: unaided at the 200 lines a run gives an
+answer; nine searches of 1,800 lines; and three of 1,800 pointed at his line.
+
+- **All of them play his line.** Rahamu is Link Summoned from Apprentice and Gazelle,
+  its effect Normal Summons Big-Winged Berfomet, Berfomet adds Chimera Fusion and Funny
+  Dark Rabbit, Chimera Fusion makes Berfomet the Mythical King of Phantom Beasts, comes
+  back from the Graveyard and makes Nightmare-Eyes Restrict. With Coatl, Coatl is
+  discarded for Big-Winged Berfomet first.
+- **It ends on Nightmare-Eyes Restrict and Rahamu with one hand trap kept**: a board of
+  90 with Berfomet and 100 with Coatl, where the hands make 265 and 285 with no hand
+  trap. No search found more from that position. Whether the line goes further at the
+  table is Zach's to say.
+
+**The same two hands as a run scores them** (`z1_rahamu_all`: Ash, Impermanence and
+the two together, the answer under every known line):
+
+| | With Berfomet | With Coatl |
+|---|---|---|
+| No hand trap | 265 | 285 |
+| His scenario: Ash on Apprentice, Impermanence on Gazelle | 90 | 100 |
+| Ash and Impermanence where the run's opponent puts them, blind | 15 | 25 |
+| The same, aware | 65 | 45 |
+| What the count gives the hand against those two cards | 24 | 31 |
+
+- **The line is calculated correctly. The number a run reports for the hand is not the
+  number of his scenario, and is four to six times lower.** The run's opponent sees our
+  hand and the line we will take, and holds each card for the point that hurts most:
+  here Ash waits for Mirror Swordknight, nine actions in, after the Normal Summon is
+  spent, on the line the hand prefers with no hand trap. In his scenario the Ash goes
+  on the first search it meets, which is what an opponent who cannot see our hand
+  tends to do, and the hand plays on.
+- **Every ranking above was built on the run's opponent.** That is where "a starter
+  ends on 37 of 238" comes from, and so the pull towards non-engine cards.
+- **Counting with the aware numbers does not close the gap** (`--read aware`, added for
+  this): the same list is best, and the 14-non-engine list is 3.9 behind it where it
+  was 5.8. Aware lets the player pick among the lines found; it does not make the
+  opponent any less exact.
+- The count itself is close to the run on these hands (24 and 31 against 15 and 25).
+
+**Also seen.** One search of this hand with no hand trap reached 105 to 265 from seed
+to seed; a run takes the best of nine. And the 200-line answer found 90 where 1,800
+lines found 250, at a target the opponent would not pick, which is the short list of
+points again ("Steps 1 and 2, run").
+
+**Proposed next, not ruled.** Zach's "at the best moment" has been run as "at the worst
+point for us, by an opponent who sees everything". The other reading is an opponent
+who uses a hand trap at the first good chance it sees. Scoring the hands that way is a
+change to the search and a run of the size of step 2; it would say how much of the
+ranking is the opponent's foresight.
 
 
 1. **Decide how hands are searched.** The one-card hands have now been run both ways
