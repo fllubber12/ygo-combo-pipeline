@@ -18,6 +18,7 @@ from ygo_combo.hand_kinds import (
     linear,
     list_numbers,
     opposing_hands,
+    set_column,
     share_kept,
     summarize,
 )
@@ -178,6 +179,27 @@ class TestOutcome:
         assert m.outcome(TWO, {ASH: 1}, 3, 0) == (120, 3)
         assert m.outcome(TWO, {ASH: 1, VEILER: 1}, 3, 0) == (50, 3)     # Veiler's 100, halved
         assert m.outcome(TWO, {ASH: 2, VEILER: 1}, 3, 0) == (25, 3)
+
+    def test_a_set_of_cards_that_was_scored_is_read_as_scored(self):
+        both = {**cells(240, 120, 100), set_column([VEILER, ASH]): Cell(90, 0.0, 1, True)}
+        m = model(rows=None, **{"starter": cells(200, 10, 20), "starter, extender": both})
+        assert m.outcome(TWO, {ASH: 1, VEILER: 1}, 3, 0) == (90, 3)
+        assert m.outcome(TWO, {ASH: 1, VEILER: 2}, 3, 0) == (45, 3)     # the pair inside it, halved once
+        assert m.outcome(ONE, {ASH: 1, VEILER: 1}, 3, 0) == (5, 3)      # this kind was not scored against it
+
+    def test_an_unscored_set_is_the_worst_of_the_largest_scored_sets_inside_it(self):
+        row = {**cells(240, 120, 100), set_column([ASH, VEILER]): Cell(90, 0.0, 1, True),
+               set_column([VEILER, VEILER]): Cell(60, 1.0, 1, True)}
+        cell, beyond = Model.against(row, [ASH, VEILER, VEILER])
+        assert (cell.board, cell.used, beyond) == (60, 1.0, 1)
+        assert Model.against(row, [ASH, ASH]) == (row[ASH], 1)
+
+    def test_further_copies_of_a_card_used_once_a_turn_do_nothing(self):
+        m = Model(kinds=(ONE, TWO), rows={"starter": cells(200, 10, 20), "starter, extender": cells(240, 120, 100)},
+                  opponent=OPPONENT, deck_size=40, draws=DRAWS, second_hit=0.5, unanswered_draws=0.4,
+                  monster_roles=("starter",), one_a_turn=frozenset({ASH}))
+        assert m.outcome(TWO, {ASH: 3}, 3, 0) == (120, 3)
+        assert m.outcome(TWO, {ASH: 2, VEILER: 2}, 3, 0) == (25, 3)     # Veiler's 100, two further cards
 
     def test_the_card_that_draws_is_negated_by_an_answer_which_is_then_not_kept(self):
         assert model().outcome(ONE, {DRAWS: 1}, blanks=4, answers=1) == (200, 3)

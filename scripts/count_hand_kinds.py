@@ -7,7 +7,7 @@ opponent holds each combination of hand traps, and values every hand from the ha
 score_hand_traps.py has already scored (src/ygo_combo/hand_kinds.py says how). Prints:
 
 1. Each kind's numbers and how many scored hands they rest on.
-2. The two shares the count needs and where they come from: what a second hand trap
+2. The two shares the count needs and where they come from: what a further hand trap
    leaves, and what the card that draws leaves when it is not answered.
 3. How many hand traps the opponent holds, and what each kind is worth against that.
 4. The lists ranked, what each varied card does, and how often two lists open each kind.
@@ -19,6 +19,15 @@ Usage:
         --scores results/toon_chimera_hand_traps/s2_apprentice_all.json ... \\
         --pairs results/toon_chimera_hand_traps/g3_second_line.json \\
         --draws results/toon_chimera_hand_traps/g4_fuwalos.json
+
+Hands scored against sets of cards (score_hand_traps.py --opponent first --sets) are
+read set by set, and the share is only used for a combination larger than any scored.
+Files of the two opponents are not mixed: the numbers mean different things.
+
+A hand can do more when the Deck holds another copy of a card its lines fetch. The
+hand-kinds file may name one such card ("more_copies": the card and the number of
+copies from which it counts); --scores-more then gives the same hands scored on decks
+with that many, and lists with that many are valued from those.
 """
 
 import argparse
@@ -48,6 +57,8 @@ from ygo_combo.hand_kinds import (
     kind_rows,
     linear,
     list_numbers,
+    opposing_hands,
+    set_column,
     share_kept,
     summarize,
 )
@@ -79,53 +90,160 @@ def card_classes(space: Space, config: Mapping, monsters: set[str]) -> dict[str,
             for name in space.types if name != BLANK}
 
 
+SetChances = Mapping[tuple[str, ...], float]
+
+
+def set_chances(config: Mapping) -> dict[tuple[str, ...], float]:
+    """The chance of each set of hand traps that can be used on a line of ours.
+
+    Every opposing hand, with the card that draws left out, cards scored as another
+    renamed, and further copies of a card used once a turn dropped. () is no such card.
+    """
+    opponent = config["opponent"]
+    cards: dict[str, int] = {}
+    for card, copies in opponent["cards"].items():
+        name = opponent["same_as"].get(card, card)
+        cards[name] = cards.get(name, 0) + copies
+    once = set(opponent.get("one_a_turn", []))
+    chances: dict[tuple[str, ...], float] = {}
+    for held, chance in opposing_hands(cards, opponent["deck_size"], opponent["hand_size"]):
+        hits = tuple(sorted(card for card, copies in held if card != opponent["draws"]
+                            for _ in range(1 if card in once else copies)))
+        chances[hits] = chances.get(hits, 0.0) + chance
+    return chances
+
+
+def on_line(record: dict, entry: dict | None, guide: str, kept: float) -> reader.Score:
+    """One of a hand's lines with no hand trap (entry None) or after a card or set of cards."""
+    result = entry["against"][guide] if entry is not None else {}
+    return reader.both(result if "board_score" in result else record["lines"][guide], kept)
+
+
+def expected_line(record: dict, chances: SetChances, opponent: Mapping, kept: float) -> str:
+    """The line a player takes who does not know the opponent's hand but knows what it may hold.
+
+    Zach, 2026-12-03: "if there are lines that are safer against certain handtraps without
+    minimal loss in ceiling they should take those". Of the hand's lines that were scored
+    against the hand traps, the one worth most on average over every set of them the
+    opponent may hold, each set at its chance. A set that was not scored counts as the
+    worst of the largest scored sets inside it. The card that draws is left out: it is
+    used before the line starts.
+    """
+    entries = {set_column([card]): entry for card, entry in record["cards"].items()
+               if card != opponent["draws"] and card not in opponent["same_as"]}
+    entries.update({held_column(held, opponent): entry for held, entry in record.get("pairs", {}).items()})
+    guides = list(next(iter(entries.values()))["against"])
+
+    def total(guide: str, hits: tuple[str, ...]) -> float:
+        if not hits:
+            return on_line(record, None, guide, kept)[0]
+        for size in range(len(hits), 0, -1):
+            scored = [on_line(record, entries[column], guide, kept)[0]
+                      for column in {set_column(part) for part in itertools.combinations(hits, size)}
+                      if column in entries]
+            if scored:
+                return min(scored)
+        raise ValueError(f"{record['hand']} was not scored against any of {hits}")
+
+    best = record["best_line"]
+    return max(guides, key=lambda guide: (sum(chance * total(guide, hits) for hits, chance in chances.items()),
+                                          guide == best))
+
+
+def reading(which: str, kept: float, config: Mapping):
+    """How a scored hand's numbers are read: f(record, entry) -> (total, board alone).
+
+    entry is a card's or a set's entry for the hand, or None for no hand trap.
+    which: "blind", the hand's best line, hit; "aware", the best of its lines once hit, as
+    if the player knew the cards; "expected", the one line that is worth most over
+    everything the opponent may hold (expected_line).
+    """
+    chances = set_chances(config) if which == "expected" else {}
+
+    def read(record: dict, entry: dict | None) -> reader.Score:
+        if which == "expected":
+            return on_line(record, entry, expected_line(record, chances, config["opponent"], kept), kept)
+        if entry is None:
+            return reader.unhit(record, kept)
+        return reader.after(record, entry, which, kept)
+
+    return read
+
+
 def measurements(paths: Sequence[str], classes: Mapping[str, CardClass], config: Mapping,
                  kept: float, which: str = "blind") -> list[Measurement]:
     """Every scored hand as its engine cards and its numbers against each card.
 
-    which: "blind" (the hand's best line, hit) or "aware" (the best of its lines once hit).
+    which: see reading.
     """
     opponent = config["opponent"]
+    read = reading(which, kept, config)
     found = []
     for path in paths:
         for record in json.loads(Path(path).read_text()):
             if "best_line" not in record:
                 continue
             engine = [classes[card] for card in record["hand"] if card in classes]
-            total, board = reader.unhit(record, kept)
+            total, board = read(record, None)
             columns = {NO_HAND_TRAP: (board, (total - board) / kept)}
             for card, entry in record["cards"].items():
                 if card == opponent["draws"] or card in opponent["same_as"]:
                     continue
-                total, board = reader.after(record, entry, which, kept)
+                total, board = read(record, entry)
                 columns[card] = (board, (total - board) / kept)
+            if record.get("opponent") == "first":
+                # Sets of cards held together, each used at its first good chance
+                for held, entry in record.get("pairs", {}).items():
+                    total, board = read(record, entry)
+                    columns[held_column(held, opponent)] = (board, (total - board) / kept)
             found.append(Measurement(
                 summarize(engine, config["starting_roles"]), len(record["hand"]) - len(engine),
                 (record.get("answers") or {}).get("with") == "all", columns))
     return found
 
 
-def second_hit_share(paths: Sequence[str], kept: float,
-                     which: str = "blind") -> tuple[float, float, int, int]:
-    """What two cards leave of what the worse of them alone left.
+def held_column(held: str, opponent: Mapping) -> str:
+    """The column of a result file's set of cards ('A + B'), cards scored as another renamed."""
+    return set_column(opponent["same_as"].get(card, card) for card in held.split(" + "))
 
-    Returns (share, share as scored, hands, pairs). In the share used, two cards never
-    leave more than the worse of them alone: the opponent need not use the second. As
-    scored, some pairs do leave more, which is the search and not the cards.
+
+def opponents_of(paths: Sequence[str]) -> set[str]:
+    """Which opponent each result file's hands were scored against ('first' or 'worst')."""
+    return {record.get("opponent", "worst") for path in paths
+            for record in json.loads(Path(path).read_text()) if "best_line" in record}
+
+
+def second_hit_share(paths: Sequence[str], kept: float, config: Mapping,
+                     which: str = "blind") -> tuple[float, float, int, int]:
+    """What a set of cards leaves of what the worst set one card smaller inside it left.
+
+    For two cards that is the worse of them alone. A set whose smaller sets were not all
+    scored is left out.
+
+    Returns (share, share as scored, hands, sets). In the share used, a set never leaves
+    more than the worst set inside it. As scored, some do leave more: against the
+    opponent who picks the worst point that is the search and not the cards; against the
+    one who uses each card at its first chance it can also be a card spent early.
     """
     pairs, raw, hands = [], [], 0
+    read = reading(which, kept, config)
     for path in paths:
         for record in json.loads(Path(path).read_text()):
             if "best_line" not in record or not record.get("pairs"):
                 continue
             hands += 1
-            alone = {card: reader.after(record, entry, which, kept)[1]
-                     for card, entry in record["cards"].items()}
-            for pair, entry in record["pairs"].items():
-                worse = min(alone[card] for card in pair.split(" + "))
-                after = reader.after(record, entry, which, kept)[1]
-                pairs.append((min(worse, after), worse))
-                raw.append((after, worse))
+            after = {set_column([card]): read(record, entry)[1]
+                     for card, entry in record["cards"].items() if "against" in entry and card != config["opponent"]["draws"]}
+            after.update({set_column(held.split(" + ")): read(record, entry)[1]
+                          for held, entry in record["pairs"].items()})
+            for held in record["pairs"]:
+                cards = held.split(" + ")
+                inside = {set_column(part) for part in itertools.combinations(cards, len(cards) - 1)}
+                if not inside <= set(after):
+                    continue
+                worse = min(after[column] for column in inside)
+                pairs.append((min(worse, after[set_column(cards)]), worse))
+                raw.append((after[set_column(cards)], worse))
     return share_kept(pairs), share_kept(raw), hands, len(pairs)
 
 
@@ -274,6 +392,9 @@ def main() -> int:
     parser.add_argument("--config", required=True, help="A hand-kinds file (config/*_hand_kinds.json)")
     parser.add_argument("--space", required=True, help="The build-space file (config/*_build_space.json)")
     parser.add_argument("--scores", nargs="+", required=True, help="Result files of score_hand_traps.py")
+    parser.add_argument("--scores-more", nargs="+", default=[],
+                        help="The same hands scored on decks holding the config's 'more_copies' of its card; "
+                             "lists with that many are valued from these")
     parser.add_argument("--pairs", nargs="+", required=True,
                         help="Result files with hands scored against two cards, for the second-hit share")
     parser.add_argument("--draws", nargs="+", required=True,
@@ -289,10 +410,11 @@ def main() -> int:
                         help="Weights to compare (default: 10,15,20,25,35,50)")
     parser.add_argument("--second-hits", default="0,1",
                         help="Second-hit shares to compare with the measured one (default: 0,1)")
-    parser.add_argument("--read", choices=("blind", "aware"), default="blind",
+    parser.add_argument("--read", choices=("blind", "aware", "expected"), default="blind",
                         help="Which number of each scored hand to count with: blind, the hand's best line hit by "
                              "the card (default); aware, the best of its lines once hit, as if the player knew "
-                             "the card was there")
+                             "the card was there; expected, the one line worth most over everything the opponent "
+                             "may hold, taken without knowing what they do hold")
     parser.add_argument("--non-engine", default="",
                         help="Count only the lists with these numbers of non-engine cards, e.g. 17,19 "
                              "(to compare engines at the same number of hand traps)")
@@ -313,24 +435,54 @@ def main() -> int:
         cards[name] = cards.get(name, 0) + copies
     monster_roles = tuple(role for role, names in config["roles"].items() if all(n in monsters for n in names))
 
+    against = opponents_of([*args.scores, *args.scores_more, *args.pairs])
+    if len(against) > 1:
+        raise SystemExit("The result files mix the two opponents (score_hand_traps.py --opponent); count them apart")
+    more = config.get("more_copies")
+    if args.scores_more and not more:
+        raise SystemExit("--scores-more needs 'more_copies' in the hand-kinds file")
+
     scored = measurements(args.scores, classes, config, args.kept, args.read)
     rows = kind_rows(kinds, scored)
-    second_hit, as_scored, pair_hands, pairs = second_hit_share(args.pairs, args.kept, args.read)
+    scored_more = measurements(args.scores_more, classes, config, args.kept, args.read)
+    rows_more = kind_rows(kinds, scored_more) if scored_more else rows
+    second_hit, as_scored, pair_hands, pairs = second_hit_share(args.pairs, args.kept, config, args.read)
     unanswered, draw_hands = unanswered_draws_share(args.draws, opponent["draws"], args.draw_price, args.kept)
 
-    def model_with(share: float) -> Model:
-        return Model(kinds=kinds, rows=rows, opponent=cards, deck_size=opponent["deck_size"],
+    def model_with(share: float, more_copies: bool = False) -> Model:
+        return Model(kinds=kinds, rows=rows_more if more_copies else rows, opponent=cards,
+                     deck_size=opponent["deck_size"],
                      draws=opponent["draws"], second_hit=share, unanswered_draws=unanswered,
-                     monster_roles=monster_roles, hand_size=opponent["hand_size"])
+                     monster_roles=monster_roles, hand_size=opponent["hand_size"],
+                     one_a_turn=frozenset(opponent.get("one_a_turn", [])))
 
     model = model_with(second_hit)
+    print(f"Opponent: {'each hand trap at its first good chance' if against == {'first'} else 'each hand trap at the point worst for us'}"
+          f"; {sum(1 for column in next(iter(rows.values())) if ' + ' in column)} sets of cards scored for the first kind\n")
     print(f"{len(scored)} scored hands read from {len(args.scores)} files; "
           f"{sum(1 for m in scored if any(k.is_exactly(m.hand) for k in kinds))} are exactly one of the "
           f"{len(kinds)} kinds\n")
     print_kinds(model, config, args.read)
-    print(f"\n2. SHARES\n   A second hand trap leaves {second_hit:.2f} of what the worse of the two alone left "
-          f"({pair_hands} hands, {pairs} pairs of cards;\n   {as_scored:.2f} as scored, before holding a pair to"
-          f" no more than the worse card alone; applied once for each hand trap\n   after the first)."
+    if args.read == "expected":
+        chances = set_chances(config)
+        taken = [(record, expected_line(record, chances, opponent, args.kept))
+                 for path in args.scores for record in json.loads(Path(path).read_text()) if "best_line" in record]
+        other = [(record, guide) for record, guide in taken
+                 if on_line(record, None, guide, args.kept) != reader.unhit(record, args.kept)]
+        given_up = [reader.unhit(record, args.kept)[0] - on_line(record, None, guide, args.kept)[0]
+                    for record, guide in other]
+        print(f"\n   THE LINE TAKEN is not the hand's best line with no hand trap in {len(other)} of {len(taken)} hands"
+              + (f"; it gives up {sum(given_up) / len(given_up):.0f} of the total on average there "
+                 f"(most {max(given_up):.0f})" if other else ""))
+    if scored_more:
+        print(f"\n   WITH {more['from']} OR MORE {more['card']} in the list ({len(scored_more)} scored hands, "
+              f"{len(args.scores_more)} files):")
+        print_kinds(model_with(second_hit, True), config, args.read)
+    print(f"\n2. SHARES\n   A further hand trap leaves {second_hit:.2f} of what the worst set one card smaller left "
+          f"({pair_hands} hands, {pairs} sets of cards;\n   {as_scored:.2f} as scored, before holding a set to"
+          f" no more than the worst set inside it; applied once for each hand trap\n   beyond the largest set "
+          f"scored. Further copies of {', '.join(reader.label(c) for c in opponent.get('one_a_turn', [])) or 'no card'}"
+          f" count for nothing)."
           f"\n   {reader.label(opponent['draws'])} not answered leaves {unanswered:.2f} of the board "
           f"({draw_hands} hands at {args.draw_price:g} a draw, the price taken off)."
           f"\n   Answered by our {reader.label(opponent['answer'])}, it leaves the board and costs that card.")
@@ -358,11 +510,16 @@ def main() -> int:
 
     class_list = [classes.get(name) for name in space.types]
 
-    def all_numbers(m: Model) -> list[dict[str, ListNumbers]]:
-        return [list_numbers(m, class_list, build, fill, curves, config["starting_roles"])
-                for (_, _, build), fill in zip(lists, fills)]
+    def holds_more(core: str, choice: Mapping[str, int]) -> bool:
+        """Whether a list holds the copies from which the --scores-more hands stand for it."""
+        return bool(scored_more) and {**config["cores"][core], **choice}.get(more["card"], 0) >= more["from"]
 
-    measured = all_numbers(model)
+    def all_numbers(m: Model, m_more: Model) -> list[dict[str, ListNumbers]]:
+        return [list_numbers(m_more if holds_more(core, choice) else m, class_list, build, fill, curves,
+                             config["starting_roles"])
+                for (core, choice, build), fill in zip(lists, fills)]
+
+    measured = all_numbers(model, model_with(second_hit, True))
     print_lists(lists, [numbers[args.headline] for numbers in measured], model.chances(), config,
                 args.headline, args.top)
 
@@ -380,7 +537,7 @@ def main() -> int:
           + f" {'NE':>4s} {'value':>6s}  " + "  ".join(f"{'over ' + lists[i][0]:>20s}" for i in as_is)
           + "  main best ranks")
     for share in [second_hit, *(float(value) for value in args.second_hits.split(",") if value)]:
-        numbers = measured if share == second_hit else all_numbers(model_with(share))
+        numbers = measured if share == second_hit else all_numbers(model_with(share), model_with(share, True))
         for weight in curves:
             ranked = order_of(numbers, weight)
             best = ranked[0]

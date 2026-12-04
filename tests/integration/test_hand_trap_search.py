@@ -2,7 +2,8 @@
 
 What the opponent's cards do is checked card by card in test_hand_trap_interactions.py;
 these tests check that the search offers them, uses them where it is told to, lets the
-opponent pick a target, and lets us answer.
+opponent pick a target, lets us answer, and that the opponent who cannot see our hand
+uses each card at its first good chance.
 
 Requires the ygopro-core engine, cards.cdb and YGOPRO_SCRIPTS_PATH.
 """
@@ -22,6 +23,8 @@ pytestmark = pytest.mark.skipif(not ENGINE_AVAILABLE, reason="ygopro-core engine
 
 from ygo_combo.engine import state  # noqa: E402
 from ygo_combo.engine.duel_factory import load_deck_file, remove_hand_from_deck  # noqa: E402
+from ygo_combo.engine.bindings import LOCATION_MZONE  # noqa: E402
+from ygo_combo.search.first_chance import EFFECT, MONSTER, FirstChance, Use  # noqa: E402
 from ygo_combo.search.policy_search import LinePlayer, PolicySearch, as_plan  # noqa: E402
 
 CONFIG = Path(__file__).resolve().parents[2] / "config"
@@ -227,3 +230,96 @@ class TestOneWindowOneCard:
         if after_two is not None:
             first, second = after_two.interruptions
             assert second.window > first.window
+
+
+class TestFirstChance:
+    """The opponent who cannot see our hand (PolicySearch.first_chances)."""
+
+    RULE = FirstChance([Use(ASH, EFFECT), Use(GHOST_OGRE, EFFECT), Use(VEILER, MONSTER)])
+
+    def test_an_offer_says_what_it_answers(self, deck):
+        search = search_for(deck, RABBIT_HAND, [ASH, VEILER])
+
+        best = search.best_line(iterations=(15, 6))
+
+        ash = [offer for offer in best.offers if offer.card == ASH]
+        assert ash and all(offer.chained and offer.by == 0 for offer in ash)
+        veiler = [offer for offer in best.offers if offer.card == VEILER]
+        assert any(not offer.chained and offer.by == -1 for offer in veiler)     # after a summon
+        assert any(offer.chained and offer.location == LOCATION_MZONE for offer in veiler)
+
+    def test_ash_blossom_is_used_on_the_first_effect_it_can_negate(self, deck):
+        search = search_for(deck, RABBIT_HAND, [ASH, VEILER])
+        best = search.best_line(iterations=(15, 6))
+
+        after = search.first_chances(best, self.RULE, [ASH], iterations=(6, 3))
+
+        (used,) = after.interruptions
+        assert used.card == ASH
+        assert used.window == min(offer.window for offer in best.offers if offer.card == ASH)
+        assert after.valid and after.steps[:used.step] == best.steps[:used.step]
+        assert ASH in [card.code for card in after.board.player1.graveyard]
+
+    def test_effect_veiler_waits_for_a_monster_to_activate_and_targets_it(self, deck):
+        search = search_for(deck, RABBIT_HAND, [ASH, VEILER])
+        best = search.best_line(iterations=(15, 6))
+
+        after = search.first_chances(best, self.RULE, [VEILER], iterations=(6, 3))
+
+        (used,) = after.interruptions
+        assert used.chained and used.location == LOCATION_MZONE
+        assert used.target == used.code
+        assert all(offer.window >= used.window for offer in best.offers
+                   if offer.card == VEILER and self.RULE.good(offer))
+        assert any(offer.window < used.window for offer in best.offers if offer.card == VEILER)
+
+    def test_two_cards_are_each_used_at_their_own_first_chance(self, deck):
+        search = search_for(deck, RABBIT_HAND, [ASH, VEILER])
+        best = search.best_line(iterations=(15, 6))
+
+        after = search.first_chances(best, self.RULE, [ASH, VEILER], iterations=(6, 3))
+
+        windows = [used.window for used in after.interruptions]
+        assert windows == sorted(set(windows))
+        assert after.interruptions[0].window == self.RULE.first(best, [ASH, VEILER]).window
+        for at, used in enumerate(after.interruptions):
+            assert self.RULE.good(used)
+            assert used.target in (0, used.code)
+            assert at == 0 or used.card != after.interruptions[at - 1].card
+
+    def test_a_card_the_opponent_does_not_hold_is_not_used(self, deck):
+        search = search_for(deck, RABBIT_HAND, [ASH, VEILER])
+        best = search.best_line(iterations=(15, 6))
+
+        assert search.first_chances(best, self.RULE, [], iterations=(6, 3)) is best
+
+    def test_answers_already_found_are_not_searched_again(self, deck):
+        search = search_for(deck, RABBIT_HAND, [ASH, VEILER])
+        best = search.best_line(iterations=(15, 6))
+        known = {}
+        alone = search.first_chances(best, self.RULE, [ASH], iterations=(6, 3), known=known)
+        played = search.player.lines_played
+
+        again = search.first_chances(best, self.RULE, [ASH], iterations=(6, 3), known=known)
+        both = search.first_chances(best, self.RULE, [ASH, VEILER], iterations=(6, 3), known=known)
+
+        assert again is alone
+        assert both.interruptions[0].window == self.RULE.first(best, [ASH, VEILER]).window
+        if self.RULE.first(best, [ASH, VEILER]).card == ASH:
+            assert len(known) <= 2
+            assert search.player.lines_played - played <= 6 * 3 + 1
+
+    def test_a_finished_answer_is_forgotten_and_found_the_same_again(self, deck):
+        search = search_for(deck, RABBIT_HAND, [ASH, VEILER])
+        best = search.best_line(iterations=(15, 6))
+        remembered = search.player._points
+
+        after = search.first_chances(best, self.RULE, [ASH, VEILER], iterations=(6, 3))
+
+        assert after.interruptions
+        assert set(search.player.memory) == {((), 400)}
+        assert search.player._points == remembered
+        again = search_for(deck, RABBIT_HAND, [ASH, VEILER])
+        again.player.remember = False
+        same = again.first_chances(again.best_line(iterations=(15, 6)), self.RULE, [ASH, VEILER], iterations=(6, 3))
+        assert same.descriptions() == after.descriptions()

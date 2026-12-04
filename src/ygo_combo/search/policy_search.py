@@ -12,10 +12,12 @@ The policy is a table of weights, keyed by what the choice is and what it is for
 learned on one hand speeds up the next.
 
 Opponent hand traps can be included: the opponent holds the cards and uses each at a
-chosen opportunity (LinePlayer.play, interrupt_at). PolicySearch.worst_interruption
-plays the best line, lets the opponent use a card at each point where the engine
-offers it and at each target it could pick, and searches for the best continuation
-from there. Once the opponent has activated a card, our own chances to respond to it
+chosen opportunity (LinePlayer.play, interrupt_at). Which opportunity is one of two
+opponents. PolicySearch.first_chances is an opponent who cannot see our hand and uses
+each card at the first good chance it gets (first_chance.py). PolicySearch.worst_interruption
+is one who sees everything: it plays the best line, lets the opponent use a card at each
+point where the engine offers it and at each target it could pick, searches for the best
+continuation from each, and keeps the point that leaves us worst off. Once the opponent has activated a card, our own chances to respond to it
 (an Ash Blossom of ours against their Mulcharmy, a negate against their target) are
 decisions of the line like any other, and a card name the engine asks us to declare
 (Mind Scan) is chosen from the hand traps the opponent still holds.
@@ -28,7 +30,7 @@ import random
 import struct
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Sequence, Set, Tuple, Union
 
 from ..combo_enumeration import (
     DECLARATION_MESSAGES, INFORMATIONAL_MESSAGES, EnumerationEngine,
@@ -48,12 +50,18 @@ from ..enumeration import build_chain_response
 from ..enumeration.handlers import automatic_chain_response, is_trigger_choice
 from ..types import Action
 
+if TYPE_CHECKING:
+    from .first_chance import FirstChance
+
 logger = logging.getLogger(__name__)
 
 PolicyKey = Tuple[Any, ...]
 # The hand traps the opponent uses in a line: (offer index, which of their options) for each
 Plan = Tuple[Tuple[int, int], ...]
 OPPONENT_STARTING_HAND = 5      # filler cards the opponent draws before the turn (duel_factory)
+# In a plan, in place of an option number: the opponent targets the card whose effect their
+# hand trap answers (their first option if that card is not one of them)
+ANSWERED = -1
 
 # Actions taken from an open game state. Everything else answers a prompt that a
 # card effect or a summon raised.
@@ -105,6 +113,10 @@ class Interruption:
     choice: int = 0             # which of the opponent's options (targets) they took
     choices: int = 1            # how many options they had
     window: int = 0             # which of the opponent's chances to respond this was, counted from 0
+    chained: bool = False       # a Chain was open: the offer answers an activation, of card `code`
+    by: int = -1                # who activated that card (0: us, 1: the opponent), -1 with no Chain open
+    location: int = 0           # where that card was when it activated (LOCATION_*)
+    target: int = 0             # passcode of the option the opponent took, once they have picked one
 
     @property
     def name(self) -> str:
@@ -302,6 +314,18 @@ class LinePlayer(EnumerationEngine):
         # (plan, max_steps) -> first decision point, or the Line if there is none
         self.memory: Dict[Tuple[Plan, int], Any] = {}
         self._points = 0
+        self._points_of: Dict[Tuple[Plan, int], int] = {}      # decision points remembered under each key
+
+    def forget(self, interrupt_at: Union[None, int, Sequence[Tuple[int, int]]], max_steps: int = 400) -> None:
+        """Drop what is remembered of the lines played under one plan.
+
+        A search that has given its answer for a plan never plays under it again, and
+        the decision points it remembered count towards MAX_REMEMBERED_POINTS, after
+        which nothing new is remembered. Forgetting changes no line played later.
+        """
+        key = (as_plan(interrupt_at), max_steps)
+        self.memory.pop(key, None)
+        self._points -= self._points_of.pop(key, 0)
 
     def declarations(self, used: Sequence[int]) -> List[Action]:
         """The card names worth declaring: each hand trap the opponent still holds.
@@ -388,6 +412,7 @@ class LinePlayer(EnumerationEngine):
         opponent_drawn = 0
         windows = 0                 # chances to respond the opponent has had
         last_activated = 0
+        link: Optional[Dict[str, int]] = None       # the last activation on the open Chain, if one is open
         passed = False              # the turn has been ended; playing out the End Phase
         memory_key = (plan, max_steps)
         path: List[int] = []        # index of the option chosen at each decision so far
@@ -438,6 +463,7 @@ class LinePlayer(EnumerationEngine):
                 if self._points >= MAX_REMEMBERED_POINTS:
                     return
                 self._points += 1
+                self._points_of[memory_key] = self._points_of.get(memory_key, 0) + 1
             if parent is None:
                 self.memory[memory_key] = item
             else:
@@ -486,6 +512,7 @@ class LinePlayer(EnumerationEngine):
                 for msg_type, msg_data in self._get_messages(duel):
                     if msg_type == MSG_CHAINING and msg_data:
                         last_activated = msg_data["code"]
+                        link = msg_data
                         continue
                     if msg_type == MSG_NEW_TURN and passed:
                         return finish("PASS", duel)     # the opponent's turn has begun
@@ -494,6 +521,7 @@ class LinePlayer(EnumerationEngine):
                         continue
                     if msg_type == MSG_CHAIN_END:
                         answering = False
+                        link = None
                         continue
                     if msg_type in INFORMATIONAL_MESSAGES:
                         continue
@@ -508,7 +536,9 @@ class LinePlayer(EnumerationEngine):
                                 continue
                             seen.add(card["code"])
                             offer = Interruption(len(offers), decisions, last_activated, card["code"],
-                                                 window=windows)
+                                                 window=windows, chained=link is not None,
+                                                 by=link["player"] if link else -1,
+                                                 location=link.get("location", 0) if link else 0)
                             offers.append(offer)
                             if offer.index in planned and choosing is None:
                                 offer.choice = planned[offer.index]
@@ -528,7 +558,12 @@ class LinePlayer(EnumerationEngine):
                         pick = 0
                         if msg_type == MSG_SELECT_CARD and choosing is not None:
                             choosing.choices = len(theirs)
-                            pick = min(choosing.choice, len(theirs) - 1)
+                            if choosing.choice == ANSWERED:
+                                pick = next((i for i, option in enumerate(theirs)
+                                             if option.card_code == choosing.code), 0)
+                            else:
+                                pick = min(choosing.choice, len(theirs) - 1)
+                            choosing.target = theirs[pick].card_code or 0
                             choosing = None
                         self.lib.OCG_DuelSetResponse(duel, theirs[pick].response_bytes,
                                                      len(theirs[pick].response_bytes))
@@ -701,6 +736,52 @@ class PolicySearch:
             return None
         return found
 
+    def first_chances(self, line: Line, rule: "FirstChance", held: Sequence[int],
+                      iterations: Sequence[int] = (20, 10), helpers: Sequence["PolicySearch"] = (),
+                      known: Optional[Dict[Plan, Optional[Line]]] = None) -> Line:
+        """The opponent uses each hand trap they hold at its first good chance.
+
+        Neither player sees the other's hand. The player follows the line; the
+        opponent uses the first card that gets a good chance (rule.first); the player
+        finds their best continuation from there, still not knowing what else the
+        opponent holds; the next card is used at its first good chance in that
+        continuation; and so on until no card held gets a chance.
+
+        Args:
+            line: The line the player is following, played with no hand trap used.
+            rule: What a good chance is for each card.
+            held: Passcodes of the hand traps the opponent holds, one per copy. The
+                player's LinePlayer must have dealt the opponent at least these.
+            iterations: Lines per level for each continuation search.
+            helpers: Other searches of the same hand, each also asked for the
+                player's continuation; the player takes the best (see worst_interruption).
+            known: Continuations already found on this line, by the hand traps used
+                before them (a plan). Read and added to, so that several sets of
+                cards tried on one line search what they have in common once.
+
+        Returns:
+            The line as it ended, played to its end; `line` itself if the opponent
+            never used a card.
+        """
+        known = {} if known is None else known
+        skip: Set[Tuple[int, int]] = set()
+        while True:
+            offer = rule.first(line, held, skip)
+            if offer is None:
+                return line
+            plan = tuple((used.index, used.choice) for used in line.interruptions) + (
+                (offer.index, rule.choice(offer)),)
+            if plan not in known:
+                answers = [found for found in (search.answer(line, offer, plan[-1][1], iterations)
+                                               for search in (self, *helpers)) if found is not None]
+                known[plan] = max(answers, key=self.worth) if answers else None
+                self.player.forget(plan)        # every search asked has answered: not played under again
+            answered = known[plan]
+            if answered is None:
+                skip.add((offer.window, offer.card))    # it could not be used there after all
+                continue
+            line, skip = answered, set()
+
     def worst_interruption(self, line: Line, iterations: Sequence[int] = (20, 10),
                            card: Optional[int] = None, screen: Optional[Sequence[int]] = None,
                            keep: int = 3, most: Optional[int] = None,
@@ -784,5 +865,5 @@ class PolicySearch:
         return worst
 
 
-__all__ = ["Interruption", "Line", "LinePlayer", "Plan", "Policy", "PolicySearch", "Step",
+__all__ = ["ANSWERED", "Interruption", "Line", "LinePlayer", "Plan", "Policy", "PolicySearch", "Step",
            "as_plan", "load_steps", "waypoints_reached"]

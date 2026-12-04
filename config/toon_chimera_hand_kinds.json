@@ -26,10 +26,13 @@
     "Nightmare Apprentice": [0, 1, 2, 3],
     "Rainbow Bridge Bifrost": [0, 1, 2, 3],
     "Terraforming": [0, 1],
-    "One for One": [0, 1]
+    "One for One": [0, 1],
+    "Gazelle the King of Mythical Claws": [1, 2, 3]
   },
+  "_about_more_copies": "Zach, 2026-12-03: his Rahamu line 'would search a second copy of gazelle'. A hand does more when the Deck still holds a Gazelle, which no kind can show: so the hands are scored twice, on decks with one Gazelle and with two, and a list with 'from' or more copies is valued from the second set (count_hand_kinds.py --scores-more). A third copy is taken to add nothing in the Deck beyond the second; it is only drawn more often.",
+  "more_copies": {"card": "Gazelle the King of Mythical Claws", "from": 2},
 
-  "_about_opponent": "Zach, 2026-12-02: three Ash Blossom, three Fuwalos, three Ghost Ogre, two each of Skull Meister, Effect Veiler and Infinite Impermanence, one Droll, one Nibiru, in 40 cards, five in hand. 'same_as': a card scored as another (the pilot found Veiler and Impermanence did the same thing). 'draws': the card that draws for our summons. 'answer': our card that negates it.",
+  "_about_opponent": "Zach, 2026-12-02: three Ash Blossom, three Fuwalos, three Ghost Ogre, two each of Skull Meister, Effect Veiler and Infinite Impermanence, one Droll, one Nibiru, in 40 cards, five in hand. 'same_as': a card scored as another (the pilot found Veiler and Impermanence did the same thing). 'draws': the card that draws for our summons. 'answer': our card that negates it. 'one_a_turn': cards whose text in cards.cdb says the effect can be used once per turn, so further copies in the same hand do nothing (added 2026-12-04; before that every further copy took the second-hit share).",
   "opponent": {
     "deck_size": 40,
     "hand_size": 5,
@@ -44,6 +47,7 @@
       "Nibiru, the Primal Being": 1
     },
     "same_as": {"Infinite Impermanence": "Effect Veiler"},
+    "one_a_turn": ["Ash Blossom & Joyous Spring", "Ghost Ogre & Snow Rabbit", "Nibiru, the Primal Being"],
     "draws": "Mulcharmy Fuwalos",
     "answer": "Ash Blossom & Joyous Spring"
   },

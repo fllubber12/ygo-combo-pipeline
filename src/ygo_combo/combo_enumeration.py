@@ -557,10 +557,12 @@ class EnumerationEngine(MessageHandlerMixin):
                 msg_data = {"raw": msg_body}
                 messages.append((12, msg_data))
             elif msg_type == MSG_CHAINING and len(msg_body) >= 15:
-                # Informational; parsed so a caller can tell which effect was just activated
+                # Informational; parsed so a caller can tell which effect was just activated,
+                # by whom, and where its card was when it was (LOCATION_*; 0 if not sent)
                 messages.append((MSG_CHAINING, {
                     "code": struct.unpack_from("<I", msg_body, 0)[0],
                     "player": msg_body[14],
+                    "location": msg_body[15] if len(msg_body) > 15 else 0,
                 }))
             elif msg_type == MSG_DRAW and len(msg_body) >= 5:
                 # Informational; parsed so a caller can count the cards a player drew

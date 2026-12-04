@@ -1,0 +1,17 @@
+{
+  "_about": "For src/ygo_combo/search/first_chance.py: when an opponent who cannot see our hand uses each hand trap. Zach, 2026-12-03: 'hands are supposed to be at first good chance they see', and on what that is card by card: 'Typically people imperm or veiler the first monster effect and wait on the ash, and they typically wait to ghost ogre until there is a field spell, although sometimes they'll also ghost ogre teh first thing they see but ther rest of that looks good'.",
+  "_about_when": "'offered': the first time the engine lets the card be used. 'effect': the first time it is offered in answer to an effect of ours (the engine only offers these cards against something they stop). 'monster': the first time it is offered in answer to the effect of a monster of ours that activated on the field; it targets that monster. 'field spell': the first time it is offered in answer to the effect of a Field Spell of ours.",
+  "_about_order": "When two cards have a good chance at the same activation, the one listed first is used and the other waits for its next chance. Veiler and Impermanence come before Ash Blossom by Zach's answer above; the order of the rest is not ruled and seldom matters, since they answer different things.",
+  "_about_let_through": "Optional, per card: names of cards of ours the opponent does not spend it on. None are listed.",
+  "_about_ghost_ogre": "Built as the typical use Zach names (held for a Field Spell). The other use he names, on the first thing it can destroy, is 'when': 'effect'.",
+  "cards": [
+    {"name": "Effect Veiler", "when": "monster"},
+    {"name": "Infinite Impermanence", "when": "monster"},
+    {"name": "Ash Blossom & Joyous Spring", "when": "effect"},
+    {"name": "Droll & Lock Bird", "when": "offered"},
+    {"name": "Nibiru, the Primal Being", "when": "offered"},
+    {"name": "Skull Meister", "when": "effect"},
+    {"name": "Ghost Ogre & Snow Rabbit", "when": "field spell"},
+    {"name": "Mulcharmy Fuwalos", "when": "offered"}
+  ]
+}

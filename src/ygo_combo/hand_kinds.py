@@ -10,10 +10,13 @@ without the engine:
   and how many non-engine cards the line used up (kind_rows).
 - The opponent's hand is counted exactly: every combination of hand traps five cards
   can hold, with its chance (opposing_hands).
-- Against a combination, a kind keeps what it keeps against the worst single card in
-  it, times a share for each further card (measured on the hands scored against two
-  cards), times a share if a card that draws for our summons goes unanswered
-  (Model.outcome).
+- Against a combination, a kind keeps what the hands scored against exactly those
+  cards kept, where there are any (hands scored against sets of cards, each used at
+  its first good chance). A combination nobody scored is the worst of the largest
+  scored sets inside it, times a share for each card beyond that set; with no sets
+  scored at all that is the worst single card and a share for each further card.
+  Further copies of a card that can be used once a turn count for nothing. Then a
+  share if a card that draws for our summons goes unanswered (Model.outcome).
 - A list's opening hands are counted exactly, and each is worth the best kind it holds,
   judged over everything the opponent may hold, since the player picks a line without
   seeing their hand (list_numbers).
@@ -25,6 +28,7 @@ monster One for One sends.
 No engine is needed here.
 """
 
+import itertools
 import math
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -34,6 +38,12 @@ from ygo_combo.build_search import HAND_SIZE, hands_of
 
 NO_HAND_TRAP = "(none)"
 NOTHING = "(nothing playable)"
+SET_JOIN = " + "
+
+
+def set_column(cards: Iterable[str]) -> str:
+    """The column of a set of opposing cards held together, a card named once per copy."""
+    return SET_JOIN.join(sorted(cards))
 
 
 class CardClass(NamedTuple):
@@ -117,8 +127,8 @@ class Kind:
 class Measurement(NamedTuple):
     """One scored hand: its engine cards' summary, and what it did against each card.
 
-    columns: card name (or NO_HAND_TRAP) -> (board without kept-card points, non-engine
-    cards still in hand at the end).
+    columns: card name, set_column of several, or NO_HAND_TRAP -> (board without
+    kept-card points, non-engine cards still in hand at the end).
     """
     hand: Summary
     blanks: int
@@ -256,8 +266,10 @@ def linear(weight: float, hand_size: int = HAND_SIZE) -> tuple[float, ...]:
 class Model:
     """The kinds, their scored numbers, the opponent, and the two shares.
 
-    second_hit: what a hand keeps of its board for each hand trap after the first.
+    second_hit: what a hand keeps of its board for each hand trap beyond the largest
+        set of them it was scored against.
     unanswered_draws: what it keeps when the card that draws is not answered.
+    one_a_turn: opposing cards whose further copies do nothing in the same turn.
     """
     kinds: Sequence[Kind]
     rows: Rows
@@ -268,6 +280,7 @@ class Model:
     unanswered_draws: float
     monster_roles: tuple[str, ...] = ()     # roles whose cards are monsters
     hand_size: int = HAND_SIZE
+    one_a_turn: frozenset[str] = frozenset()
     _hands: list[tuple[tuple[tuple[str, int], ...], float]] = field(default_factory=list, repr=False)
     _worth: dict[tuple, Worth] = field(default_factory=dict, repr=False)
 
@@ -299,16 +312,33 @@ class Model:
         row = self.rows[kind.row]
         drawers = held.get(self.draws, 0)
         negated = min(drawers, answers)
-        hits = {card: copies for card, copies in held.items() if card != self.draws}
+        hits = sorted(card for card, copies in held.items() if card != self.draws
+                      for _ in range(1 if card in self.one_a_turn else copies))
         if hits:
-            cell = min((row[card] for card in hits), key=lambda cell: cell.board)
-            board = cell.board * self.second_hit ** (sum(hits.values()) - 1)
+            cell, beyond = self.against(row, hits)
+            board = cell.board * self.second_hit ** beyond
         else:
             cell = row[NO_HAND_TRAP]
             board = cell.board
         if drawers > negated:
             board *= self.unanswered_draws
         return board, max(0.0, blanks - negated - cell.used)
+
+    @staticmethod
+    def against(row: Mapping[str, Cell], hits: Sequence[str]) -> tuple[Cell, int]:
+        """A kind's cell against these opposing cards (one name per copy).
+
+        Returns:
+            (cell, cards beyond it): the cell scored against exactly these cards and 0,
+            or the lowest board among the largest scored sets inside them and how many
+            cards that set leaves out.
+        """
+        for size in range(len(hits), 0, -1):
+            cells = [row[column] for column in {set_column(part) for part in itertools.combinations(hits, size)}
+                     if column in row]
+            if cells:
+                return min(cells, key=lambda cell: cell.board), len(hits) - size
+        raise ValueError(f"No scored hand against any of {list(hits)}")
 
     def worth(self, kind: Kind | None, blanks: int, fill: Fill, spare_monster: bool) -> Worth:
         """A kind in a hand with this many blanks, over every opposing hand.
