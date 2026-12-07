@@ -14,6 +14,7 @@ import sqlite3
 from pathlib import Path
 
 
+from ygo_combo.engine.bindings import DUEL_MODE_MR5
 from ygo_combo.engine.bindings import ffi, load_library, LOCATION_DECK, LOCATION_HAND, POS_FACEDOWN_DEFENSE
 
 
@@ -149,7 +150,7 @@ def test_create_duel():
     options.seed[3] = 22222
 
     # Set flags (MR5)
-    options.flags = (5 << 16)  # Master Rule 5
+    options.flags = DUEL_MODE_MR5
 
     # Set player info
     options.team1.startingLP = 8000

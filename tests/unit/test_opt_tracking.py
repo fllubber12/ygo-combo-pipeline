@@ -21,6 +21,7 @@ from ygo_combo.engine.interface import (
     py_card_reader, py_card_reader_done, py_script_reader, py_log_handler,
     ffi, get_card_name, set_lib,
 )
+from ygo_combo.engine.bindings import DUEL_MODE_MR5
 from ygo_combo.engine.bindings import (
     LOCATION_DECK, LOCATION_HAND, LOCATION_EXTRA, LOCATION_MZONE,
     POS_FACEDOWN_DEFENSE, POS_FACEUP_ATTACK,
@@ -106,7 +107,7 @@ def create_test_duel(lib, main_deck_extra=[]):
     """Create a test duel with Engraver in hand."""
     options = ffi.new("OCG_DuelOptions*")
     options.seed[0] = 12345
-    options.flags = (5 << 16)  # MR5
+    options.flags = DUEL_MODE_MR5
     options.team1.startingLP = 8000
     options.team1.startingDrawCount = 0
     options.team1.drawCountPerTurn = 0

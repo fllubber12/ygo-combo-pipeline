@@ -14,6 +14,7 @@ import sqlite3
 import struct
 
 
+from ygo_combo.engine.bindings import DUEL_MODE_MR5
 from ygo_combo.engine.bindings import (
     ffi, load_library,
     LOCATION_DECK, LOCATION_HAND, LOCATION_EXTRA, LOCATION_GRAVE,
@@ -425,7 +426,7 @@ def test_activate_engraver():
     options.seed[1] = 67890
     options.seed[2] = 11111
     options.seed[3] = 22222
-    options.flags = (5 << 16)  # MR5
+    options.flags = DUEL_MODE_MR5
 
     options.team1.startingLP = 8000
     options.team1.startingDrawCount = 2

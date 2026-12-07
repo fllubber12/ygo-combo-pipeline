@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from typing import List, Optional, Dict, Any
 
 
+from ygo_combo.engine.bindings import DUEL_MODE_MR5
 from ygo_combo.engine.bindings import (
     ffi, load_library,
     LOCATION_DECK, LOCATION_HAND, LOCATION_EXTRA, LOCATION_GRAVE,
@@ -901,7 +902,7 @@ def create_duel():
     options.seed[1] = 1337
     options.seed[2] = 9999
     options.seed[3] = 12345
-    options.flags = (5 << 16)
+    options.flags = DUEL_MODE_MR5
 
     options.team1.startingLP = 8000
     options.team1.startingDrawCount = 0  # We'll set up hand manually

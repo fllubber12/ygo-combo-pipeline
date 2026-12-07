@@ -20,6 +20,7 @@ from ygo_combo.engine.interface import (
     ffi, get_card_name, set_lib, location_name, process_messages,
     parse_msg_idle, clear_setcode_cache,
 )
+from ygo_combo.engine.bindings import DUEL_MODE_MR5
 from ygo_combo.engine.bindings import (
     LOCATION_DECK, LOCATION_HAND, LOCATION_EXTRA, LOCATION_MZONE,
     POS_FACEDOWN_DEFENSE, POS_FACEUP_ATTACK,
@@ -105,7 +106,7 @@ def create_fiendsmith_duel():
     options.seed[3] = 22222
 
     # Set flags (MR5)
-    options.flags = (5 << 16)
+    options.flags = DUEL_MODE_MR5
 
     # Set player info
     options.team1.startingLP = 8000
