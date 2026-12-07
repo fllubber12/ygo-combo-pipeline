@@ -6,7 +6,7 @@ Run everything from the repository root, e.g. `python scripts/run_pipeline.py --
 
 | Script | Purpose |
 |--------|---------|
-| `run_pipeline.py` | End-to-end run: sample hands, enumerate in parallel, rank results. `--deck`, `--roles` and `--evaluation` select the deck; `--hand` fixes a starting hand. |
+| `run_pipeline.py` | End-to-end run: sample hands and enumerate in parallel. Its ranking stage is not connected (the report's `top_combos` is always empty); `export_traces.py` gives full lines. `--deck`, `--roles` and `--evaluation` select the deck; `--hand` fixes a starting hand. |
 | `find_line.py` | Best line for one starting hand with the learning search, which reaches long combo lines that `run_pipeline.py` cannot. `--hand-trap` gives the opponent a card to use at the worst point; `--waypoints` follows a known line from `config/lines/`. |
 | `evaluate_hands.py` | Score many hands with the learning search (`--one-card`, `--two-card` or a file of hands), unaided and steered by each known line, keeping the best board. Scores are lower bounds. `--resume` continues an interrupted run; `--workers N` scores N hands at once, and an engine process that dies or hangs costs only the hand it was on (listed in `<output>.failed.json`). |
 | `deal_build_hands.py` | For each build in a build-test file (`config/*_build_test.json`, builds written as changes from a decklist): write its deck file and a file of dealt five-card hands. Builds are dealt from the same places, so they compare hand for hand. No engine needed. |

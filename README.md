@@ -22,7 +22,7 @@ A research project for exhaustively enumerating combo paths in Yu-Gi-Oh! using t
 # ProjectIgnis/CardScripts checkout (the directory containing utility.lua).
 python -m venv .venv && .venv/bin/pip install -e '.[dev]' -r requirements.txt
 
-# End-to-end pipeline (sampling -> parallel enumeration -> ranking)
+# End-to-end pipeline (sampling -> parallel enumeration; the ranking stage is not connected)
 python scripts/run_pipeline.py --samples 100 --workers 4
 
 # Tests (engine-dependent tests need the library and card scripts)

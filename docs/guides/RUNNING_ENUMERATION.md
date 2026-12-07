@@ -8,7 +8,9 @@ are run from the repository root and need the engine set up (see
 
 ## The pipeline
 
-`scripts/run_pipeline.py` connects hand sampling, parallel enumeration and ranking.
+`scripts/run_pipeline.py` connects hand sampling and parallel enumeration. Its ranking
+stage is written but not connected: a run reports the best hand and its score, and
+`top_combos` in the report is always empty.
 
 ```bash
 # Sample 100 hands from the default deck (config/locked_library.json)

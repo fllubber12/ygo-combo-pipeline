@@ -2,7 +2,13 @@
 """
 End-to-end combo enumeration pipeline.
 
-Connects sampling → parallel enumeration → ranking into a single workflow.
+Connects sampling → parallel enumeration into a single workflow. The ranking stage is
+written (run_ranking, src/ygo_combo/ranking.py) but NOT connected: the parallel
+enumeration returns hashes, not end boards, so a run reports the best hand and its score
+and "top_combos" in the report is always empty. ranking.py also scores resilience from a
+fixed list of old-deck cards. Full lines come from scripts/export_traces.py. What a list
+is worth is the subject of docs/research/toon_chimera/MISSION_SPEC.md, which does not
+build on this stage.
 
 Usage:
     python scripts/run_pipeline.py --samples 100 --workers 4
@@ -14,8 +20,7 @@ Example workflow:
     2. Classify cards by role (starter, extender, payoff, garnet)
     3. Sample representative hands using stratified sampling
     4. Run parallel enumeration across sampled hands
-    5. Rank discovered combos by quality
-    6. Output summary report
+    5. Output summary report (ranking is not connected, see above)
 """
 
 import argparse
@@ -595,10 +600,10 @@ def run_pipeline(config: PipelineConfig) -> PipelineResult:
         config=config,
     )
 
-    # Stage 3: Ranking
-    # Note: We don't have actual TerminalState objects from parallel enumeration yet.
-    # The parallel result only contains hashes. Full ranking would require
-    # storing terminal states or re-evaluating from hashes.
+    # Stage 3: Ranking is not connected.
+    # The parallel result only contains hashes, not TerminalState objects. Full ranking
+    # would require storing terminal states or re-evaluating from hashes.
+    logger.info("=== Stage 3: Ranking is not connected; the report's top_combos stays empty ===")
     top_combos: List[ComboScore] = []
     tier_dist: Dict[str, int] = {}
 
