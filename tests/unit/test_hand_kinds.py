@@ -21,6 +21,7 @@ from ygo_combo.hand_kinds import (
     set_column,
     share_kept,
     summarize,
+    weighted_hands,
 )
 
 STARTS = ("starter",)
@@ -83,6 +84,50 @@ class TestOpposingHands:
     def test_more_hand_traps_than_cards_is_refused(self):
         with pytest.raises(ValueError):
             opposing_hands({"Ash": 41}, 40)
+
+
+WEIGHTS = {"Ash": 1.0, "Veiler": 2.0, "Droll": 1 / 3}
+
+
+class TestWeightedHands:
+
+    def test_chances_add_up_to_one(self):
+        assert sum(chance for _, chance in weighted_hands(WEIGHTS, 18, 40)) == pytest.approx(1.0)
+
+    def test_the_number_held_is_counted_exactly_from_the_number_in_the_deck(self):
+        held = [0.0] * 6
+        for cards, chance in weighted_hands(WEIGHTS, 18, 40):
+            held[sum(copies for _, copies in cards)] += chance
+        for cards in range(6):
+            assert held[cards] == pytest.approx(math.comb(18, cards) * math.comb(22, 5 - cards) / math.comb(40, 5))
+
+    def test_which_card_each_is_follows_the_weights(self):
+        chances = dict(weighted_hands(WEIGHTS, 18, 40))
+        one = math.comb(18, 1) * math.comb(22, 4) / math.comb(40, 5)
+        assert chances[(("Ash", 1),)] == pytest.approx(one * 1 / (10 / 3))
+        assert chances[(("Droll", 1),)] == pytest.approx(chances[(("Ash", 1),)] / 3)
+        two = math.comb(18, 2) * math.comb(22, 3) / math.comb(40, 5)
+        assert chances[(("Ash", 1), ("Veiler", 1))] == pytest.approx(two * 2 * 0.3 * 0.6)
+
+    def test_a_card_at_weight_zero_is_never_held(self):
+        assert all("Nibiru" not in dict(cards) for cards, _ in weighted_hands({**WEIGHTS, "Nibiru": 0}, 18, 40))
+
+    def test_no_hand_traps_in_the_deck(self):
+        assert weighted_hands(WEIGHTS, 0, 40) == [((), 1.0)]
+
+    def test_more_hand_traps_than_cards_or_a_weight_below_zero_is_refused(self):
+        with pytest.raises(ValueError):
+            weighted_hands(WEIGHTS, 41, 40)
+        with pytest.raises(ValueError):
+            weighted_hands({"Ash": -1.0}, 18, 40)
+
+    def test_a_model_counts_against_the_hands_it_is_given(self):
+        hands = weighted_hands({ASH: 1.0, VEILER: 1.0, DRAWS: 1.0}, 18, 40)
+        given = Model(kinds=(ONE, TWO), rows={"starter": cells(200, 10, 20), "starter, extender": cells(240, 120, 100)},
+                      opponent=OPPONENT, deck_size=40, draws=DRAWS, second_hit=0.5, unanswered_draws=0.4,
+                      monster_roles=("starter",), hands=hands)
+        assert given.chances()[0] == pytest.approx(math.comb(22, 5) / math.comb(40, 5))
+        assert given.chances() != pytest.approx(model().chances())
 
 
 class TestKind:
@@ -194,6 +239,13 @@ class TestOutcome:
         assert (cell.board, cell.used, beyond) == (60, 1.0, 1)
         assert Model.against(row, [ASH, ASH]) == (row[ASH], 1)
 
+    def test_two_sets_with_the_same_board_are_told_apart_the_same_way_every_run(self):
+        # Ash and Veiler leave the same board but used up different numbers of cards: which
+        # one stands for Ash + Veiler must not depend on the order a set happens to come out in
+        row = {NO_HAND_TRAP: Cell(200, 0.0, 1, True), ASH: Cell(50, 2.0, 1, True), VEILER: Cell(50, 0.0, 1, True)}
+        assert Model.against(row, [ASH, VEILER]) == (row[ASH], 1)
+        assert Model.against(row, [VEILER, ASH]) == (row[ASH], 1)
+
     def test_further_copies_of_a_card_used_once_a_turn_do_nothing(self):
         m = Model(kinds=(ONE, TWO), rows={"starter": cells(200, 10, 20), "starter, extender": cells(240, 120, 100)},
                   opponent=OPPONENT, deck_size=40, draws=DRAWS, second_hit=0.5, unanswered_draws=0.4,
@@ -269,6 +321,13 @@ class TestWorth:
         worth = m.worth(ONE, 4, Fill(answers=0, monsters=8, others=6), False)
         assert worth.levels == pytest.approx((0, 0, 0.5, 0.5, 0, 0))
         assert worth.value((0, 10, 20, 40, 0, 0)) == pytest.approx(sum(worth.board) + 30)
+
+    def test_the_best_kind_asked_twice_is_the_same_answer(self):
+        counted = model()
+        first = counted.best(hand(STARTER, EXTENDER), 3, self.FILL, linear(25))
+        assert counted.best(hand(STARTER, EXTENDER), 3, self.FILL, linear(25)) is first
+        assert counted.best(hand(STARTER, EXTENDER), 3, self.FILL, linear(10)) is not first
+        assert first[0] is TWO
 
     def test_a_spare_monster_among_the_engine_cards(self):
         m = model()

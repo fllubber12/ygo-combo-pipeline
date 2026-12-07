@@ -1,0 +1,64 @@
+CELL: opponent: 17, his card list; reading: expected; score: as scored; further hand trap: measured; kept card: 25
+
+1. THE LISTS
+                                           first second
+   Toon World the Perfect World                3      3
+   Toon Table of Contents                      1      1
+   Toon Bookmark                               1      1
+   Funny Dark Rabbit                           3      3
+   Comic Cat                                   1      1
+   Evil Box                                    1      1
+   Dark-Eyes Illusionist Faceless Mage         1      1
+   Mind Scan                                   1      1
+   Toon Terror                                 1      1
+   Gazelle the King of Mythical Claws          1      1
+   Mirror Swordknight                          3      1   <- differs
+   Big-Winged Berfomet                         1      1
+   Cornfield Coatl                             3      1   <- differs
+   Fleeting Phantom Mask Master                1      1
+   Chimera Fusion                              1      1
+   Terraforming                                0      1   <- differs
+   One for One                                 0      1   <- differs
+   Rainbow Bridge Bifrost                      0      2   <- differs
+   Nightmare Apprentice                        3      0   <- differs
+   (non-engine)                               14     17   <- differs
+
+2. THE DIFFERENCE, first less second: +6.835
+   The counter values the lists at 117.445 and 110.610: +6.835. The ledger differs from that by 1.5e-14.
+
+3. WHERE IT COMES FROM
+   Deals that are the same cards in both lists:  36.1% of deals, adding +0.158
+      (the same hand is worth something else because of what is left in the Deck or among the
+      non-engine cards)
+   Deals that hold a card that differs:           63.9% of deals, adding +6.678
+   Deals worth exactly the same in both:           2.0% of deals
+   Under this counter 98.0% of deals do not cancel, and the largest gap on one deal is 107 points.
+
+4. THE 20 DEALS THAT ADD MOST (of 3819; chance of the deal, what it is worth in each list, what it adds)
+    chance  first second    adds  the hand in the first list -> in the second
+     0.50%  177.2  134.0  +0.215  apprentice, toon world, 3 non-engine  ->  field fetcher, toon world, 3 non-engine   [valued as: Toon World, Apprentice -> Toon World, field fetcher]
+     0.50%  162.8  126.0  +0.183  apprentice, starter, 3 non-engine  ->  field fetcher, 4 non-engine   [valued as: starter, Apprentice -> field fetcher]
+     0.62%  126.9  152.6  -0.160  2 starter, toon world, 2 non-engine  ->  starter, toon world, 3 non-engine   [valued as: starter, Toon World]
+     0.62%  135.4  160.7  -0.157  apprentice, 2 starter, 2 non-engine  ->  field fetcher, starter, 3 non-engine   [valued as: starter, Apprentice -> starter, field fetcher]
+     0.37%  149.5  108.3  +0.154  apprentice, toon world, 1 other engine, 2 non-engine  ->  field fetcher, toon world, 1 other engine, 2 non-engine   [valued as: Toon World, Apprentice -> Toon World, field fetcher]
+     0.33%  173.6  133.6  +0.133  starter, toon fetcher, 3 non-engine  ->  toon fetcher, 4 non-engine   [valued as: starter, Toon fetcher -> Toon fetcher]
+     0.37%  135.4  101.2  +0.128  apprentice, starter, 1 other engine, 2 non-engine  ->  field fetcher, 1 other engine, 3 non-engine   [valued as: starter, Apprentice -> field fetcher]
+     0.50%  153.5  129.3  +0.121  starter, toon world, 3 non-engine  ->  toon world, 4 non-engine   [valued as: starter, Toon World -> Toon World]
+     0.50%  122.8  100.0  +0.114  starter, 1 other engine, 3 non-engine  ->  1 other engine, 4 non-engine   [valued as: starter -> nothing]
+     0.41%  146.3  172.4  -0.108  2 starter, toon fetcher, 2 non-engine  ->  starter, toon fetcher, 3 non-engine   [valued as: starter, Toon fetcher]
+     0.46%  148.4  125.0  +0.107  starter, 4 non-engine  ->  5 non-engine   [valued as: starter -> nothing]
+     0.41%  119.5  145.2  -0.106  3 starter, 2 non-engine  ->  2 starter, 3 non-engine   [valued as: two starters]
+     0.25%  149.5  108.3  +0.103  apprentice, toon world, 1 other engine, 2 non-engine  ->  field fetcher, toon world, 1 other engine, 2 non-engine   [valued as: Toon World, Apprentice -> Toon World, field fetcher]
+     0.17%  162.8  101.2  +0.102  apprentice, starter, 3 non-engine  ->  field fetcher, one for one, 3 non-engine   [valued as: starter, Apprentice -> field fetcher]
+     0.62%  149.5  134.0  +0.096  apprentice, starter, toon world, 2 non-engine  ->  field fetcher, starter, toon world, 2 non-engine   [valued as: Toon World, Apprentice -> starter, field fetcher]
+     0.25%  146.3  108.3  +0.095  apprentice, starter, toon fetcher, 2 non-engine  ->  field fetcher, toon fetcher, 3 non-engine   [valued as: starter, Toon fetcher -> Toon fetcher]
+     0.25%  146.3  108.3  +0.095  starter, toon fetcher, 1 other engine, 2 non-engine  ->  toon fetcher, 1 other engine, 3 non-engine   [valued as: starter, Toon fetcher -> Toon fetcher]
+     0.21%  119.5  162.3  -0.089  3 starter, 2 non-engine  ->  one for one, starter, 3 non-engine   [valued as: two starters -> starter, One for One]
+     0.25%  135.4  101.2  +0.085  apprentice, starter, 1 other engine, 2 non-engine  ->  field fetcher, 1 other engine, 3 non-engine   [valued as: starter, Apprentice -> field fetcher]
+     0.37%  126.9  104.3  +0.084  starter, toon world, 1 other engine, 2 non-engine  ->  toon world, 1 other engine, 3 non-engine   [valued as: starter, Toon World -> Toon World]
+   These add +1.193 of the +6.835.
+
+5. OVER THE GRID (648 cells): the first list is ahead in 477 cells and behind in 171;
+   the difference runs from -15.18 to +23.47 (+6.84 at the reference cell).
+   Depends on the cell for any margin under 23.5; a tie from 23.5 up.
+   It turns over: kept card at 50

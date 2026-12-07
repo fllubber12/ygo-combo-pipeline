@@ -1,6 +1,7 @@
 """Unit tests for how scripts/count_hand_kinds.py reads scored hands (no engine, no card database)."""
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -115,3 +116,59 @@ class TestFiles:
         # Ash + Veiler: 10 of the worse alone, 20. Veiler + Veiler: 40 of Veiler alone, 100.
         assert (hands, sets) == (1, 2)
         assert share == as_scored == pytest.approx(50 / 120)
+
+
+class TestRecordsAlreadyRead:
+    def write(self, tmp_path, records):
+        path = tmp_path / "scored.json"
+        path.write_text(json.dumps(records))
+        return str(path)
+
+    def test_a_hand_that_failed_is_left_out(self, tmp_path):
+        path = self.write(tmp_path, [record(), {"hand": ["Starter"], "error": "the engine stopped"}])
+        assert len(count.records_of([path])) == 1
+
+    def test_hands_already_read_count_as_the_files_do(self, tmp_path):
+        config = {**CONFIG, "starting_roles": []}
+        path = self.write(tmp_path, [record(), record(40)])
+        for which in ("blind", "aware", "expected"):
+            assert (count.measurements_of(count.records_of([path]), {}, config, 25, which)
+                    == count.measurements([path], {}, config, 25, which))
+            assert (count.second_hit_share_of(count.records_of([path]), 25, CONFIG, which)
+                    == count.second_hit_share([path], 25, CONFIG, which))
+
+    def test_the_expected_line_of_a_hand_is_worked_out_for_that_hand_only(self):
+        # Two hands read through one reading: the second must not be given the first one's line
+        expected = count.reading("expected", 25, CONFIG)
+        safe, high = record(), record()
+        high["lines"]["safe"] = line(30)
+        for entry in (*high["cards"].values(), *high["pairs"].values()):
+            if "safe" in entry["against"]:
+                entry["against"]["safe"] = line(0)
+        assert expected(safe, None) == (260, 260)
+        assert expected(high, None) == (300, 300)
+        assert expected(safe, None) == (260, 260)
+
+
+WEIGHTED = {"opponent": {**CONFIG["opponent"], "hand_traps": 18,
+                         "weights": {ASH: 1, VEILER: 1, IMPERM: 1, MEISTER: 1, DRAWS: 1}}}
+
+
+class TestOpponentByWeight:
+    def test_a_card_scored_as_another_adds_its_weight_to_that_card(self):
+        assert count.opposing_cards(WEIGHTED["opponent"]) == {ASH: 1, VEILER: 2, MEISTER: 1, DRAWS: 1}
+        assert count.opposing_cards(CONFIG["opponent"]) == {ASH: 3, VEILER: 4, MEISTER: 2, DRAWS: 3}
+
+    def test_the_number_held_follows_the_number_in_the_deck_not_the_card_list(self):
+        none = dict(count.hands_of_opponent(WEIGHTED["opponent"]))[()]
+        assert none == pytest.approx(math.comb(22, 5) / math.comb(40, 5))
+        listed = dict(count.hands_of_opponent(CONFIG["opponent"]))[()]
+        assert listed == pytest.approx(math.comb(28, 5) / math.comb(40, 5))
+
+    def test_the_sets_that_can_be_used_on_a_line_still_add_up(self):
+        chances = count.set_chances(WEIGHTED)
+        assert sum(chances.values()) == pytest.approx(1)
+        assert all(DRAWS not in hits and IMPERM not in hits and hits.count(ASH) <= 1 for hits in chances)
+        # Of the cards left once the card that draws is set aside, Veiler with the card scored as it is
+        # two in four and Meister one, so alone it is held twice as often
+        assert chances[(VEILER,)] == pytest.approx(2 * chances[(MEISTER,)])

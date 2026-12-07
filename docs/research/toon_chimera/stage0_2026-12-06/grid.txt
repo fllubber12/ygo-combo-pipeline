@@ -1,0 +1,262 @@
+THE GRID: 648 cells, 1138 lists. A cell is one value of each input:
+   opponent           [17, his card list]; 11, every card as likely; 18, every card as likely; 21, every card as likely
+   reading            [expected]; blind; aware
+   score              [as scored]; first pieces count most; only a full board counts
+   further hand trap  [measured]; 0; 1
+   kept card          10; 15; 20; [25]; 35; 50
+   [ ] marks the reference cell, where the record's last count was printed.
+   'measured' for a further hand trap is read in each cell: 0.80 to 0.96.
+
+0. THE REFERENCE CELL, for checking against the record's count
+   rank core           Chi Nig Rai Ter One Gaz   NE  value
+      1 14 non-engine    2   3   0   0   0   1   13  117.5
+      2 14 non-engine    1   3   0   0   0   1   14  117.4   (the core as it is)
+      3 14 non-engine    3   3   0   0   0   1   12  117.3
+      4 imported         1   3   0   0   0   1   18  117.3
+      5 14 non-engine    1   2   0   0   0   1   15  117.3
+    674 imported         1   0   2   1   1   1   17  110.6   (the core as it is)
+
+1. DECISIONS: 2 of 55 keep their sign in every cell.
+   The number is what the second list is worth more than the first, averaged over the pairs of
+   lists that differ in that way alone; + is for the change, - against. 'ref' is the reference
+   cell, 'pairs there' the smallest and largest single pair in it, then the range of the average
+   over all cells and how many cells have the other sign.
+
+   HOLD IN EVERY CELL
+                                                                           ref     pairs there       all cells   against
+   14 non-engine: one more Chimera Fusion for one Rainbow Bridge Bifros   +1.6    +0.6 to +2.5    +0.3 to +2.5    0/648 
+   14 non-engine: one more Chimera Fusion for one Terraforming            +1.6    +0.6 to +2.5    +0.2 to +2.5    0/648 
+
+   DO NOT
+                                                                           ref     pairs there       all cells   against
+   imported: Chimera Fusion, copy 2, for a non-engine card                -0.5    -1.1 to +0.2    -4.7 to +2.2  302/648   turns: kept card at 10, 15, 20
+   imported: Chimera Fusion, copy 3, for a non-engine card                -0.6    -1.3 to +0.0    -4.8 to +1.9  280/648   turns: kept card at 10, 15
+   imported: Nightmare Apprentice, copy 1, for a non-engine card          +0.7    -0.0 to +1.5    -5.5 to +6.1  246/648   turns: opponent at 21, every card as likely; reading at blind; score at only a full board counts; kept card at 35, 50
+   imported: Nightmare Apprentice, copy 2, for a non-engine card          +0.4    -0.2 to +1.2    -5.5 to +5.4  267/648   turns: opponent at 18, every card as likely, 21, every card as likely; reading at blind; score at only a full board counts; kept card at 35, 50
+   imported: Nightmare Apprentice, copy 3, for a non-engine card          +0.2    -0.3 to +0.9    -5.4 to +4.7  283/648   turns: opponent at 18, every card as likely, 21, every card as likely; reading at blind; score at only a full board counts; kept card at 35, 50
+   imported: Rainbow Bridge Bifrost, copy 1, for a non-engine card        -1.3    -1.7 to -0.8    -5.4 to +1.5  143/648   turns: kept card at 10
+   imported: Rainbow Bridge Bifrost, copy 2, for a non-engine card        -1.5    -1.8 to -1.0    -5.4 to +1.2  104/648   turns: kept card at 10
+   imported: Rainbow Bridge Bifrost, copy 3, for a non-engine card        -1.7    -1.9 to -1.2    -5.5 to +0.8   73/648   turns: only with two or more inputs moved, e.g. 17, his card list | expected | first pieces count most | measured | 10
+   imported: Terraforming, copy 1, for a non-engine card                  -1.5    -1.9 to -0.8    -5.4 to +1.2  104/648   turns: kept card at 10
+   imported: One for One, copy 1, for a non-engine card                   -0.8    -1.3 to -0.4    -5.7 to +3.1  287/648   turns: kept card at 10, 15, 20
+   imported: Gazelle the King of Mythical Claws, copy 2, for a non-engi   -1.8    -3.3 to -0.2    -5.4 to +2.1  211/648   turns: only with two or more inputs moved, e.g. 17, his card list | expected | as scored | 1 | 10
+   imported: Gazelle the King of Mythical Claws, copy 3, for a non-engi   -1.7    -2.3 to -1.2    -5.6 to +1.2  104/648   turns: kept card at 10
+   imported: one more Chimera Fusion for one Nightmare Apprentice         -1.0    -2.4 to +0.0    -3.8 to +1.2  134/648   turns: only with two or more inputs moved, e.g. 17, his card list | blind | as scored | measured | 35
+   imported: one more Chimera Fusion for one Rainbow Bridge Bifrost       +0.9    -0.3 to +2.0    -0.8 to +1.8   44/648   turns: only with two or more inputs moved, e.g. 17, his card list | expected | first pieces count most | measured | 50
+   imported: one more Chimera Fusion for one Terraforming                 +0.9    -0.3 to +2.0    -0.8 to +1.8   45/648   turns: only with two or more inputs moved, e.g. 17, his card list | expected | first pieces count most | measured | 50
+   imported: one more Chimera Fusion for one One for One                  +0.3    -0.4 to +0.8    -1.5 to +1.5  276/648   turns: opponent at 11, every card as likely; score at first pieces count most; kept card at 10, 15, 20
+   imported: one more Chimera Fusion for one Gazelle the King of Mythic   +1.2    -0.7 to +2.7    -0.7 to +2.1   82/648   turns: only with two or more inputs moved, e.g. 17, his card list | expected | first pieces count most | measured | 50
+   imported: one more Nightmare Apprentice for one Rainbow Bridge Bifro   +1.9    +1.3 to +2.6    -0.6 to +5.3   35/648   turns: only with two or more inputs moved, e.g. 18, every card as likely | expected | as scored | measured | 50
+   imported: one more Nightmare Apprentice for one Terraforming           +1.9    +1.3 to +2.6    -0.6 to +5.3   35/648   turns: only with two or more inputs moved, e.g. 18, every card as likely | expected | as scored | measured | 50
+   imported: one more Nightmare Apprentice for one One for One            +1.3    +0.4 to +2.5    -0.5 to +3.2   54/648   turns: only with two or more inputs moved, e.g. 17, his card list | blind | as scored | measured | 10
+   imported: one more Nightmare Apprentice for one Gazelle the King of    +2.1    +1.6 to +2.9    -0.9 to +5.1   49/648   turns: only with two or more inputs moved, e.g. 17, his card list | blind | as scored | measured | 50
+   imported: one more Rainbow Bridge Bifrost for one Terraforming         +0.0    +0.0 to +0.0    +0.0 to +0.0    0/648   turns: level at the reference cell
+   imported: one more Rainbow Bridge Bifrost for one One for One          -0.7    -1.3 to +0.2    -2.6 to +1.5  151/648   turns: kept card at 50
+   imported: one more Rainbow Bridge Bifrost for one Gazelle the King o   +0.2    -0.8 to +1.5    -1.5 to +0.9  436/648   turns: reading at blind, aware; score at first pieces count most, only a full board counts; kept card at 10
+   imported: one more Terraforming for one One for One                    -0.7    -1.3 to +0.2    -2.6 to +1.5  151/648   turns: kept card at 50
+   imported: one more Terraforming for one Gazelle the King of Mythical   +0.2    -0.8 to +1.5    -1.5 to +0.9  436/648   turns: reading at blind, aware; score at first pieces count most, only a full board counts; kept card at 10
+   imported: one more One for One for one Gazelle the King of Mythical    +0.9    -0.3 to +2.1    -1.4 to +3.1  192/648   turns: kept card at 50
+   14 non-engine: Chimera Fusion, copy 2, for a non-engine card           +0.0    -0.6 to +0.7    -4.0 to +2.7  260/648   turns: score at first pieces count most, only a full board counts; further hand trap at 0; kept card at 35, 50
+   14 non-engine: Chimera Fusion, copy 3, for a non-engine card           -0.2    -0.8 to +0.4    -4.2 to +2.4  346/648   turns: opponent at 18, every card as likely; reading at aware; kept card at 10, 15, 20
+   14 non-engine: Nightmare Apprentice, copy 1, for a non-engine card     +0.2    -0.4 to +0.9    -5.4 to +4.4  292/648   turns: opponent at 18, every card as likely, 21, every card as likely; reading at blind; score at only a full board counts; kept card at 35, 50
+   14 non-engine: Nightmare Apprentice, copy 2, for a non-engine card     -0.0    -0.5 to +0.7    -5.3 to +3.8  330/648   turns: opponent at 11, every card as likely; reading at aware; score at first pieces count most; further hand trap at 1; kept card at 10, 15, 20
+   14 non-engine: Nightmare Apprentice, copy 3, for a non-engine card     -0.2    -0.6 to +0.4    -5.3 to +3.3  306/648   turns: opponent at 11, every card as likely; reading at aware; score at first pieces count most; kept card at 10, 15, 20
+   14 non-engine: Rainbow Bridge Bifrost, copy 1, for a non-engine card   -1.5    -1.8 to -0.9    -5.2 to +0.9   89/648   turns: kept card at 10
+   14 non-engine: Rainbow Bridge Bifrost, copy 2, for a non-engine card   -1.7    -1.9 to -1.2    -5.3 to +0.6   56/648   turns: only with two or more inputs moved, e.g. 17, his card list | expected | first pieces count most | measured | 10
+   14 non-engine: Rainbow Bridge Bifrost, copy 3, for a non-engine card   -1.8    -2.1 to -1.4    -5.4 to +0.3   36/648   turns: only with two or more inputs moved, e.g. 17, his card list | aware | first pieces count most | measured | 10
+   14 non-engine: Terraforming, copy 1, for a non-engine card             -1.7    -2.1 to -0.9    -5.3 to +0.6   62/648   turns: only with two or more inputs moved, e.g. 17, his card list | expected | first pieces count most | measured | 10
+   14 non-engine: One for One, copy 1, for a non-engine card              -0.4    -0.9 to +0.0    -5.3 to +3.1  321/648   turns: opponent at 11, every card as likely; kept card at 10, 15, 20
+   14 non-engine: Gazelle the King of Mythical Claws, copy 2, for a non   -1.5    -3.4 to +0.3    -5.1 to +4.6  246/648   turns: reading at blind; kept card at 10
+   14 non-engine: Gazelle the King of Mythical Claws, copy 3, for a non   -1.9    -2.4 to -1.5    -5.5 to +0.4   37/648   turns: only with two or more inputs moved, e.g. 17, his card list | expected | first pieces count most | measured | 10
+   14 non-engine: one more Chimera Fusion for one Nightmare Apprentice    -0.1    -1.3 to +0.9    -1.7 to +1.8  390/648   turns: opponent at 18, every card as likely, 21, every card as likely; reading at blind; kept card at 35, 50
+   14 non-engine: one more Chimera Fusion for one One for One             +0.3    -0.2 to +0.8    -1.2 to +2.0  201/648   turns: kept card at 10, 15
+   14 non-engine: one more Chimera Fusion for one Gazelle the King of M   +1.6    -0.6 to +3.3    -1.6 to +2.7   46/648   turns: only with two or more inputs moved, e.g. 17, his card list | blind | only a full board counts | measured | 25
+   14 non-engine: one more Nightmare Apprentice for one Rainbow Bridge    +1.7    +1.1 to +2.4    -0.4 to +3.9   23/648   turns: only with two or more inputs moved, e.g. 21, every card as likely | expected | as scored | measured | 50
+   14 non-engine: one more Nightmare Apprentice for one Terraforming      +1.7    +1.1 to +2.4    -0.4 to +3.9   23/648   turns: only with two or more inputs moved, e.g. 21, every card as likely | expected | as scored | measured | 50
+   14 non-engine: one more Nightmare Apprentice for one One for One       +0.4    -0.4 to +1.6    -1.3 to +1.5  233/648   turns: opponent at 21, every card as likely; reading at blind
+   14 non-engine: one more Nightmare Apprentice for one Gazelle the Kin   +1.7    +0.5 to +2.8    -1.9 to +3.3  135/648   turns: reading at blind
+   14 non-engine: one more Rainbow Bridge Bifrost for one Terraforming    +0.0    +0.0 to +0.0    +0.0 to +0.0    0/648   turns: level at the reference cell
+   14 non-engine: one more Rainbow Bridge Bifrost for one One for One     -1.3    -1.9 to -0.4    -3.2 to +0.8   75/648   turns: kept card at 50
+   14 non-engine: one more Rainbow Bridge Bifrost for one Gazelle the K   -0.0    -1.6 to +1.5    -2.8 to +0.6  191/648   turns: opponent at 11, every card as likely, 18, every card as likely, 21, every card as likely; further hand trap at 0; kept card at 35, 50
+   14 non-engine: one more Terraforming for one One for One               -1.3    -1.9 to -0.4    -3.2 to +0.8   75/648   turns: kept card at 50
+   14 non-engine: one more Terraforming for one Gazelle the King of Myt   -0.0    -1.6 to +1.5    -2.8 to +0.6  191/648   turns: opponent at 11, every card as likely, 18, every card as likely, 21, every card as likely; further hand trap at 0; kept card at 35, 50
+   14 non-engine: one more One for One for one Gazelle the King of Myth   +1.4    -0.4 to +2.6    -2.0 to +3.0  144/648   turns: only with two or more inputs moved, e.g. 17, his card list | expected | only a full board counts | measured | 50
+   the 14 non-engine core for the imported core, the varied cards the s   +1.1    -0.6 to +3.5  -17.4 to +13.9  242/648   turns: opponent at 21, every card as likely; score at only a full board counts; kept card at 35, 50
+
+   WHICH INPUT turns a decision over when it alone is moved from the reference cell:
+   opponent            14 of 55
+   reading             13 of 55
+   score               11 of 55
+   further hand trap    4 of 55
+   kept card           31 of 55
+   two or more only    18 of 55
+
+   AT THE RULINGS IN FORCE (18 cells): the inputs Zach has ruled are held to his words
+   and only the others move.
+   opponent           17, his card list; 18, every card as likely
+   reading            expected
+   score              every value (not ruled)
+   further hand trap  every value (not ruled)
+   kept card          25
+   37 of 55 decisions keep their sign in every one of these cells:
+                                                                           ref     these cells
+   imported: Chimera Fusion, copy 2, for a non-engine card                -0.5    -1.1 to -0.3
+   imported: Chimera Fusion, copy 3, for a non-engine card                -0.6    -1.2 to -0.5
+   imported: Rainbow Bridge Bifrost, copy 1, for a non-engine card        -1.3    -2.1 to -0.5
+   imported: Rainbow Bridge Bifrost, copy 2, for a non-engine card        -1.5    -2.2 to -0.8
+   imported: Rainbow Bridge Bifrost, copy 3, for a non-engine card        -1.7    -2.3 to -1.1
+   imported: Terraforming, copy 1, for a non-engine card                  -1.5    -2.2 to -0.8
+   imported: One for One, copy 1, for a non-engine card                   -0.8    -1.6 to -0.4
+   imported: Gazelle the King of Mythical Claws, copy 2, for a non-engi   -1.8    -2.8 to -0.7
+   imported: Gazelle the King of Mythical Claws, copy 3, for a non-engi   -1.7    -2.3 to -0.8
+   imported: one more Chimera Fusion for one Nightmare Apprentice         -1.0    -1.6 to -0.2
+   imported: one more Chimera Fusion for one Rainbow Bridge Bifrost       +0.9    +0.3 to +1.2
+   imported: one more Chimera Fusion for one Terraforming                 +0.9    +0.3 to +1.2
+   imported: one more Chimera Fusion for one Gazelle the King of Mythic   +1.2    +0.3 to +1.6
+   imported: one more Nightmare Apprentice for one Rainbow Bridge Bifro   +1.9    +1.2 to +2.2
+   imported: one more Nightmare Apprentice for one Terraforming           +1.9    +1.2 to +2.2
+   imported: one more Nightmare Apprentice for one One for One            +1.3    +0.7 to +1.5
+   imported: one more Nightmare Apprentice for one Gazelle the King of    +2.1    +1.4 to +2.1
+   imported: one more Rainbow Bridge Bifrost for one One for One          -0.7    -0.7 to -0.3
+   imported: one more Terraforming for one One for One                    -0.7    -0.7 to -0.3
+   imported: one more One for One for one Gazelle the King of Mythical    +0.9    +0.4 to +1.2
+   14 non-engine: Rainbow Bridge Bifrost, copy 1, for a non-engine card   -1.5    -2.1 to -1.0
+   14 non-engine: Rainbow Bridge Bifrost, copy 2, for a non-engine card   -1.7    -2.2 to -1.3
+   14 non-engine: Rainbow Bridge Bifrost, copy 3, for a non-engine card   -1.8    -2.3 to -1.5
+   14 non-engine: Terraforming, copy 1, for a non-engine card             -1.7    -2.2 to -1.2
+   14 non-engine: One for One, copy 1, for a non-engine card              -0.4    -1.0 to -0.3
+   14 non-engine: Gazelle the King of Mythical Claws, copy 2, for a non   -1.5    -2.3 to -1.1
+   14 non-engine: Gazelle the King of Mythical Claws, copy 3, for a non   -1.9    -2.3 to -1.5
+   14 non-engine: one more Chimera Fusion for one Rainbow Bridge Bifros   +1.6    +1.0 to +1.9
+   14 non-engine: one more Chimera Fusion for one Terraforming            +1.6    +1.0 to +1.9
+   14 non-engine: one more Chimera Fusion for one One for One             +0.3    +0.2 to +0.7
+   14 non-engine: one more Chimera Fusion for one Gazelle the King of M   +1.6    +1.0 to +2.3
+   14 non-engine: one more Nightmare Apprentice for one Rainbow Bridge    +1.7    +1.1 to +1.8
+   14 non-engine: one more Nightmare Apprentice for one Terraforming      +1.7    +1.1 to +1.8
+   14 non-engine: one more Nightmare Apprentice for one Gazelle the Kin   +1.7    +1.2 to +1.7
+   14 non-engine: one more Rainbow Bridge Bifrost for one One for One     -1.3    -1.3 to -0.7
+   14 non-engine: one more Terraforming for one One for One               -1.3    -1.3 to -0.7
+   14 non-engine: one more One for One for one Gazelle the King of Myth   +1.4    +0.9 to +1.8
+   The rest change sign inside these cells:
+   imported: Nightmare Apprentice, copy 1, for a non-engine card          +0.7    -0.7 to +1.5  turns: score at only a full board counts
+   imported: Nightmare Apprentice, copy 2, for a non-engine card          +0.4    -0.8 to +1.1  turns: opponent at 18, every card as likely; score at only a full board counts
+   imported: Nightmare Apprentice, copy 3, for a non-engine card          +0.2    -0.9 to +0.8  turns: opponent at 18, every card as likely; score at only a full board counts
+   imported: one more Chimera Fusion for one One for One                  +0.3    -0.1 to +0.6  turns: score at first pieces count most
+   imported: one more Rainbow Bridge Bifrost for one Terraforming         +0.0    +0.0 to +0.0  turns: level at the reference cell
+   imported: one more Rainbow Bridge Bifrost for one Gazelle the King o   +0.2    -0.3 to +0.7  turns: score at first pieces count most, only a full board counts
+   imported: one more Terraforming for one Gazelle the King of Mythical   +0.2    -0.3 to +0.7  turns: score at first pieces count most, only a full board counts
+   14 non-engine: Chimera Fusion, copy 2, for a non-engine card           +0.0    -0.5 to +0.3  turns: score at first pieces count most, only a full board counts; further hand trap at 0
+   14 non-engine: Chimera Fusion, copy 3, for a non-engine card           -0.2    -0.7 to +0.1  turns: opponent at 18, every card as likely
+   14 non-engine: Nightmare Apprentice, copy 1, for a non-engine card     +0.2    -0.9 to +0.5  turns: opponent at 18, every card as likely; score at only a full board counts
+   14 non-engine: Nightmare Apprentice, copy 2, for a non-engine card     -0.0    -1.0 to +0.2  turns: score at first pieces count most; further hand trap at 1
+   14 non-engine: Nightmare Apprentice, copy 3, for a non-engine card     -0.2    -1.0 to +0.0  turns: score at first pieces count most
+   14 non-engine: one more Chimera Fusion for one Nightmare Apprentice    -0.1    -0.5 to +0.7  turns: opponent at 18, every card as likely
+   14 non-engine: one more Nightmare Apprentice for one One for One       +0.4    -0.0 to +0.7  turns: only with two or more inputs moved, e.g. 18, every card as likely | expected | only a full board counts | measured | 25
+   14 non-engine: one more Rainbow Bridge Bifrost for one Terraforming    +0.0    +0.0 to +0.0  turns: level at the reference cell
+   14 non-engine: one more Rainbow Bridge Bifrost for one Gazelle the K   -0.0    -0.5 to +0.6  turns: opponent at 18, every card as likely; further hand trap at 0
+   14 non-engine: one more Terraforming for one Gazelle the King of Myt   -0.0    -0.5 to +0.6  turns: opponent at 18, every card as likely; further hand trap at 0
+   the 14 non-engine core for the imported core, the varied cards the s   +1.1    -1.4 to +2.6  turns: score at only a full board counts
+
+2. MARGINS: what each decision says for any smallest difference that matters
+   imported: Chimera Fusion, copy 2, for a non-engine card              depends on the cell for any margin under 4.7; a tie from 4.7 up
+   imported: Chimera Fusion, copy 3, for a non-engine card              depends on the cell for any margin under 4.8; a tie from 4.8 up
+   imported: Nightmare Apprentice, copy 1, for a non-engine card        depends on the cell for any margin under 6.1; a tie from 6.1 up
+   imported: Nightmare Apprentice, copy 2, for a non-engine card        depends on the cell for any margin under 5.5; a tie from 5.5 up
+   imported: Nightmare Apprentice, copy 3, for a non-engine card        depends on the cell for any margin under 5.4; a tie from 5.4 up
+   imported: Rainbow Bridge Bifrost, copy 1, for a non-engine card      depends on the cell for any margin under 5.4; a tie from 5.4 up
+   imported: Rainbow Bridge Bifrost, copy 2, for a non-engine card      depends on the cell for any margin under 5.4; a tie from 5.4 up
+   imported: Rainbow Bridge Bifrost, copy 3, for a non-engine card      depends on the cell for any margin under 5.5; a tie from 5.5 up
+   imported: Terraforming, copy 1, for a non-engine card                depends on the cell for any margin under 5.4; a tie from 5.4 up
+   imported: One for One, copy 1, for a non-engine card                 depends on the cell for any margin under 5.7; a tie from 5.7 up
+   imported: Gazelle the King of Mythical Claws, copy 2, for a non-engi depends on the cell for any margin under 5.4; a tie from 5.4 up
+   imported: Gazelle the King of Mythical Claws, copy 3, for a non-engi depends on the cell for any margin under 5.6; a tie from 5.6 up
+   imported: one more Chimera Fusion for one Nightmare Apprentice       depends on the cell for any margin under 3.8; a tie from 3.8 up
+   imported: one more Chimera Fusion for one Rainbow Bridge Bifrost     depends on the cell for any margin under 1.8; a tie from 1.8 up
+   imported: one more Chimera Fusion for one Terraforming               depends on the cell for any margin under 1.8; a tie from 1.8 up
+   imported: one more Chimera Fusion for one One for One                depends on the cell for any margin under 1.5; a tie from 1.5 up
+   imported: one more Chimera Fusion for one Gazelle the King of Mythic depends on the cell for any margin under 2.1; a tie from 2.1 up
+   imported: one more Nightmare Apprentice for one Rainbow Bridge Bifro depends on the cell for any margin under 5.3; a tie from 5.3 up
+   imported: one more Nightmare Apprentice for one Terraforming         depends on the cell for any margin under 5.3; a tie from 5.3 up
+   imported: one more Nightmare Apprentice for one One for One          depends on the cell for any margin under 3.2; a tie from 3.2 up
+   imported: one more Nightmare Apprentice for one Gazelle the King of  depends on the cell for any margin under 5.1; a tie from 5.1 up
+   imported: one more Rainbow Bridge Bifrost for one Terraforming       depends on the cell for any margin under 0.0; a tie from 0.0 up
+   imported: one more Rainbow Bridge Bifrost for one One for One        depends on the cell for any margin under 2.6; a tie from 2.6 up
+   imported: one more Rainbow Bridge Bifrost for one Gazelle the King o depends on the cell for any margin under 1.5; a tie from 1.5 up
+   imported: one more Terraforming for one One for One                  depends on the cell for any margin under 2.6; a tie from 2.6 up
+   imported: one more Terraforming for one Gazelle the King of Mythical depends on the cell for any margin under 1.5; a tie from 1.5 up
+   imported: one more One for One for one Gazelle the King of Mythical  depends on the cell for any margin under 3.1; a tie from 3.1 up
+   14 non-engine: Chimera Fusion, copy 2, for a non-engine card         depends on the cell for any margin under 4.0; a tie from 4.0 up
+   14 non-engine: Chimera Fusion, copy 3, for a non-engine card         depends on the cell for any margin under 4.2; a tie from 4.2 up
+   14 non-engine: Nightmare Apprentice, copy 1, for a non-engine card   depends on the cell for any margin under 5.4; a tie from 5.4 up
+   14 non-engine: Nightmare Apprentice, copy 2, for a non-engine card   depends on the cell for any margin under 5.3; a tie from 5.3 up
+   14 non-engine: Nightmare Apprentice, copy 3, for a non-engine card   depends on the cell for any margin under 5.3; a tie from 5.3 up
+   14 non-engine: Rainbow Bridge Bifrost, copy 1, for a non-engine card depends on the cell for any margin under 5.2; a tie from 5.2 up
+   14 non-engine: Rainbow Bridge Bifrost, copy 2, for a non-engine card depends on the cell for any margin under 5.3; a tie from 5.3 up
+   14 non-engine: Rainbow Bridge Bifrost, copy 3, for a non-engine card depends on the cell for any margin under 5.4; a tie from 5.4 up
+   14 non-engine: Terraforming, copy 1, for a non-engine card           depends on the cell for any margin under 5.3; a tie from 5.3 up
+   14 non-engine: One for One, copy 1, for a non-engine card            depends on the cell for any margin under 5.3; a tie from 5.3 up
+   14 non-engine: Gazelle the King of Mythical Claws, copy 2, for a non depends on the cell for any margin under 5.1; a tie from 5.1 up
+   14 non-engine: Gazelle the King of Mythical Claws, copy 3, for a non depends on the cell for any margin under 5.5; a tie from 5.5 up
+   14 non-engine: one more Chimera Fusion for one Nightmare Apprentice  depends on the cell for any margin under 1.8; a tie from 1.8 up
+   14 non-engine: one more Chimera Fusion for one Rainbow Bridge Bifros decided for any margin under 0.3; a tie from 2.5 up; between them it depends on the cell
+   14 non-engine: one more Chimera Fusion for one Terraforming          decided for any margin under 0.2; a tie from 2.5 up; between them it depends on the cell
+   14 non-engine: one more Chimera Fusion for one One for One           depends on the cell for any margin under 2.0; a tie from 2.0 up
+   14 non-engine: one more Chimera Fusion for one Gazelle the King of M depends on the cell for any margin under 2.7; a tie from 2.7 up
+   14 non-engine: one more Nightmare Apprentice for one Rainbow Bridge  depends on the cell for any margin under 3.9; a tie from 3.9 up
+   14 non-engine: one more Nightmare Apprentice for one Terraforming    depends on the cell for any margin under 3.9; a tie from 3.9 up
+   14 non-engine: one more Nightmare Apprentice for one One for One     depends on the cell for any margin under 1.5; a tie from 1.5 up
+   14 non-engine: one more Nightmare Apprentice for one Gazelle the Kin depends on the cell for any margin under 3.3; a tie from 3.3 up
+   14 non-engine: one more Rainbow Bridge Bifrost for one Terraforming  depends on the cell for any margin under 0.0; a tie from 0.0 up
+   14 non-engine: one more Rainbow Bridge Bifrost for one One for One   depends on the cell for any margin under 3.2; a tie from 3.2 up
+   14 non-engine: one more Rainbow Bridge Bifrost for one Gazelle the K depends on the cell for any margin under 2.8; a tie from 2.8 up
+   14 non-engine: one more Terraforming for one One for One             depends on the cell for any margin under 3.2; a tie from 3.2 up
+   14 non-engine: one more Terraforming for one Gazelle the King of Myt depends on the cell for any margin under 2.8; a tie from 2.8 up
+   14 non-engine: one more One for One for one Gazelle the King of Myth depends on the cell for any margin under 3.0; a tie from 3.0 up
+   the 14 non-engine core for the imported core, the varied cards the s depends on the cell for any margin under 17.4; a tie from 17.4 up
+
+3. THE BEST LIST of each cell: 34 different lists over 648 cells
+   cells core           Chi Nig Rai Ter One Gaz   NE
+     147 14 non-engine    3   3   0   0   1   2   10
+      68 14 non-engine    3   3   0   0   1   1   11
+      61 imported         1   2   0   0   0   1   19
+      50 imported         2   0   0   0   0   2   19
+      49 14 non-engine    3   3   0   0   0   1   12
+      48 imported         1   0   1   1   0   1   19
+      36 14 non-engine    3   3   0   0   1   3    9
+      25 imported         1   1   0   0   0   2   19
+      19 14 non-engine    1   0   0   0   0   2   16
+      17 14 non-engine    1   0   0   0   0   1   17
+   Non-engine cards in the best list, by the points for a kept card (fewest to most over the other inputs):
+     10: 8 to 11
+     15: 9 to 13
+     20: 10 to 19
+     25: 10 to 19
+     35: 15 to 19
+     50: 19 to 19
+
+   THE LIST EACH VALUE IMPLIES: the best list when one input is moved and the others stay at
+   the reference cell
+                                                  core           Chi Nig Rai Ter One Gaz   NE  value
+   opponent: 17, his card list                    14 non-engine    2   3   0   0   0   1   13  117.5
+   opponent: 11, every card as likely             14 non-engine    3   3   0   0   0   1   12  155.5
+   opponent: 18, every card as likely             imported         1   3   0   0   0   1   18  117.0
+   opponent: 21, every card as likely             imported         1   2   0   0   0   1   19  106.7
+   reading: expected                              14 non-engine    2   3   0   0   0   1   13  117.5
+   reading: blind                                 14 non-engine    1   0   0   0   1   2   15  113.4
+   reading: aware                                 14 non-engine    3   3   0   0   0   1   12  127.5
+   score: as scored                               14 non-engine    2   3   0   0   0   1   13  117.5
+   score: first pieces count most                 14 non-engine    1   3   0   0   0   1   14  150.5
+   score: only a full board counts                imported         1   2   0   0   0   1   19   95.5
+   further hand trap: measured                    14 non-engine    2   3   0   0   0   1   13  117.5
+   further hand trap: 0                           14 non-engine    1   3   0   0   0   1   14  116.5
+   further hand trap: 1                           14 non-engine    2   3   0   0   0   1   13  117.6
+   kept card: 10                                  14 non-engine    3   3   0   0   1   3    9  103.1
+   kept card: 15                                  14 non-engine    3   3   0   0   1   1   11  107.3
+   kept card: 20                                  14 non-engine    3   3   0   0   0   1   12  111.9
+   kept card: 25                                  14 non-engine    2   3   0   0   0   1   13  117.5
+   kept card: 35                                  imported         1   2   0   0   0   1   19  136.4
+   kept card: 50                                  imported         1   0   1   1   0   1   19  167.6
+   The imported list as it is ranks 76 to 1108 of 1138.
+   The 14 non-engine list as it is ranks 1 to 546 of 1138.
+
+K0: 2 of 55 decisions hold in every cell. Something holds: the inputs are not the whole question.

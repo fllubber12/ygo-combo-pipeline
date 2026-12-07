@@ -213,6 +213,44 @@ def opposing_hands(cards: Mapping[str, int], deck_size: int,
     return found
 
 
+def weighted_hands(weights: Mapping[str, float], hand_traps: int, deck_size: int,
+                   hand_size: int = HAND_SIZE) -> list[tuple[tuple[tuple[str, int], ...], float]]:
+    """Every combination of hand traps the opponent can open when only their number is known.
+
+    The opponent's deck holds hand_traps hand traps in deck_size cards, so the number
+    held is counted exactly; which card each one is, is drawn at the weights (a card at
+    weight 1 is three times as likely as one at a third). For an opponent given as a
+    number and relative frequencies in place of a card list.
+
+    Returns the same shape as opposing_hands. The chances add up to 1.
+    """
+    names = sorted(name for name, weight in weights.items() if weight > 0)
+    if any(weight < 0 for weight in weights.values()) or (hand_traps and not names):
+        raise ValueError("Weights must be zero or more, and one must be above zero")
+    if not 0 <= hand_traps <= deck_size:
+        raise ValueError("More hand traps than cards in the deck")
+    whole = sum(weights[name] for name in names)
+    total = math.comb(deck_size, hand_size)
+    found: list[tuple[tuple[tuple[str, int], ...], float]] = []
+
+    def deal(at: int, left: int, held: tuple[tuple[str, int], ...], chance: float) -> None:
+        if at == len(names):
+            if left == 0:
+                found.append((held, chance))
+            return
+        share = weights[names[at]] / whole
+        for take in range(left + 1):
+            # math.comb(left, take): which of the cards still unnamed are this card
+            deal(at + 1, left - take, held + ((names[at], take),) if take else held,
+                 chance * math.comb(left, take) * share ** take)
+
+    for cards in range(min(hand_traps, hand_size) + 1):
+        ways = math.comb(hand_traps, cards) * math.comb(deck_size - hand_traps, hand_size - cards)
+        if ways:
+            deal(0, cards, (), ways / total)
+    return found
+
+
 class Fill(NamedTuple):
     """A list's non-engine cards by what they can do in our hand."""
     answers: int            # copies of the card that negates the card that draws
@@ -281,12 +319,18 @@ class Model:
     monster_roles: tuple[str, ...] = ()     # roles whose cards are monsters
     hand_size: int = HAND_SIZE
     one_a_turn: frozenset[str] = frozenset()
+    hands: Sequence[tuple[tuple[tuple[str, int], ...], float]] | None = None
     _hands: list[tuple[tuple[tuple[str, int], ...], float]] = field(default_factory=list, repr=False)
     _worth: dict[tuple, Worth] = field(default_factory=dict, repr=False)
     _against: dict[tuple, tuple[Cell, int]] = field(default_factory=dict, repr=False)
+    _held: dict[Summary, list[tuple[Kind, bool]]] = field(default_factory=dict, repr=False)
+    _best: dict[tuple, tuple[Kind | None, Worth]] = field(default_factory=dict, repr=False)
 
     def __post_init__(self) -> None:
-        self._hands = opposing_hands(self.opponent, self.deck_size, self.hand_size)
+        # hands: the opposing hands and their chances, when they are not the deals of
+        # the opponent's card list (weighted_hands); opponent then only names the cards
+        self._hands = (list(self.hands) if self.hands is not None
+                       else opposing_hands(self.opponent, self.deck_size, self.hand_size))
         columns = [NO_HAND_TRAP, *(card for card in self.opponent if card != self.draws)]
         for kind in self.kinds:
             missing = [column for column in columns if column not in self.rows.get(kind.row, {})]
@@ -335,10 +379,13 @@ class Model:
         Returns:
             (cell, cards beyond it): the cell scored against exactly these cards and 0,
             or the lowest board among the largest scored sets inside them and how many
-            cards that set leaves out.
+            cards that set leaves out. Of two such sets with the same board, the first
+            by name: the sets are gone through in a fixed order, so that the count is
+            the same from one run to the next (a set of strings is not).
         """
         for size in range(len(hits), 0, -1):
-            cells = [row[column] for column in {set_column(part) for part in itertools.combinations(hits, size)}
+            cells = [row[column]
+                     for column in sorted({set_column(part) for part in itertools.combinations(hits, size)})
                      if column in row]
             if cells:
                 return min(cells, key=lambda cell: cell.board), len(hits) - size
@@ -376,14 +423,18 @@ class Model:
     def best(self, hand: Summary, blanks: int, fill: Fill,
              curve: Sequence[float]) -> tuple[Kind | None, Worth]:
         """The kind a hand is worth most as, at these points for the cards kept."""
-        chosen: tuple[Kind | None, Worth] = (None, self.worth(None, blanks, fill, False))
-        for kind in self.kinds:
-            if not kind.held_by(hand):
-                continue
-            worth = self.worth(kind, blanks, fill, self.spare(kind, hand))
-            if worth.value(curve) > chosen[1].value(curve):
-                chosen = (kind, worth)
-        return chosen
+        key = (hand, blanks, fill, tuple(curve))
+        if key not in self._best:
+            if hand not in self._held:
+                self._held[hand] = [(kind, self.spare(kind, hand)) for kind in self.kinds
+                                    if kind.held_by(hand)]
+            chosen: tuple[Kind | None, Worth] = (None, self.worth(None, blanks, fill, False))
+            for kind, spare in self._held[hand]:
+                worth = self.worth(kind, blanks, fill, spare)
+                if worth.value(curve) > chosen[1].value(curve):
+                    chosen = (kind, worth)
+            self._best[key] = chosen
+        return self._best[key]
 
     def spare(self, kind: Kind, hand: Summary) -> bool:
         """Whether the engine cards hold a monster the kind's own cards do not need."""

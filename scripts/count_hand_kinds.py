@@ -35,7 +35,7 @@ import itertools
 import json
 import sqlite3
 import sys
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -61,6 +61,7 @@ from ygo_combo.hand_kinds import (
     set_column,
     share_kept,
     summarize,
+    weighted_hands,
 )
 
 
@@ -93,6 +94,31 @@ def card_classes(space: Space, config: Mapping, monsters: set[str]) -> dict[str,
 SetChances = Mapping[tuple[str, ...], float]
 
 
+def opposing_cards(opponent: Mapping) -> dict[str, float]:
+    """The opponent's cards with a card scored as another counted as that card: name -> copies.
+
+    With "weights" in place of a card list (an opponent given as a number of hand traps
+    and how often each is seen, hands_of_opponent), name -> weight.
+    """
+    cards: dict[str, float] = {}
+    for card, copies in opponent.get("weights", opponent.get("cards", {})).items():
+        name = opponent["same_as"].get(card, card)
+        cards[name] = cards.get(name, 0) + copies
+    return cards
+
+
+def hands_of_opponent(opponent: Mapping) -> list[tuple[tuple[tuple[str, int], ...], float]]:
+    """Every combination of hand traps the opponent can open, with its chance.
+
+    From the card list ("cards"), dealt exactly; or from "hand_traps" and "weights":
+    that many hand traps in the deck, each as likely to be a card as its weight says.
+    """
+    cards = opposing_cards(opponent)
+    if "weights" in opponent:
+        return weighted_hands(cards, opponent["hand_traps"], opponent["deck_size"], opponent["hand_size"])
+    return opposing_hands(cards, opponent["deck_size"], opponent["hand_size"])
+
+
 def set_chances(config: Mapping) -> dict[tuple[str, ...], float]:
     """The chance of each set of hand traps that can be used on a line of ours.
 
@@ -100,13 +126,9 @@ def set_chances(config: Mapping) -> dict[tuple[str, ...], float]:
     renamed, and further copies of a card used once a turn dropped. () is no such card.
     """
     opponent = config["opponent"]
-    cards: dict[str, int] = {}
-    for card, copies in opponent["cards"].items():
-        name = opponent["same_as"].get(card, card)
-        cards[name] = cards.get(name, 0) + copies
     once = set(opponent.get("one_a_turn", []))
     chances: dict[tuple[str, ...], float] = {}
-    for held, chance in opposing_hands(cards, opponent["deck_size"], opponent["hand_size"]):
+    for held, chance in hands_of_opponent(opponent):
         hits = tuple(sorted(card for card, copies in held if card != opponent["draws"]
                             for _ in range(1 if card in once else copies)))
         chances[hits] = chances.get(hits, 0.0) + chance
@@ -159,15 +181,24 @@ def reading(which: str, kept: float, config: Mapping):
     everything the opponent may hold (expected_line).
     """
     chances = set_chances(config) if which == "expected" else {}
+    taken: dict[int, tuple[dict, str]] = {}     # the record is kept so that its id stays its own
 
     def read(record: dict, entry: dict | None) -> reader.Score:
         if which == "expected":
-            return on_line(record, entry, expected_line(record, chances, config["opponent"], kept), kept)
+            if id(record) not in taken:
+                taken[id(record)] = (record, expected_line(record, chances, config["opponent"], kept))
+            return on_line(record, entry, taken[id(record)][1], kept)
         if entry is None:
             return reader.unhit(record, kept)
         return reader.after(record, entry, which, kept)
 
     return read
+
+
+def records_of(paths: Sequence[str]) -> list[dict]:
+    """The scored hands of result files of score_hand_traps.py, hands that failed left out."""
+    return [record for path in paths for record in json.loads(Path(path).read_text())
+            if "best_line" in record]
 
 
 def measurements(paths: Sequence[str], classes: Mapping[str, CardClass], config: Mapping,
@@ -176,29 +207,32 @@ def measurements(paths: Sequence[str], classes: Mapping[str, CardClass], config:
 
     which: see reading.
     """
+    return measurements_of(records_of(paths), classes, config, kept, which)
+
+
+def measurements_of(records: Iterable[dict], classes: Mapping[str, CardClass], config: Mapping,
+                    kept: float, which: str = "blind") -> list[Measurement]:
+    """measurements, from scored hands already read."""
     opponent = config["opponent"]
     read = reading(which, kept, config)
     found = []
-    for path in paths:
-        for record in json.loads(Path(path).read_text()):
-            if "best_line" not in record:
+    for record in records:
+        engine = [classes[card] for card in record["hand"] if card in classes]
+        total, board = read(record, None)
+        columns = {NO_HAND_TRAP: (board, (total - board) / kept)}
+        for card, entry in record["cards"].items():
+            if card == opponent["draws"] or card in opponent["same_as"]:
                 continue
-            engine = [classes[card] for card in record["hand"] if card in classes]
-            total, board = read(record, None)
-            columns = {NO_HAND_TRAP: (board, (total - board) / kept)}
-            for card, entry in record["cards"].items():
-                if card == opponent["draws"] or card in opponent["same_as"]:
-                    continue
+            total, board = read(record, entry)
+            columns[card] = (board, (total - board) / kept)
+        if record.get("opponent") == "first":
+            # Sets of cards held together, each used at its first good chance
+            for held, entry in record.get("pairs", {}).items():
                 total, board = read(record, entry)
-                columns[card] = (board, (total - board) / kept)
-            if record.get("opponent") == "first":
-                # Sets of cards held together, each used at its first good chance
-                for held, entry in record.get("pairs", {}).items():
-                    total, board = read(record, entry)
-                    columns[held_column(held, opponent)] = (board, (total - board) / kept)
-            found.append(Measurement(
-                summarize(engine, config["starting_roles"]), len(record["hand"]) - len(engine),
-                (record.get("answers") or {}).get("with") == "all", columns))
+                columns[held_column(held, opponent)] = (board, (total - board) / kept)
+        found.append(Measurement(
+            summarize(engine, config["starting_roles"]), len(record["hand"]) - len(engine),
+            (record.get("answers") or {}).get("with") == "all", columns))
     return found
 
 
@@ -225,25 +259,30 @@ def second_hit_share(paths: Sequence[str], kept: float, config: Mapping,
     opponent who picks the worst point that is the search and not the cards; against the
     one who uses each card at its first chance it can also be a card spent early.
     """
+    return second_hit_share_of(records_of(paths), kept, config, which)
+
+
+def second_hit_share_of(records: Iterable[dict], kept: float, config: Mapping,
+                        which: str = "blind") -> tuple[float, float, int, int]:
+    """second_hit_share, from scored hands already read."""
     pairs, raw, hands = [], [], 0
     read = reading(which, kept, config)
-    for path in paths:
-        for record in json.loads(Path(path).read_text()):
-            if "best_line" not in record or not record.get("pairs"):
+    for record in records:
+        if not record.get("pairs"):
+            continue
+        hands += 1
+        after = {set_column([card]): read(record, entry)[1]
+                 for card, entry in record["cards"].items() if "against" in entry and card != config["opponent"]["draws"]}
+        after.update({set_column(held.split(" + ")): read(record, entry)[1]
+                      for held, entry in record["pairs"].items()})
+        for held in record["pairs"]:
+            cards = held.split(" + ")
+            inside = {set_column(part) for part in itertools.combinations(cards, len(cards) - 1)}
+            if not inside <= set(after):
                 continue
-            hands += 1
-            after = {set_column([card]): read(record, entry)[1]
-                     for card, entry in record["cards"].items() if "against" in entry and card != config["opponent"]["draws"]}
-            after.update({set_column(held.split(" + ")): read(record, entry)[1]
-                          for held, entry in record["pairs"].items()})
-            for held in record["pairs"]:
-                cards = held.split(" + ")
-                inside = {set_column(part) for part in itertools.combinations(cards, len(cards) - 1)}
-                if not inside <= set(after):
-                    continue
-                worse = min(after[column] for column in inside)
-                pairs.append((min(worse, after[set_column(cards)]), worse))
-                raw.append((after[set_column(cards)], worse))
+            worse = min(after[column] for column in inside)
+            pairs.append((min(worse, after[set_column(cards)]), worse))
+            raw.append((after[set_column(cards)], worse))
     return share_kept(pairs), share_kept(raw), hands, len(pairs)
 
 

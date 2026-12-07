@@ -254,6 +254,11 @@ in stages 1 and 2.
 | 5 | **Contests, one a day.** His two lists first; the differing hands, heaviest first. | The interval excludes zero, or sits inside his margin, or a machine-day is spent: then it is a tie. | Every hand that cancels. | A verdict or a tie, for each input cell |
 | 6 | **Widen.** Candidate cores chosen from all 19 million by input-free features, checked against the signs stage 5 solved. The price of each non-engine slot. | The features predicted the solved signs. If not, the claim is worded "best among the lists named". | 40 cards only. | Best engine at each count; he picks the count |
 
+**Stage 0, 2026-12-06:** the recount and the ledger are built and run; the result is
+[STAGE0.md](STAGE0.md). His predictions were asked for before it was shown and are not
+in yet. K0 does not fail, by one finding: 2 of 55 decisions hold in every cell, 37 with
+his ruled inputs held to his rulings.
+
 **In the background from stage 2,** machine time only: the dead-hand set and every
 core's dead rate; the route map as far as the measured size allows. Shown to Zach as
 they arrive. They never hold up stage 3. If Rabbit alone exhausts under 10^6 positions,

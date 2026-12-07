@@ -1,0 +1,64 @@
+{
+  "_about": "For scripts/recount_grid.py and scripts/deal_ledger.py (src/ygo_combo/input_grid.py): the inputs the saved count is run again under. Stage 0 of docs/research/toon_chimera/MISSION_SPEC.md section 10. A cell is one value from each of the five inputs below. Which values are in the grid is the model's choice except where a line says it is Zach's; none of it is ruled as a grid.",
+
+  "_about_reference": "The cell the record's last count was printed at (README 'The first-chance run, read'): the count must give the same numbers there.",
+  "reference": {
+    "opponent": "17, his card list",
+    "reading": "expected",
+    "score": "as scored",
+    "further hand trap": "measured",
+    "kept card": "25"
+  },
+
+  "_about_ruled": "The inputs Zach has ruled, each with the values his words allow; the report says what holds with these held and only the other inputs moving. Kept card: 25 (2026-12-03, 'keep it at 25'). Reading: expected, his player of 2026-12-03 ('safer lines ... without minimal loss in ceiling'; that it means the highest average is the model's reading). Opponent: his card list of 2026-12-02 and his 18 with every card as likely of 2026-12-04; both are his words and they give different odds, so both stay. The score's shape and what a further hand trap leaves are not ruled.",
+  "ruled": {
+    "opponent": ["17, his card list", "18, every card as likely"],
+    "reading": ["expected"],
+    "kept card": [25]
+  },
+
+  "_about_opponents": "Each entry replaces those keys of 'opponent' in the hand-kinds file. '17, his card list' is the file as it is: Zach's list of 2026-12-02, dealt exactly. The others follow his words of 2026-12-04 (MISSION_SPEC section 13): '18 is just to figure out the statistics, we'll assume all of the hand traps have an equal chance of being drawn minus droll which shows up at 33% as often as the rest'. Read as: that many hand traps in 40 cards, the number held counted exactly, and each one held as likely to be any card, Droll a third as likely (the reading is the model's, marked unconfirmed in the spec). 11 and 21 are the spec's proposed range around his 18. Only the eight cards the saved hands were scored against are here: the three Dominus cards he added on 2026-12-04 have never been scored, so their share of the 18 is given to the other eight. If they were counted as cards that do nothing instead, 18 would act like about 13, which is inside the range.",
+  "opponents": {
+    "17, his card list": {},
+    "11, every card as likely": {
+      "hand_traps": 11,
+      "weights": {
+        "Ash Blossom & Joyous Spring": 1, "Mulcharmy Fuwalos": 1, "Ghost Ogre & Snow Rabbit": 1,
+        "Skull Meister": 1, "Effect Veiler": 1, "Infinite Impermanence": 1,
+        "Droll & Lock Bird": 0.3333333333333333, "Nibiru, the Primal Being": 1
+      }
+    },
+    "18, every card as likely": {
+      "hand_traps": 18,
+      "weights": {
+        "Ash Blossom & Joyous Spring": 1, "Mulcharmy Fuwalos": 1, "Ghost Ogre & Snow Rabbit": 1,
+        "Skull Meister": 1, "Effect Veiler": 1, "Infinite Impermanence": 1,
+        "Droll & Lock Bird": 0.3333333333333333, "Nibiru, the Primal Being": 1
+      }
+    },
+    "21, every card as likely": {
+      "hand_traps": 21,
+      "weights": {
+        "Ash Blossom & Joyous Spring": 1, "Mulcharmy Fuwalos": 1, "Ghost Ogre & Snow Rabbit": 1,
+        "Skull Meister": 1, "Effect Veiler": 1, "Infinite Impermanence": 1,
+        "Droll & Lock Bird": 0.3333333333333333, "Nibiru, the Primal Being": 1
+      }
+    }
+  },
+
+  "_about_readings": "Which number of a scored hand is counted (count_hand_kinds.py --read). 'expected' follows Zach's player of 2026-12-03: the one line worth most over everything the opponent may hold. 'blind' and 'aware' are the two sides of it: the hand's highest line, hit; and the best line once hit, as if the player had known.",
+  "readings": ["expected", "blind", "aware"],
+
+  "_about_scores": "The board score is a placeholder (first-guess weights, MISSION_SPEC section 11). Each entry reshapes every scored board without changing which of two boards is higher: board -> at x (board / at) ^ power. 0.5: the first pieces of a board count most. 2: only a full board counts for much. 'at' is the board that keeps its score; 250 is about a full board with no hand trap in the record. The points for kept cards are not reshaped. The lines themselves were found under the score as it is, so a reshaped cell re-reads the same lines.",
+  "scores": {
+    "as scored": null,
+    "first pieces count most": {"power": 0.5, "at": 250},
+    "only a full board counts": {"power": 2, "at": 250}
+  },
+
+  "_about_further_hand_trap": "What a hand keeps of its board for each hand trap beyond the largest set it was scored against (sets of up to three were scored). 'measured' is read from the scored sets in each cell; 0 and 1 are the two ends: a further hand trap takes everything, or nothing more.",
+  "further hand trap": ["measured", 0, 1],
+
+  "_about_kept_card": "Points for a non-engine card still in hand at the end of the turn. Zach, 2026-12-03: 25 ('closer to equal'; 'keep it at 25'). The others are the weights the record already counted at.",
+  "kept card": [10, 15, 20, 25, 35, 50]
+}

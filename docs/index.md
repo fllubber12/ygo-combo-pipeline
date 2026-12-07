@@ -47,7 +47,9 @@ Technical reference documentation.
 
 ### Research
 Background research and analysis.
-- [Toon Chimera deck-building investigation](research/toon_chimera/README.md) - Goal, rulings, findings, open problems (in progress)
+- [Toon Chimera deck-building investigation](research/toon_chimera/README.md) - Goal, rulings, findings, open problems (the record of 2026-12-01 to 12-04)
+- [Toon Chimera mission spec](research/toon_chimera/MISSION_SPEC.md) - The plan of record since 2026-12-04: the declared game, the staged order of work, how unknowns are handled
+- [Stage 0: what holds across the inputs](research/toon_chimera/STAGE0.md) - The saved lists recounted over a grid of inputs, and the ledger of deals between two lists (2026-12-06)
 - [Architecture Notes](research/ARCHITECTURE_NOTES.md) - Architecture research
 - [YGO Agent Analysis](research/YGO_AGENT_ANALYSIS.md) - ML agent compatibility
 - [Fiendsmith Audit](research/FIENDSMITH_AUDIT.md) - Card audit for test deck

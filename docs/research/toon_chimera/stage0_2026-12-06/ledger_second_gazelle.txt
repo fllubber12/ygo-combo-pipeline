@@ -1,0 +1,64 @@
+CELL: opponent: 17, his card list; reading: expected; score: as scored; further hand trap: measured; kept card: 25
+
+1. THE LISTS
+                                           first second
+   Toon World the Perfect World                3      3
+   Toon Table of Contents                      1      1
+   Toon Bookmark                               1      1
+   Funny Dark Rabbit                           3      3
+   Comic Cat                                   1      1
+   Evil Box                                    1      1
+   Dark-Eyes Illusionist Faceless Mage         1      1
+   Mind Scan                                   1      1
+   Toon Terror                                 1      1
+   Gazelle the King of Mythical Claws          2      1   <- differs
+   Mirror Swordknight                          3      3
+   Big-Winged Berfomet                         1      1
+   Cornfield Coatl                             3      3
+   Fleeting Phantom Mask Master                1      1
+   Chimera Fusion                              1      1
+   Nightmare Apprentice                        3      3
+   (non-engine)                               13     14   <- differs
+   One list holds 2 or more Gazelle the King of Mythical Claws: its hands are valued from the hands scored on such a deck.
+
+2. THE DIFFERENCE, first less second: -2.689
+   The counter values the lists at 114.756 and 117.445: -2.689. The ledger differs from that by 6.1e-13.
+
+3. WHERE IT COMES FROM
+   Deals that are the same cards in both lists:  87.5% of deals, adding -0.495
+      (the same hand is worth something else because of what is left in the Deck or among the
+      non-engine cards)
+   Deals that hold a card that differs:           12.5% of deals, adding -2.194
+   Deals worth exactly the same in both:           0.0% of deals
+   Both lists valued from the hands scored with fewer than 2 Gazelle the King of Mythical Claws in the list: -1.904.
+   So -1.904 is the cards dealt, and -0.785 is the first list's hands having been scored again on a deck with 2.
+   Under this counter 100.0% of deals do not cancel, and the largest gap on one deal is 68 points.
+
+4. THE 20 DEALS THAT ADD MOST (of 2486; chance of the deal, what it is worth in each list, what it adds)
+    chance  first second    adds  the hand in the first list -> in the second
+     0.32%  128.4  162.8  -0.110  apprentice, gazelle, starter, 2 non-engine  ->  apprentice, starter, 3 non-engine   [valued as: starter, Apprentice]
+     0.96%  139.0  149.5  -0.101  apprentice, starter, toon world, 2 non-engine   [valued as: Toon World, Apprentice]
+     1.56%  152.5  146.0  +0.101  2 starter, 3 non-engine   [valued as: two starters]
+     1.28%  128.4  135.4  -0.089  apprentice, 2 starter, 2 non-engine   [valued as: starter, Apprentice]
+     0.43%  125.7  146.0  -0.087  gazelle, 2 starter, 2 non-engine  ->  2 starter, 3 non-engine   [valued as: two starters]
+     1.17%  155.5  162.8  -0.085  apprentice, starter, 3 non-engine   [valued as: starter, Apprentice]
+     0.32%  128.7  153.5  -0.080  gazelle, starter, toon world, 2 non-engine  ->  starter, toon world, 3 non-engine   [valued as: starter, Toon World]
+     1.28%  125.7  119.5  +0.079  2 starter, 1 other engine, 2 non-engine   [valued as: two starters]
+     0.21%  103.9  135.4  -0.067  apprentice, gazelle, 2 starter, 1 non-engine  ->  apprentice, 2 starter, 2 non-engine   [valued as: starter, Apprentice]
+     0.96%  128.4  135.4  -0.067  apprentice, starter, 1 other engine, 2 non-engine   [valued as: starter, Apprentice]
+     1.00%  125.7  119.5  +0.061  3 starter, 2 non-engine   [valued as: two starters]
+     0.64%  119.0  128.4  -0.060  apprentice, 2 starter, toon world, 1 non-engine   [valued as: Toon World, Apprentice]
+     0.39%  133.6  148.4  -0.058  gazelle, starter, 3 non-engine  ->  starter, 4 non-engine   [valued as: starter, Gazelle -> starter]
+     0.21%  147.2  173.6  -0.057  gazelle, starter, toon fetcher, 2 non-engine  ->  starter, toon fetcher, 3 non-engine   [valued as: starter, Toon fetcher]
+     0.21%  101.9  126.9  -0.053  gazelle, 2 starter, toon world, 1 non-engine  ->  2 starter, toon world, 2 non-engine   [valued as: starter, Toon World]
+     0.85%  125.7  119.5  +0.052  2 starter, 1 other engine, 2 non-engine   [valued as: two starters]
+     0.16%  103.9  135.4  -0.050  apprentice, gazelle, starter, 1 other engine, 1 non-engine  ->  apprentice, starter, 1 other engine, 2 non-engine   [valued as: starter, Apprentice]
+     0.32%  107.3  122.8  -0.050  gazelle, starter, 1 other engine, 2 non-engine  ->  starter, 1 other engine, 3 non-engine   [valued as: starter, Gazelle -> starter]
+     0.16%  119.0  149.5  -0.049  apprentice, gazelle, starter, toon world, 1 non-engine  ->  apprentice, starter, toon world, 2 non-engine   [valued as: Toon World, Apprentice]
+     0.48%  119.0  128.4  -0.045  apprentice, starter, toon world, 1 other engine, 1 non-engine   [valued as: Toon World, Apprentice]
+   These add -0.814 of the -2.689.
+
+5. OVER THE GRID (648 cells): the first list is ahead in 204 cells and behind in 444;
+   the difference runs from -5.16 to +4.66 (-2.69 at the reference cell).
+   Depends on the cell for any margin under 5.2; a tie from 5.2 up.
+   It turns over: reading at blind
