@@ -74,7 +74,7 @@ class Checkpoint:
     enumeration from exactly where it left off.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.metadata = CheckpointMetadata()
         self.config: Optional[CheckpointConfig] = None
         self.progress: Optional[CheckpointProgress] = None
@@ -336,7 +336,7 @@ def restore_engine_from_checkpoint(engine, checkpoint: Checkpoint):
     Raises:
         ValueError: If checkpoint config doesn't match engine config.
     """
-    from .types import TerminalState, Action
+    from .types import TerminalState, Action, HashValue
     from .search.transposition import TranspositionTable, TranspositionEntry
 
     cfg = checkpoint.config
@@ -375,6 +375,7 @@ def restore_engine_from_checkpoint(engine, checkpoint: Checkpoint):
 
         for str_key, entry_data in tt_state.entries.items():
             # Reconstruct hash key (try int first, fall back to string)
+            hash_key: HashValue
             try:
                 hash_key = int(str_key)
             except ValueError:

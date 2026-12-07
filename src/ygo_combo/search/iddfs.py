@@ -35,7 +35,7 @@ Architecture:
 """
 
 from dataclasses import dataclass, field
-from typing import List, Dict, Any, Optional, Callable, Set
+from typing import List, Dict, Any, Optional, Callable, Set, TypedDict
 from pathlib import Path
 import time
 import logging
@@ -138,10 +138,20 @@ class SearchResult:
 # STOPPING CONDITIONS
 # =============================================================================
 
+class SearchState(TypedDict, total=False):
+    """What the search shows its stopping conditions after each depth."""
+    depth: int
+    best_score: float
+    best_tier: str
+    total_terminals: int
+    terminals_with_boss: int
+    total_paths: int
+
+
 class StoppingCondition:
     """Base class for search stopping conditions."""
 
-    def should_stop(self, search_state: Dict[str, Any]) -> bool:
+    def should_stop(self, search_state: SearchState) -> bool:
         """Check if search should stop."""
         raise NotImplementedError
 
@@ -157,7 +167,7 @@ class TargetScoreReached(StoppingCondition):
         self.target_score = target_score
         self._reached = False
 
-    def should_stop(self, state: Dict[str, Any]) -> bool:
+    def should_stop(self, state: SearchState) -> bool:
         if state.get("best_score", 0) >= self.target_score:
             self._reached = True
             return True
@@ -176,7 +186,7 @@ class TargetTierReached(StoppingCondition):
         self.target_tier = target_tier
         self._reached = False
 
-    def should_stop(self, state: Dict[str, Any]) -> bool:
+    def should_stop(self, state: SearchState) -> bool:
         best_tier = state.get("best_tier", "brick")
         if self.TIER_ORDER.get(best_tier, 99) <= self.TIER_ORDER.get(self.target_tier, 99):
             self._reached = True
@@ -194,7 +204,7 @@ class TimeBudgetExhausted(StoppingCondition):
         self.budget = budget_seconds
         self.start_time = time.perf_counter()
 
-    def should_stop(self, state: Dict[str, Any]) -> bool:
+    def should_stop(self, state: SearchState) -> bool:
         elapsed = time.perf_counter() - self.start_time
         return elapsed >= self.budget
 
@@ -208,7 +218,7 @@ class PathBudgetExhausted(StoppingCondition):
     def __init__(self, budget_paths: int):
         self.budget = budget_paths
 
-    def should_stop(self, state: Dict[str, Any]) -> bool:
+    def should_stop(self, state: SearchState) -> bool:
         return state.get("total_paths", 0) >= self.budget
 
     def reason(self) -> str:
@@ -221,7 +231,7 @@ class AnyTerminalFound(StoppingCondition):
     def __init__(self, require_boss: bool = False):
         self.require_boss = require_boss
 
-    def should_stop(self, state: Dict[str, Any]) -> bool:
+    def should_stop(self, state: SearchState) -> bool:
         if self.require_boss:
             return state.get("terminals_with_boss", 0) > 0
         return state.get("total_terminals", 0) > 0
@@ -272,7 +282,9 @@ class IterativeDeepeningSearch:
             self.stopping_conditions.append(AnyTerminalFound(config.require_boss))
 
         # State
-        self.engine = None
+        # Set by run(): an EnumerationEngine, or any object with the interface
+        # _run_engine_at_depth() probes for (what engine_factory returns)
+        self.engine: Any = None
         self.all_terminal_hashes: Set[str] = set()
         self.best_terminals: List[Dict[str, Any]] = []
         self.depth_results: List[DepthResult] = []
@@ -331,7 +343,7 @@ class IterativeDeepeningSearch:
                 )
 
             # Check stopping conditions
-            search_state = {
+            search_state: SearchState = {
                 "depth": depth,
                 "best_score": best_score,
                 "best_tier": best_tier,
@@ -486,7 +498,7 @@ def iterative_search(
     engine_factory: Callable[[], Any],
     max_depth: int = 25,
     target_tier: str = "A",
-    time_budget: float = None,
+    time_budget: float | None = None,
     verbose: bool = True,
 ) -> SearchResult:
     """
@@ -612,7 +624,7 @@ if __name__ == "__main__":
     print("\n2. Stopping conditions:")
 
     # Target score
-    cond = TargetScoreReached(100.0)
+    cond: StoppingCondition = TargetScoreReached(100.0)
     assert not cond.should_stop({"best_score": 50})
     assert cond.should_stop({"best_score": 100})
     print("   TargetScoreReached: OK")
@@ -653,7 +665,7 @@ if __name__ == "__main__":
 
     # Test 4: SearchResult
     print("\n4. SearchResult:")
-    result = SearchResult(
+    search_result = SearchResult(
         depths_searched=10,
         total_terminals=50,
         total_paths=5000,
@@ -664,9 +676,10 @@ if __name__ == "__main__":
         shortest_combo_depth=5,
         stopped_reason="target_tier_reached",
     )
-    assert result.best_tier == "S"
-    assert result.shortest_combo_depth == 5
-    print(f"   Best tier: {result.best_tier}, shortest: {result.shortest_combo_depth}: OK")
+    assert search_result.best_tier == "S"
+    assert search_result.shortest_combo_depth == 5
+    print(f"   Best tier: {search_result.best_tier}, "
+          f"shortest: {search_result.shortest_combo_depth}: OK")
 
     print("\n" + "=" * 60)
     print("All tests passed!")

@@ -31,7 +31,7 @@ Architecture:
 import multiprocessing as mp
 from multiprocessing import Pool, Manager
 from dataclasses import dataclass, field, asdict
-from typing import List, Tuple, Dict, Any, Optional, FrozenSet, Callable, Set
+from typing import List, Tuple, Dict, Any, Optional, FrozenSet, Callable, Set, cast
 from itertools import combinations
 from pathlib import Path
 from datetime import datetime, timezone
@@ -514,6 +514,7 @@ def parallel_enumerate(config: ParallelConfig) -> ParallelResult:
     logger.info(f"Remaining hands to process: {remaining_hands:,}")
 
     # Split into batches
+    assert config.batch_size is not None, "ParallelConfig.__post_init__ sets batch_size"
     batches = []
     for i in range(0, remaining_hands, config.batch_size):
         batches.append(hands_to_process[i:i + config.batch_size])
@@ -665,7 +666,8 @@ def _save_checkpoint_state(
             for r in results
         ] if save_results and results else None,
     )
-    save_parallel_checkpoint(checkpoint, config.checkpoint_path)
+    # Both callers only get here when config.checkpoint_path is set
+    save_parallel_checkpoint(checkpoint, cast(Path, config.checkpoint_path))
 
 
 # =============================================================================

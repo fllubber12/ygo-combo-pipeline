@@ -15,7 +15,7 @@ Usage:
     print(f"OCG Core version: {major[0]}.{minor[0]}")
 """
 
-from cffi import FFI
+from cffi import FFI  # type: ignore[import-untyped]  # types-cffi is not a project dependency
 from pathlib import Path
 
 ffi = FFI()

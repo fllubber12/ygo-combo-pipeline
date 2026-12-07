@@ -272,7 +272,7 @@ def compare_cdb_to_verified() -> Dict[str, List[str]]:
     validator = CardValidator()
     validator._ensure_loaded()
 
-    results = {'matches': [], 'mismatches': [], 'missing_from_cdb': []}
+    results: dict[str, list[str]] = {'matches': [], 'mismatches': [], 'missing_from_cdb': []}
 
     if not CDB_PATH.exists():
         logger.warning(f"cards.cdb not found at {CDB_PATH}")

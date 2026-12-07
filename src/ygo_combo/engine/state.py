@@ -377,8 +377,8 @@ EVALUATION_CONFIG_ENV = "YGO_EVALUATION_CONFIG"
 _DEFAULT_EVALUATION_CONFIG = Path(__file__).parents[3] / "config" / "evaluation_config.json"
 
 # Loaded config, cached per file
-_EVALUATION_CONFIG = None
-_EVALUATION_CONFIG_PATH = None
+_EVALUATION_CONFIG: dict[str, Any] | None = None
+_EVALUATION_CONFIG_PATH: Path | None = None
 
 
 def evaluation_config_path() -> Path:
@@ -421,9 +421,10 @@ def _load_evaluation_config() -> dict:
             f"All card data must be verified against cards.cdb."
         )
     with open(config_path) as f:
-        _EVALUATION_CONFIG = json.load(f)
+        config: dict[str, Any] = json.load(f)
+    _EVALUATION_CONFIG = config
     _EVALUATION_CONFIG_PATH = config_path
-    return _EVALUATION_CONFIG
+    return config
 
 
 def get_boss_monsters() -> set:
@@ -458,7 +459,8 @@ def get_non_engine_cards() -> set:
 
 def get_score_weight(name: str, default: float = 0.0) -> float:
     """One of the scoring config's score weights."""
-    return _load_evaluation_config().get("score_weights", {}).get(name, default)
+    weight: float = _load_evaluation_config().get("score_weights", {}).get(name, default)
+    return weight
 
 
 def get_fiendsmith_gy_targets() -> set:
@@ -503,7 +505,7 @@ def evaluate_board_quality(sig: BoardSignature) -> dict:
 
     # Check for interaction pieces: monsters, and Spells/Traps on the field
     # (a deck's interaction can be a set Counter Trap or a face-up Continuous Trap)
-    interaction = (sig.monsters | sig.spells) & interaction_pieces
+    interaction: frozenset[int] | set[int] = (sig.monsters | sig.spells) & interaction_pieces
     # A piece that needs other cards to work only counts when they are there
     requirements = config.get("interaction_requires", {})
     zones = {"monsters": sig.monsters, "spells": sig.spells, "graveyard": sig.graveyard,

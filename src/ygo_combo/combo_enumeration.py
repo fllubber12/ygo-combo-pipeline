@@ -81,6 +81,7 @@ from .engine.bindings import (
 )
 from .engine.state import BoardSignature, evaluate_board_quality
 from .engine.board_capture import capture_board_state
+from .engine.board_types import BoardState
 from .engine.duel_factory import (
     load_locked_library, get_deck_lists, create_duel, remove_hand_from_deck,
 )
@@ -166,8 +167,11 @@ class EnumerationEngine(MessageHandlerMixin):
     Inherits message handling methods from MessageHandlerMixin.
     """
 
-    def __init__(self, lib, main_deck, extra_deck, verbose=False, dedupe_boards=True, dedupe_intermediate=True,
-                 prioritize_cards=None, pad_main_deck=True):
+    def __init__(self, lib: Any, main_deck: list[int], extra_deck: list[int],
+                 verbose: bool = False, dedupe_boards: bool = True,
+                 dedupe_intermediate: bool = True,
+                 prioritize_cards: list[int] | None = None,
+                 pad_main_deck: bool = True) -> None:
         self.lib = lib
         self.main_deck = main_deck
         self.extra_deck = extra_deck
@@ -182,10 +186,11 @@ class EnumerationEngine(MessageHandlerMixin):
         self.prioritize_cards = set(prioritize_cards) if prioritize_cards else set()
         self.prioritize_order = list(prioritize_cards) if prioritize_cards else []
 
-        self.terminals = []         # All terminal states found
+        self.terminals: list[TerminalState] = []  # All terminal states found
         self.paths_explored = 0     # Counter
         self.max_depth_seen = 0     # Deepest path
-        self.seen_board_sigs = set()  # Board signatures already recorded (terminals)
+        # Board signatures already recorded (terminals)
+        self.seen_board_sigs: set[HashValue] = set()
 
         # Transposition table for intermediate state deduplication
         self.transposition_table = TranspositionTable(max_size=1_000_000)
@@ -203,7 +208,7 @@ class EnumerationEngine(MessageHandlerMixin):
         self.failed_at_context: Dict[int, set] = {}
 
         # Custom starting hand (None = use default)
-        self._starting_hand = None
+        self._starting_hand: list[int] | None = None
 
     def _recurse(self, action_history: List[Action]):
         """Continue enumeration from action history (alias for handlers)."""
@@ -588,7 +593,7 @@ class EnumerationEngine(MessageHandlerMixin):
         state_hash = hashlib.md5(action_str.encode()).hexdigest()[:16]
 
         # Capture board state by replaying actions
-        board_state = {}
+        board_state: dict[str, Any] | BoardState = {}
         if action_history:
             # Replay on the same hand and deck the actions were recorded against
             duel = create_duel(self.lib, self.main_deck, self.extra_deck,
@@ -650,7 +655,7 @@ class EnumerationEngine(MessageHandlerMixin):
 
 def enumerate_from_hand(
     hand: Tuple[int, ...],
-    deck: List[int] = None,
+    deck: List[int] | None = None,
     max_depth: int = 25,
     max_paths: int = 0,
     include_traces: bool = False,
@@ -689,7 +694,7 @@ def enumerate_from_hand(
     MAX_DEPTH = max_depth
     MAX_PATHS = max_paths if max_paths > 0 else 100000
 
-    terminal_hashes: List[str] = []
+    terminal_hashes: List[HashValue] = []
     best_score = 0.0
     paths_explored = 0
     max_depth_reached = 0
@@ -740,6 +745,9 @@ def enumerate_from_hand(
             if terminal.board_state:
                 try:
                     # Build signature for evaluation (BoardState has direct accessors)
+                    # The engine records {} or a BoardState; anything else is skipped
+                    # by the except below, as the missing accessor was before
+                    assert isinstance(terminal.board_state, BoardState)
                     monsters = frozenset(terminal.board_state.get_monster_codes())
                     sig = BoardSignature(
                         monsters=monsters,
@@ -790,6 +798,8 @@ def enumerate_from_hand(
                     trace["board_state"] = terminal.board_state
                 # Calculate score for this terminal
                 try:
+                    # As above: a non-BoardState falls to the except (score 0.0)
+                    assert isinstance(terminal.board_state, BoardState)
                     monsters = frozenset(terminal.board_state.get_monster_codes())
                     sig = BoardSignature(
                         monsters=monsters,

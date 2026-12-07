@@ -13,23 +13,28 @@ from typing import Union, Dict, Any, Tuple, BinaryIO
 # =============================================================================
 
 def read_u8(buf: BinaryIO) -> int:
-    return struct.unpack("<B", buf.read(1))[0]
+    value: int = struct.unpack("<B", buf.read(1))[0]
+    return value
 
 
 def read_u16(buf: BinaryIO) -> int:
-    return struct.unpack("<H", buf.read(2))[0]
+    value: int = struct.unpack("<H", buf.read(2))[0]
+    return value
 
 
 def read_u32(buf: BinaryIO) -> int:
-    return struct.unpack("<I", buf.read(4))[0]
+    value: int = struct.unpack("<I", buf.read(4))[0]
+    return value
 
 
 def read_i32(buf: BinaryIO) -> int:
-    return struct.unpack("<i", buf.read(4))[0]
+    value: int = struct.unpack("<i", buf.read(4))[0]
+    return value
 
 
 def read_u64(buf: BinaryIO) -> int:
-    return struct.unpack("<Q", buf.read(8))[0]
+    value: int = struct.unpack("<Q", buf.read(8))[0]
+    return value
 
 
 # =============================================================================

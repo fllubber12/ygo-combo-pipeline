@@ -38,9 +38,9 @@ class Action:
     response_value: Any       # The value before packing
     response_bytes: bytes     # Raw bytes sent to engine
     description: str
-    card_code: int = None
-    card_name: str = None
-    context_hash: int = None  # For SELECT_CARD: hash of the prompt context
+    card_code: int | None = None
+    card_name: str | None = None
+    context_hash: int | None = None  # For SELECT_CARD: hash of the prompt context
 
     def to_dict(self) -> Dict[str, Any]:
         """Convert to dictionary for JSON serialization."""

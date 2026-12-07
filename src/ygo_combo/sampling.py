@@ -110,7 +110,7 @@ class Stratum:
         """Composition quality score for prioritization."""
         return self.composition.quality_score()
 
-    def sample(self, n: int, rng: random.Random = None) -> List[Tuple[int, ...]]:
+    def sample(self, n: int, rng: random.Random | None = None) -> List[Tuple[int, ...]]:
         """Sample n hands from this stratum."""
         if rng is None:
             rng = random.Random()
@@ -201,7 +201,7 @@ class StratifiedSampler:
 
     def _classify_hand(self, hand: Tuple[int, ...]) -> HandComposition:
         """Classify a hand by card roles."""
-        counts = Counter()
+        counts: Counter[CardRole] = Counter()
 
         for card in hand:
             role = self.classifier.get_role(card)
@@ -259,7 +259,7 @@ class StratifiedSampler:
 
         return summary
 
-    def sample(self, config: SamplingConfig = None) -> SamplingResult:
+    def sample(self, config: SamplingConfig | None = None) -> SamplingResult:
         """
         Draw stratified sample from hand space.
 
@@ -325,7 +325,7 @@ class StratifiedSampler:
                 continue
 
             # Base weight is stratum size (proportional allocation)
-            weight = len(stratum)
+            weight: float = len(stratum)
 
             # Optionally boost playable hands
             if config.prioritize_playable:
@@ -362,7 +362,7 @@ class StratifiedSampler:
         self,
         n: int,
         min_quality: float = 0.0,
-        seed: int = None,
+        seed: int | None = None,
     ) -> SamplingResult:
         """
         Sample hands with quality score above threshold.
@@ -474,7 +474,7 @@ class StratifiedSampler:
 # CONVENIENCE FUNCTIONS
 # =============================================================================
 
-def create_sampler_from_library(library_path: str = None) -> StratifiedSampler:
+def create_sampler_from_library(library_path: str | None = None) -> StratifiedSampler:
     """
     Create a sampler from the locked library.
 
@@ -513,8 +513,8 @@ def create_sampler_from_library(library_path: str = None) -> StratifiedSampler:
 
 def sample_hands(
     n: int,
-    library_path: str = None,
-    seed: int = None,
+    library_path: str | None = None,
+    seed: int | None = None,
     prioritize_playable: bool = True,
 ) -> List[Tuple[int, ...]]:
     """

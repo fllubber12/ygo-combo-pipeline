@@ -89,7 +89,7 @@ class CardRoleClassifier:
     Thread-safe after initialization (read-only lookups).
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize empty classifier."""
         self._classifications: Dict[int, CardClassification] = {}
         self._role_sets: Dict[CardRole, Set[int]] = {role: set() for role in CardRole}
@@ -207,7 +207,8 @@ class CardRoleClassifier:
         """Check if card can special summon itself (heuristic)."""
         # This would need effect text parsing for accuracy
         # For now, assume extra deck monsters can, main deck high-levels can't
-        return card_data.get("is_extra_deck", False)
+        is_extra_deck: bool = card_data.get("is_extra_deck", False)
+        return is_extra_deck
 
     def add_classification(self, classification: CardClassification):
         """Add or update a card classification."""

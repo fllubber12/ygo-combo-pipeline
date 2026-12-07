@@ -199,7 +199,7 @@ class CardFeatures:
     is_xyz_material: bool = False
     overlay_count: int = 0
 
-    def to_vector(self, config: EncodingConfig = None) -> List[float]:
+    def to_vector(self, config: EncodingConfig | None = None) -> List[float]:
         """
         Convert to feature vector (41 floats).
 
@@ -251,7 +251,7 @@ class CardFeatures:
     def from_card_data(
         cls,
         card_data: Dict[str, Any],
-        config: EncodingConfig = None,
+        config: EncodingConfig | None = None,
     ) -> "CardFeatures":
         """
         Create CardFeatures from raw card data dict.
@@ -420,7 +420,7 @@ class GlobalFeatures:
     turn_of_player: int = 0  # Whose turn is it
     first_turn: bool = True  # Is this the first turn of the duel
 
-    def to_vector(self, config: EncodingConfig = None) -> List[float]:
+    def to_vector(self, config: EncodingConfig | None = None) -> List[float]:
         """Convert to feature vector (23 floats)."""
         config = config or EncodingConfig()
 
@@ -452,7 +452,7 @@ class GlobalFeatures:
     def from_game_state(
         cls,
         game_state: Dict[str, Any],
-        config: EncodingConfig = None,
+        config: EncodingConfig | None = None,
     ) -> "GlobalFeatures":
         """Create GlobalFeatures from game state dict."""
         config = config or EncodingConfig()
@@ -512,7 +512,7 @@ class ActionFeatures:
     is_chain: bool = False
     reserved: float = 0.0
 
-    def to_vector(self, config: EncodingConfig = None) -> List[float]:
+    def to_vector(self, config: EncodingConfig | None = None) -> List[float]:
         """Convert to feature vector (14 floats)."""
         return [
             self.action_type / 9.0,           # 0: Action type
@@ -572,14 +572,14 @@ class StateEncoder:
     Output shape: (max_cards × card_feature_dim) + (global_feature_dim)
     """
 
-    def __init__(self, config: EncodingConfig = None):
+    def __init__(self, config: EncodingConfig | None = None):
         """Initialize encoder with config."""
         self.config = config or EncodingConfig()
 
     def encode_state(
         self,
         game_state: Dict[str, Any],
-        cards: List[Dict[str, Any]] = None,
+        cards: List[Dict[str, Any]] | None = None,
     ) -> Dict[str, List[float]]:
         """
         Encode complete game state.
@@ -730,7 +730,7 @@ class ActionEncoder:
     Encodes actions for policy network input/output.
     """
 
-    def __init__(self, config: EncodingConfig = None):
+    def __init__(self, config: EncodingConfig | None = None):
         """Initialize encoder with config."""
         self.config = config or EncodingConfig()
 
@@ -813,7 +813,7 @@ class HistoryBuffer:
     Maintains fixed-size history of recent actions for temporal context.
     """
 
-    def __init__(self, config: EncodingConfig = None):
+    def __init__(self, config: EncodingConfig | None = None):
         """Initialize buffer."""
         self.config = config or EncodingConfig()
         self.buffer: List[ActionFeatures] = []
@@ -868,7 +868,7 @@ class ObservationEncoder:
     - History features: (history_length, action_feature_dim)
     """
 
-    def __init__(self, config: EncodingConfig = None):
+    def __init__(self, config: EncodingConfig | None = None):
         """Initialize encoder components."""
         self.config = config or EncodingConfig()
         self.state_encoder = StateEncoder(config)
@@ -878,7 +878,7 @@ class ObservationEncoder:
     def encode(
         self,
         game_state: Dict[str, Any],
-        cards: List[Dict[str, Any]] = None,
+        cards: List[Dict[str, Any]] | None = None,
     ) -> Dict[str, List[float]]:
         """
         Encode complete observation.
@@ -928,7 +928,7 @@ class ObservationEncoder:
 
 def encode_combo_path(
     path: List[Dict[str, Any]],
-    config: EncodingConfig = None,
+    config: EncodingConfig | None = None,
 ) -> List[Dict[str, List[float]]]:
     """
     Encode a complete combo path for training data.
@@ -962,7 +962,7 @@ def encode_combo_path(
 
 def create_training_batch(
     combo_paths: List[List[Dict[str, Any]]],
-    config: EncodingConfig = None,
+    config: EncodingConfig | None = None,
 ) -> Dict[str, List]:
     """
     Create training batch from multiple combo paths.
@@ -1058,7 +1058,7 @@ if __name__ == "__main__":
     # Test 5: StateEncoder
     print("\n5. StateEncoder:")
     encoder = StateEncoder()
-    state = {
+    state: dict[str, Any] = {
         "turn": 1,
         "phase": 2,
         "lp_p0": 8000,
@@ -1084,10 +1084,10 @@ if __name__ == "__main__":
         {"type": "activate", "code": 60764609},
         {"type": "spsummon", "code": 2463794},
     ]
-    encoded = action_enc.encode_actions(actions)
-    assert len(encoded) == 2
-    assert len(encoded[0]) == 14
-    print(f"   Encoded {len(encoded)} actions")
+    encoded_actions = action_enc.encode_actions(actions)
+    assert len(encoded_actions) == 2
+    assert len(encoded_actions[0]) == 14
+    print(f"   Encoded {len(encoded_actions)} actions")
     print("   OK")
 
     # Test 7: HistoryBuffer

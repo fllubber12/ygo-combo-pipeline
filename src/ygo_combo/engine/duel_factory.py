@@ -77,7 +77,8 @@ def _load_constants() -> Dict[str, Any]:
             "This file is required - do not use hardcoded card IDs."
         )
     with open(CONSTANTS_PATH) as f:
-        return json.load(f)
+        constants: dict[str, Any] = json.load(f)
+    return constants
 
 
 # Load constants on module import
@@ -101,7 +102,7 @@ def load_locked_library() -> Dict[str, Any]:
         raise FileNotFoundError(f"Locked library not found: {LOCKED_LIBRARY_PATH}")
 
     with open(LOCKED_LIBRARY_PATH) as f:
-        library = json.load(f)
+        library: dict[str, Any] = json.load(f)
 
     meta = library.get("_meta", {})
     if not meta.get("verified", False):

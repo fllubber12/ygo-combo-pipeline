@@ -55,7 +55,7 @@ __all__ = [
 # =============================================================================
 
 _card_db: Optional[sqlite3.Connection] = None
-_lib = None  # Library reference for callbacks
+_lib: Any = None  # Library reference for callbacks (cffi dlopen handle, untyped)
 _setcode_cache: Dict[int, List[int]] = {}
 _setcode_arrays: Dict[Tuple[int, ...], Any] = {}
 # Rows of the open card database, kept in memory: the engine asks for a card's data
@@ -106,7 +106,7 @@ class EngineContext:
         """
         self._auto_init_db = auto_init_db
         self._cdb_path = cdb_path
-        self._lib = None
+        self._lib: Any = None  # cffi dlopen handle (untyped); None outside the context
         self._duels: List[Any] = []
 
     def __enter__(self) -> "EngineContext":
@@ -453,27 +453,32 @@ def py_log_handler(payload, string, log_type):
 
 def read_u8(buf: io.BytesIO) -> int:
     """Read unsigned 8-bit integer from buffer."""
-    return struct.unpack("<B", buf.read(1))[0]
+    value: int = struct.unpack("<B", buf.read(1))[0]
+    return value
 
 
 def read_u16(buf: io.BytesIO) -> int:
     """Read unsigned 16-bit integer from buffer."""
-    return struct.unpack("<H", buf.read(2))[0]
+    value: int = struct.unpack("<H", buf.read(2))[0]
+    return value
 
 
 def read_u32(buf: io.BytesIO) -> int:
     """Read unsigned 32-bit integer from buffer."""
-    return struct.unpack("<I", buf.read(4))[0]
+    value: int = struct.unpack("<I", buf.read(4))[0]
+    return value
 
 
 def read_i32(buf: io.BytesIO) -> int:
     """Read signed 32-bit integer from buffer."""
-    return struct.unpack("<i", buf.read(4))[0]
+    value: int = struct.unpack("<i", buf.read(4))[0]
+    return value
 
 
 def read_u64(buf: io.BytesIO) -> int:
     """Read unsigned 64-bit integer from buffer."""
-    return struct.unpack("<Q", buf.read(8))[0]
+    value: int = struct.unpack("<Q", buf.read(8))[0]
+    return value
 
 
 def read_cardlist(buf: io.BytesIO, extra: bool = False, seq_u8: bool = False) -> List[Tuple]:
@@ -487,7 +492,7 @@ def read_cardlist(buf: io.BytesIO, extra: bool = False, seq_u8: bool = False) ->
     Returns:
         List of tuples: (code, controller, location, sequence, [effect_desc, client_mode])
     """
-    cards = []
+    cards: list[tuple[int, ...]] = []
     count = read_u32(buf)
 
     for _ in range(count):
@@ -571,7 +576,7 @@ def process_messages(lib, duel) -> List[Tuple[str, Any]]:
     msg_data = ffi.buffer(msg_ptr, msg_len[0])[:]
     buf = io.BytesIO(msg_data)
 
-    messages = []
+    messages: list[tuple[str, Any]] = []
 
     # edo9300 format: messages are length-prefixed
     # Each message: [4 bytes length][1 byte type][data...]

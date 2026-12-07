@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 from typing import List, Dict, Any, Optional, Callable, Tuple, Union
 from enum import Enum
 
-from .types import TerminalState, Action
+from .types import TerminalState, Action, HashValue
 from .engine.state import BoardSignature, evaluate_board_quality
 from .engine.board_types import BoardState
 
@@ -445,7 +445,7 @@ class ComboRanker:
     def group_by_board(
         self,
         scores: List[ComboScore]
-    ) -> Dict[str, List[ComboScore]]:
+    ) -> Dict[HashValue, List[ComboScore]]:
         """
         Group combos by final board hash.
 
@@ -455,7 +455,7 @@ class ComboRanker:
         Returns:
             Dict mapping board_hash to list of ComboScores reaching that board
         """
-        groups: Dict[str, List[ComboScore]] = {}
+        groups: Dict[HashValue, List[ComboScore]] = {}
         for score in scores:
             board_hash = score.terminal.board_hash if score.terminal.board_hash is not None else "unknown"
             if board_hash not in groups:
@@ -513,7 +513,7 @@ class ComboRanker:
 
         if scores:
             # Tier distribution
-            tier_counts = {}
+            tier_counts: dict[str, int] = {}
             for s in scores:
                 tier_counts[s.tier] = tier_counts.get(s.tier, 0) + 1
 
@@ -546,12 +546,13 @@ class ComboRanker:
 
             # Show key cards on board
             bs = score.terminal.board_state
+            monsters: list[dict[str, Any]]
             if isinstance(bs, BoardState):
                 monsters = [{"code": c.code, "name": c.name} for c in bs.player0.monsters]
             else:
                 monsters = bs.get("player0", {}).get("monsters", [])
             if monsters:
-                names = [m.get("name", f"ID:{m.get('code')}") for m in monsters[:3]]
+                names: list[str] = [m.get("name", f"ID:{m.get('code')}") for m in monsters[:3]]
                 if len(monsters) > 3:
                     names.append(f"+{len(monsters)-3} more")
                 print(f"       Board: {', '.join(names)}")

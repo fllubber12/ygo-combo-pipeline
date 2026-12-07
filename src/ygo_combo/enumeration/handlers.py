@@ -41,7 +41,7 @@ from ..engine.bindings import (
     LOCATION_MZONE, LOCATION_SZONE, TYPE_SPELL, TYPE_TRAP, TYPE_QUICKPLAY,
     CHAIN_PROMPT_TRIGGERS,
 )
-from ..search.transposition import TranspositionEntry
+from ..search.transposition import TranspositionEntry, TranspositionTable
 from .responses import (
     build_activate_response, build_pass_response, build_select_card_response,
     build_select_tribute_response, build_sset_response,
@@ -134,6 +134,24 @@ class MessageHandlerMixin:
         - MSG_SELECT_SUM: Sum-based selection (Xyz/Synchro materials)
         - MSG_SELECT_TRIBUTE: Tribute selection
     """
+
+    if TYPE_CHECKING:
+        # Provided by the host class (see the module docstring). Declared for the
+        # type checker only: nothing here exists at runtime.
+        lib: Any  # cffi library handle
+        dedupe_intermediate: bool
+        transposition_table: TranspositionTable
+        intermediate_states_pruned: int
+        verbose: bool
+        prioritize_cards: set[int]
+        prioritize_order: list[int]
+        failed_at_context: dict[int, set[int]]
+
+        def log(self, msg: str, depth: int = 0) -> None: ...
+        def _recurse(self, action_history: list[Action]) -> None: ...
+        def _record_terminal(self, action_history: list[Action], reason: str) -> None: ...
+        def _compute_select_card_context(self, select_data: dict) -> int: ...
+        def _mark_card_failed_at_context(self, context_hash: int, card_code: int) -> None: ...
 
     def _handle_idle(self, duel, action_history: List[Action], idle_data: dict):
         """Handle MSG_IDLE - branch on all actions + PASS.
@@ -350,7 +368,7 @@ class MessageHandlerMixin:
                 self._recurse(action_history + [action])
         else:
             # Multi-select: enumerate combinations of unique card codes
-            code_to_indices = {}
+            code_to_indices: dict[int, list[int]] = {}
             for i, card in enumerate(cards):
                 code = card["code"]
                 if code in failed_codes:
